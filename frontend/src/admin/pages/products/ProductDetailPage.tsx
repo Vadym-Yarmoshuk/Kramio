@@ -157,7 +157,7 @@ export default function ProductDetailPage() {
       await api(`/api/v1/products/${product.id}/`, { method: 'DELETE' });
       await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'products'] });
       notifications.show(t('products.archived'), { severity: 'success', autoHideDuration: 3000 });
-      navigate('/products');
+      void navigate('/products');
     } catch (error) {
       notifications.show((error as Error).message, { severity: 'error', autoHideDuration: 6000 });
     }

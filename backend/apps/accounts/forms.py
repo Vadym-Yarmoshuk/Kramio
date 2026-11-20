@@ -10,6 +10,7 @@ class PlatformUserCreationForm(UserCreationForm):
 
 
 class PlatformUserChangeForm(UserChangeForm):
-    class Meta(UserChangeForm.Meta):
+    # Not inherited from UserChangeForm.Meta: it targets the username field and "__all__".
+    class Meta:
         model = User
         fields = ("email",)

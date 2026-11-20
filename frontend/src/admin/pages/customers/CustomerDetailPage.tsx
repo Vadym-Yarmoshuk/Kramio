@@ -155,7 +155,7 @@ export default function CustomerDetailPage() {
               loading={ordersQuery.isFetching}
               hideFooter
               disableRowSelectionOnClick
-              onRowClick={({ row }) => navigate(`/orders/${row.id}`)}
+              onRowClick={({ row }) => void navigate(`/orders/${row.id}`)}
               sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
             />
           </Stack>

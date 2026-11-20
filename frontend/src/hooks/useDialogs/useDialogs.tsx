@@ -192,13 +192,13 @@ export interface AlertDialogPayload extends AlertOptions {
   msg: React.ReactNode;
 }
 
-export interface AlertDialogProps extends DialogProps<AlertDialogPayload, void> {}
+export interface AlertDialogProps extends DialogProps<AlertDialogPayload> {}
 
 export function AlertDialog({ open, payload, onClose }: AlertDialogProps) {
   const okButtonProps = useDialogLoadingButton(() => onClose());
 
   return (
-    <Dialog maxWidth="xs" fullWidth open={open} onClose={() => onClose()}>
+    <Dialog maxWidth="xs" fullWidth open={open} onClose={() => void onClose()}>
       <DialogTitle>{payload.title ?? 'Alert'}</DialogTitle>
       <DialogContent>{payload.msg}</DialogContent>
       <DialogActions>
@@ -224,7 +224,7 @@ export function ConfirmDialog({ open, payload, onClose }: ConfirmDialogProps) {
   const okButtonProps = useDialogLoadingButton(() => onClose(true));
 
   return (
-    <Dialog maxWidth="xs" fullWidth open={open} onClose={() => onClose(false)}>
+    <Dialog maxWidth="xs" fullWidth open={open} onClose={() => void onClose(false)}>
       <DialogTitle>{payload.title ?? 'Confirm'}</DialogTitle>
       <DialogContent>{payload.msg}</DialogContent>
       <DialogActions>
@@ -255,31 +255,34 @@ export function PromptDialog({ open, payload, onClose }: PromptDialogProps) {
   const [loading, setLoading] = React.useState(false);
 
   const name = 'input';
+
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      setLoading(true);
+      const formData = new FormData(event.currentTarget);
+      const value = formData.get(name) ?? '';
+
+      if (typeof value !== 'string') {
+        throw new Error('Value must come from a text input.');
+      }
+
+      await onClose(value);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Dialog
       maxWidth="xs"
       fullWidth
       open={open}
-      onClose={() => onClose(null)}
+      onClose={() => void onClose(null)}
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: async (event: React.SubmitEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            try {
-              setLoading(true);
-              const formData = new FormData(event.currentTarget);
-              const value = formData.get(name) ?? '';
-
-              if (typeof value !== 'string') {
-                throw new Error('Value must come from a text input.');
-              }
-
-              await onClose(value);
-            } finally {
-              setLoading(false);
-            }
-          },
+          onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void handleSubmit(event),
         },
       }}
     >

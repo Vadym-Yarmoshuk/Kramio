@@ -4,6 +4,9 @@ import { api, ApiError } from '../api/client';
 import type { CurrentUser, OrganizationChoice, OrganizationsResponse, Store } from '../api/types';
 import { can, type Permission } from './permissions';
 
+/** Stable empty list, so the memoized session value does not change on every render. */
+const NO_ORGANIZATIONS: OrganizationChoice[] = [];
+
 interface SessionValue {
   user: CurrentUser | null;
   loading: boolean;
@@ -43,7 +46,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     queryFn: () => api<OrganizationsResponse>('/api/v1/identity/auth/organizations/'),
     enabled: !!user,
   });
-  const organizations = organizationsQuery.data?.organizations ?? [];
+  const organizations = organizationsQuery.data?.organizations ?? NO_ORGANIZATIONS;
   const organization =
     organizations.find((item) => item.id === organizationsQuery.data?.selected_organization_id) ?? null;
 

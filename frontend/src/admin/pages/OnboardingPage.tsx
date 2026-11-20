@@ -36,7 +36,7 @@ export default function OnboardingPage() {
     <Stack sx={{ flex: 1, alignItems: 'center', justifyContent: 'center', p: 2 }}>
       <Card variant="outlined" sx={{ maxWidth: 480, width: '100%' }}>
         <CardContent>
-          <Stack component="form" spacing={2} onSubmit={submit}>
+          <Stack component="form" spacing={2} onSubmit={(event) => void submit(event)}>
             <Typography variant="h5">{t('onboarding.title')}</Typography>
             <Typography sx={{ color: 'text.secondary' }}>{t('onboarding.description')}</Typography>
             {error && <Alert severity="error">{error}</Alert>}

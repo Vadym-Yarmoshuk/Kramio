@@ -17,6 +17,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "django-stubs[compatible-mypy]>=6.1.2,<6.2",
+    "djangorestframework-stubs[compatible-mypy]>=3.18.2,<4",
+    "pytest>=9.2,<10",
+    "pytest-cov>=7.1,<8",
+    "pytest-django>=4.14,<5",
     "ruff>=0.17.5,<1",
 ]
 
@@ -32,3 +37,33 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "backend/apps/*/migrations/*.py" = ["E501"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+# "backend" makes the `config` package importable, "." makes `backend.apps.*` importable.
+pythonpath = [".", "backend"]
+testpaths = ["backend"]
+python_files = ["test_*.py"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["*/migrations/*", "*/tests/*"]
+
+[tool.coverage.report]
+skip_empty = true
+show_missing = true
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+explicit_package_bases = true
+exclude = ["/migrations/"]
+# Lenient start: typed code is checked, untyped functions are not yet. Tighten step by step.
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"

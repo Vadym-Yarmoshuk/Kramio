@@ -184,7 +184,7 @@ export default function OrdersPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           disableColumnFilter
           disableRowSelectionOnClick
-          onRowClick={({ row }) => navigate(`/orders/${row.id}`)}
+          onRowClick={({ row }) => void navigate(`/orders/${row.id}`)}
           sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
         />
       </Stack>

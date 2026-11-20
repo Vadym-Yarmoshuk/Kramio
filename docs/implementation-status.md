@@ -62,7 +62,7 @@ Zasady:
 - Ustawienia checkoutu per sklep (VAT, kraje dostawy, metody dostawy z cenami, dane do przelewu, regulamin) i branding sklepu (logo, kolor, hasło). Wartości startowe są w `backend/apps/checkout/config.py`.
 - Płatność przelewem (pracownik oznacza zamówienie jako opłacone) i symulator płatności online tylko w trybie deweloperskim.
 - Frontend na darmowych szablonach MUI (MIT): React Router z leniwym ładowaniem stron, TanStack Query, i18next (EN/PL), tryb jasny i ciemny. Opis: [frontend.md](frontend.md).
-- Testy backendu: 96 metod testowych w 9 plikach (stan kodu 20.11.2026). Ostatni zapisany przebieg (18.11.2026): 94 testy przeszły na PostgreSQL 18.7. Ręczny scenariusz UI w Playwright przeszedł, ale nie jest zapisany w repozytorium.
+- Testy (20.11.2026): backend 96 (pytest na PostgreSQL 18.7), frontend 43 (Vitest), e2e 5 (Playwright na pełnym stosie). CI w GitHub Actions.
 
 ### Pozostało do wydania v1.0
 
@@ -86,13 +86,25 @@ Poprzedni plan zakładał prawdziwy sklep z prawdziwym biznesem. Nowy plan zakł
 
 Kroki są w kolejności wykonania. Każdy krok kończy się działającym stanem i przechodzącymi testami.
 
-### Krok 1 — fundament jakości (M14)
+### Krok 1 — fundament jakości (M14) — ukończony 20.11.2026
 
-- `pytest` + `pytest-django`. Jedno polecenie uruchamia wszystkie testy (obecnie trzeba wymienić moduły ręcznie, bo pakiet `backend` nie ma `__init__.py`).
-- `mypy` z `django-stubs` dla backendu, najpierw w trybie łagodnym.
-- ESLint i Vitest we frontendzie. Scenariusz Playwright zapisany w repozytorium jako test e2e.
-- Plik workflow CI (GitHub Actions): Ruff, mypy, testy na PostgreSQL, `tsc`, ESLint, Vitest, `i18n:check`, build frontendu. Workflow działa po wypchnięciu repozytorium na GitHub.
-- Skrypty zadań (`just` lub `make`): `dev`, `test`, `lint`, `format`, `seed`, `e2e`.
+Wynik:
+
+- **pytest 9 + pytest-django:** `just test` uruchamia wszystkie testy backendu bez wymieniania modułów. Dodano `backend/__init__.py`. 96 testów przechodzi na PostgreSQL 18.7, także bez RabbitMQ (warunki CI).
+- **mypy 2.4 + django-stubs + djangorestframework-stubs:** tryb łagodny (funkcje bez adnotacji nie są sprawdzane). 0 błędów w 108 plikach. Poprawki w kodzie: generyczny `UserManager`, adnotacje `ClassVar`, `Meta` formularza zmiany użytkownika, adnotacje pól. Dwa `type: ignore` z komentarzem w modelu `User` (stuby nie obsługują usunięcia pola `username` i własnego menedżera).
+- **Obraz backendu:** etap `dev` (z zależnościami deweloperskimi, używany w Compose) i `prod` (domyślny, bez nich).
+- **Oxlint zamiast ESLint (decyzja 20.11.2026):** `typescript-eslint` nie obsługuje TypeScript 7 (wymaga TypeScript < 6.1, także w wersji canary). Oxlint ma reguły zgodne z ESLint (react, react-hooks, typescript, jsx-a11y, import, vitest) i tryb z typami (`--type-aware`, tsgolint na TypeScript 7). Konfiguracja: `frontend/.oxlintrc.json`, każde wyłączenie reguły ma komentarz. Powrót do ESLint jest możliwy, gdy `typescript-eslint` obsłuży TypeScript 7.
+- **Poprawki z lintera:** jawne `void` dla `navigate()` i asynchronicznych handlerów (12 miejsc), importy samych typów zamiast cykli importów, stabilna pusta lista w `SessionProvider` (kontekst sesji odświeżał się przy każdym renderze), zbędne wartości domyślne, skrypt i18n.
+- **Vitest 5 + Testing Library:** 43 testy (klient API i CSRF, macierz uprawnień ról, walidacja koloru marki, formatowanie, ochrona przed otwartym przekierowaniem na stronie logowania).
+- **Playwright:** 5 testów e2e na pełnym stosie (health, przekierowanie do logowania, formularz Keycloak, nieznany sklep, logowanie nowego użytkownika i utworzenie organizacji). Użytkownik testowy powstaje i jest usuwany przez API administracyjne Keycloak.
+- **CI:** `.github/workflows/ci.yml` (backend i frontend przy każdym pushu i PR), `.github/workflows/e2e.yml` (pełny stos przy PR do `main`, na `main` i na żądanie). **Dependabot:** cotygodniowe, grupowane aktualizacje (uv, npm, Docker, Compose, GitHub Actions).
+- **`justfile`:** `up`, `down`, `logs`, `check`, `lint`, `format`, `typecheck`, `test`, `coverage`, `migrations-check`, `makemigrations`, `shell`, `e2e`. Zadanie `seed` dojdzie w kroku 7 razem z `seed_demo`.
+
+Dług techniczny (do spłaty przed wydaniem v1.0):
+
+- 14 ostrzeżeń React Compiler (`set-state-in-effect` ×11, `refs`, `purity`, `preserve-manual-memoization`). Limit `--max-warnings=14` w `package.json` blokuje nowe ostrzeżenia. Po każdej poprawce trzeba obniżyć limit.
+- Reguła `typescript/no-unsafe-type-assertion` jest wyłączona (25 miejsc, głównie wartości zdarzeń MUI). Do zastąpienia strażnikami typów.
+- mypy w trybie łagodnym: kolejno włączać `check_untyped_defs` i adnotacje w modułach.
 
 ### Krok 2 — warstwa izolacji tenantów i punkty rozszerzeń (M2)
 
@@ -218,11 +230,11 @@ Te funkcje nie są w zakresie v1.0:
 | M7 — zdarzenia RabbitMQ | Częściowo ukończony | Outbox, dyspozytor, idempotentni odbiorcy, ponawianie, dead letter, czyszczenie. v2: `commerce.events` i monitoring kolejek. |
 | M8 — dostawa cyfrowa | Niewdrożony | v1.0: krok 5. |
 | M9 — płatności | Częściowo ukończony | Model `Payment`, przelew, symulator, zdarzenia `order.paid` i `payment.failed`. v1.0: interfejs dostawcy, adapter wzorcowy, webhooki, zwroty (krok 4). |
-| M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. v1.0: testy frontendu (krok 1). |
+| M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. Testy Vitest i Playwright (krok 1). |
 | M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
 | M12 — produkcja i demo | Niewdrożony | v1.0: rate limiting, logi, health checki (krok 3), `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
 | M13 — subskrypcje SaaS i panel operatora | Niewdrożony | v1.0: krok 6. |
-| M14 — jakość i pakiet dla kupującego | Niewdrożony | v1.0: CI, pytest, mypy, testy frontendu (krok 1), OpenAPI i klient (krok 3), dokumentacja i licencja (krok 8). |
+| M14 — jakość i pakiet dla kupującego | Częściowo ukończony | Krok 1 ukończony: CI, Dependabot, pytest, mypy, Oxlint, Vitest, Playwright, `justfile`. v1.0: OpenAPI i klient (krok 3), dokumentacja i licencja (krok 8). |
 
 ## Uzgodnione decyzje
 
@@ -256,30 +268,18 @@ Te funkcje nie są w zakresie v1.0:
 - Testy współbieżności (`test_concurrency.py`) używają `TransactionTestCase` i wątków. Na innej bazie niż PostgreSQL są pomijane. SQLite nie zastępuje PostgreSQL w testach blokad i transakcji.
 - Testy publicznych zdjęć zastępują RustFS atrapą. Przesyłania zdjęć z prawdziwego RustFS przez endpoint publiczny nie sprawdzono ręcznie.
 - Gdy `DJANGO_DEBUG` nie jest `1`, aplikacja nie uruchomi się bez `DJANGO_SECRET_KEY`.
-- Ruff check przechodzi dla całego backendu. `makemigrations --check` nie wykrywa brakujących migracji (stan 18.11.2026).
+- Ruff, mypy i `makemigrations --check` przechodzą dla całego backendu i działają w CI.
 - Serwer Vite w Dockerze używa pollingu (`VITE_USE_POLLING=1`), bo Docker Desktop na Windows nie przekazuje zdarzeń zmian plików.
 - Nie odczytywać ani nie modyfikować `.env`. Nie umieszczać jego sekretów w dokumentacji.
 
-### Polecenia (do czasu kroku 1)
+### Polecenia
 
-Testy backendu (pakiet `backend` nie ma `__init__.py`, dlatego trzeba podać pełne nazwy modułów):
-
-```powershell
-docker compose run --rm backend uv run --no-sync python manage.py test backend.apps.orders.tests.test_order_flows backend.apps.orders.tests.test_concurrency backend.apps.carts.tests.test_cart_api backend.apps.organizations.tests.test_membership_permissions backend.apps.events.tests.test_outbox backend.apps.checkout.tests.test_checkout backend.apps.orders.tests.test_panel_api backend.apps.checkout.tests.test_store_settings backend.apps.accounts.tests.test_admin
-```
-
-Build i kontrola typów frontendu:
-
-```powershell
-docker compose run --rm --no-deps frontend sh -c "npx tsc -b && npm run i18n:check && npm run build"
-```
+Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#development-tasks): `just check` (lint, typy, testy), `just test`, `just e2e`. Bez `just`: `docker compose run --rm backend uv run --no-sync pytest`.
 
 ## Punkt wznowienia
 
-Ostatnia praca (20 listopada 2026 r.): przegląd planu pod cel „szablon + portfolio”. Nowa kolejność kroków, nowe etapy M13 i M14, Roadmap v2 i lista decyzji D1–D4. Specyfikacja ma oznaczenia statusu.
+Ostatnia praca (20 listopada 2026 r.): krok 1 (fundament jakości) ukończony na gałęzi `step-1-quality`. Wcześniej tego dnia: przegląd planu pod cel „szablon + portfolio”, decyzje D1 (open core) i D2 (git), marka Kramio. Decyzja D3 (dostawca płatności) jest odłożona.
 
-Decyzja D1: open core. Decyzja D2: repozytorium git założone lokalnie (gałąź `main`). Decyzja D3 (dostawca płatności) jest odłożona.
-
-**Następny krok:** krok 1 — fundament jakości.
+**Następny krok:** krok 2 — warstwa izolacji tenantów i punkty rozszerzeń.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

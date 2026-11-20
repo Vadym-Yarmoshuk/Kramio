@@ -113,7 +113,7 @@ export default function CartDrawer({ storeId, open, onClose }: { storeId: string
               disabled={blocked}
               onClick={() => {
                 onClose();
-                navigate(`/store/${storeId}/checkout`);
+                void navigate(`/store/${storeId}/checkout`);
               }}
             >
               {t('storefront.goToCheckout')}

@@ -21,6 +21,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      target: dev
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-change-me}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
@@ -46,6 +47,8 @@ services:
     volumes:
       - ./manage.py:/app/manage.py
       - ./backend:/app/backend
+      # Tool configuration (pytest, mypy, Ruff) without rebuilding the image.
+      - ./pyproject.toml:/app/pyproject.toml:ro
       - media_data:/app/media
     depends_on:
       postgres:
@@ -61,6 +64,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      target: dev
     command: uv run --no-sync celery -A config worker --loglevel=INFO --concurrency=2 -Q commerce.default,commerce.outbox,commerce.notifications
     environment: &celery-environment
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-change-me}
@@ -94,6 +98,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      target: dev
     command: uv run --no-sync celery -A config beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
     environment: *celery-environment
     volumes:

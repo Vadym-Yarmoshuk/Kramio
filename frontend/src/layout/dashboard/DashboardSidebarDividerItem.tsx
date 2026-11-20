@@ -9,7 +9,7 @@ export default function DashboardSidebarDividerItem() {
   if (!sidebarContext) {
     throw new Error('Sidebar context was used without a provider.');
   }
-  const { fullyExpanded = true, hasDrawerTransitions } = sidebarContext;
+  const { fullyExpanded, hasDrawerTransitions } = sidebarContext;
 
   return (
     <li>

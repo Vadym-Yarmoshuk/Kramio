@@ -1,0 +1,69 @@
+# Task runner for local development. Install `just`: https://just.systems
+#   Windows: winget install Casey.Just   macOS: brew install just   any OS: uv tool install rust-just
+# Every task runs inside Docker, so only Docker (and Node for e2e) is needed on the host.
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+backend := "docker compose run --rm backend uv run --no-sync"
+frontend := "docker compose run --rm --no-deps frontend"
+
+# List available tasks.
+default:
+    @just --list
+
+# Build and start the whole stack in the background.
+up:
+    docker compose up -d --build
+
+# Stop the stack (data volumes are kept).
+down:
+    docker compose down
+
+# Follow the logs of one service, e.g. `just logs keycloak`.
+logs service="backend":
+    docker compose logs -f {{service}}
+
+# Run all checks: lint, types and tests for backend and frontend.
+check: lint typecheck test
+
+# Lint the backend (Ruff) and the frontend (Oxlint).
+lint:
+    {{backend}} ruff check .
+    {{backend}} ruff format --check .
+    {{frontend}} npm run lint
+    {{frontend}} npm run i18n:check
+
+# Format the backend and apply safe lint fixes.
+format:
+    {{backend}} ruff format .
+    {{backend}} ruff check --fix .
+
+# Type-check the backend (mypy) and the frontend (tsc).
+typecheck:
+    {{backend}} mypy backend
+    {{frontend}} npm run typecheck
+
+# Run backend (pytest on PostgreSQL) and frontend (Vitest) tests. Extra args go to pytest.
+test *args:
+    {{backend}} pytest {{args}}
+    {{frontend}} npm test
+
+# Backend tests with a coverage report.
+coverage:
+    {{backend}} pytest --cov --cov-report=term
+
+# Check that every model change has a migration.
+migrations-check:
+    {{backend}} python manage.py makemigrations --check --dry-run
+
+# Create migrations after a model change.
+makemigrations:
+    {{backend}} python manage.py makemigrations
+
+# Open a Django shell.
+shell:
+    {{backend}} python manage.py shell
+
+# End-to-end tests (Playwright on the host, against the running stack: `just up` first).
+e2e:
+    cd frontend; npm ci; npx playwright install chromium; npx playwright test

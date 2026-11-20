@@ -38,6 +38,26 @@ Keycloak imports the local `commerce-platform` realm from `infrastructure/keyclo
 
 The realm JSON contains a deliberately public **local-development-only** client secret so the imported test realm can work out of the box. Do not reuse it outside local development. The local realm does not yet configure Google or Microsoft federation, and application logout currently ends the Django session only.
 
+## Development tasks
+
+Common tasks are in the [`justfile`](justfile). They run inside Docker, so the host needs only Docker (and Node for end-to-end tests). Install [`just`](https://just.systems) (`winget install Casey.Just`, `brew install just`, or `uv tool install rust-just`), then:
+
+```powershell
+just up          # build and start the stack
+just check       # lint + type checks + tests (backend and frontend)
+just test        # pytest on PostgreSQL + Vitest; extra args go to pytest, e.g. just test -k checkout
+just e2e         # Playwright against the running stack (Chromium on the host)
+```
+
+| Area | Tools |
+|---|---|
+| Backend | Ruff (lint + format), mypy with django-stubs, pytest + pytest-django on PostgreSQL |
+| Frontend | TypeScript, Oxlint (type-aware), Vitest + Testing Library, Playwright |
+| CI | GitHub Actions: `.github/workflows/ci.yml` (every push and pull request), `.github/workflows/e2e.yml` (full stack, pull requests to `main`) |
+| Dependencies | Dependabot, weekly grouped updates (`.github/dependabot.yml`) |
+
+Without `just`, run the same commands directly, for example `docker compose run --rm backend uv run --no-sync pytest`.
+
 ## Local Python workflow (optional)
 
 Install Python 3.14 and `uv`, then:

@@ -43,7 +43,7 @@ export default function AcceptInvitationPage() {
         {state.status === 'done' && <Alert severity="success">{state.message}</Alert>}
         {state.status === 'error' && <Alert severity="error">{state.message}</Alert>}
         {state.status !== 'working' && (
-          <Button variant="contained" sx={{ alignSelf: 'start' }} onClick={() => navigate('/')}>
+          <Button variant="contained" sx={{ alignSelf: 'start' }} onClick={() => void navigate('/')}>
             {t('common.continue')}
           </Button>
         )}

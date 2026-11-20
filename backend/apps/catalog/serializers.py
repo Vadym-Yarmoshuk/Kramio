@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.utils.text import slugify
 from rest_framework import serializers
 
@@ -40,7 +42,9 @@ class ProductSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "organization_id", "created_at", "updated_at")
-        validators = []
+        # No automatic unique-together validators: the view sets the tenant/parent fields.
+        # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
+        validators: list[Any] = []
 
     def get_fields(self):
         fields = super().get_fields()
@@ -167,7 +171,9 @@ class CategorySerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "organization_id", "created_at", "updated_at")
-        validators = []
+        # No automatic unique-together validators: the view sets the tenant/parent fields.
+        # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
+        validators: list[Any] = []
 
     def get_fields(self):
         fields = super().get_fields()
@@ -237,7 +243,9 @@ class PriceSerializer(serializers.ModelSerializer):
         model = Price
         fields = ("id", "variant_id", "amount", "currency", "created_at", "updated_at")
         read_only_fields = ("id", "variant_id", "created_at", "updated_at")
-        validators = []
+        # No automatic unique-together validators: the view sets the tenant/parent fields.
+        # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
+        validators: list[Any] = []
 
     def validate_currency(self, value):
         value = value.strip().upper()
@@ -263,7 +271,9 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "product_id", "created_at", "updated_at", "prices")
-        validators = []
+        # No automatic unique-together validators: the view sets the tenant/parent fields.
+        # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
+        validators: list[Any] = []
 
     def validate_sku(self, value):
         value = value.strip().upper()

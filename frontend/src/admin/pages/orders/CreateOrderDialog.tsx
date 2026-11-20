@@ -66,7 +66,7 @@ export default function CreateOrderDialog({ open, onClose }: { open: boolean; on
       },
     });
     await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'orders'] });
-    navigate(`/orders/${order.id}`);
+    void navigate(`/orders/${order.id}`);
   };
 
   return (
