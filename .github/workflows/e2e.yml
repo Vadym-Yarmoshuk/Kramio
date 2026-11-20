@@ -23,6 +23,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      # Install host dependencies before `docker compose up`: otherwise Docker creates
+      # frontend/node_modules as a root-owned mount point and `npm ci` fails with EACCES.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies and Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
       - name: Start the stack
         run: docker compose up -d --build
       - name: Wait for the application and Keycloak
@@ -36,16 +48,6 @@ jobs:
           done
           echo "Stack not ready: api=$api spa=$spa keycloak=$kc"
           exit 1
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies and Chromium
-        working-directory: frontend
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
       - name: Run Playwright
         working-directory: frontend
         run: npx playwright test
