@@ -1,25 +1,20 @@
 from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from backend.apps.catalog.api import WRITE_ROLES, membership_required
+from backend.apps.catalog.api import CATALOG_PERMISSIONS
 from backend.apps.catalog.models import Price, Product, ProductVariant
 from backend.apps.catalog.serializers import PriceSerializer, ProductVariantSerializer
+from backend.apps.tenancy.context import current_tenant
 
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes(CATALOG_PERMISSIONS)
 def product_variants(request, product_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
+    tenant = current_tenant(request)
 
-    product = Product.objects.filter(
-        id=product_id,
-        organization_id=membership.organization_id,
-    ).first()
+    product = Product.objects.for_tenant(tenant).filter(id=product_id).first()
     if product is None:
         return Response({"detail": "Product not found."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -30,24 +25,19 @@ def product_variants(request, product_id):
         serializer = ProductVariantSerializer(
             queryset,
             many=True,
-            context={"organization": membership.organization},
+            context={"organization": tenant.organization},
         )
         return Response(serializer.data)
 
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot create product variants."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
     serializer = ProductVariantSerializer(
         data=request.data,
-        context={"organization": membership.organization},
+        context={"organization": tenant.organization},
     )
     serializer.is_valid(raise_exception=True)
     try:
         with transaction.atomic():
             variant = serializer.save(
-                organization=membership.organization,
+                organization=tenant.organization,
                 product=product,
             )
     except IntegrityError:
@@ -56,33 +46,24 @@ def product_variants(request, product_id):
             status=status.HTTP_409_CONFLICT,
         )
     return Response(
-        ProductVariantSerializer(variant, context={"organization": membership.organization}).data,
+        ProductVariantSerializer(variant, context={"organization": tenant.organization}).data,
         status=status.HTTP_201_CREATED,
     )
 
 
 @api_view(["PATCH", "DELETE"])
-@permission_classes([IsAuthenticated])
+@permission_classes(CATALOG_PERMISSIONS)
 def product_variant_detail(request, variant_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
+    tenant = current_tenant(request)
 
     variant = (
-        ProductVariant.objects.filter(
-            id=variant_id,
-            organization_id=membership.organization_id,
-        )
+        ProductVariant.objects.for_tenant(tenant)
+        .filter(id=variant_id)
         .prefetch_related("prices")
         .first()
     )
     if variant is None:
         return Response({"detail": "Product variant not found."}, status=status.HTTP_404_NOT_FOUND)
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot update product variants."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
 
     if request.method == "DELETE":
         if variant.status != ProductVariant.Status.ARCHIVED:
@@ -94,7 +75,7 @@ def product_variant_detail(request, variant_id):
         variant,
         data=request.data,
         partial=True,
-        context={"organization": membership.organization},
+        context={"organization": tenant.organization},
     )
     serializer.is_valid(raise_exception=True)
     try:
@@ -106,21 +87,16 @@ def product_variant_detail(request, variant_id):
             status=status.HTTP_409_CONFLICT,
         )
     return Response(
-        ProductVariantSerializer(variant, context={"organization": membership.organization}).data
+        ProductVariantSerializer(variant, context={"organization": tenant.organization}).data
     )
 
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes(CATALOG_PERMISSIONS)
 def variant_prices(request, variant_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
+    tenant = current_tenant(request)
 
-    variant = ProductVariant.objects.filter(
-        id=variant_id,
-        organization_id=membership.organization_id,
-    ).first()
+    variant = ProductVariant.objects.for_tenant(tenant).filter(id=variant_id).first()
     if variant is None:
         return Response({"detail": "Product variant not found."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -128,17 +104,12 @@ def variant_prices(request, variant_id):
         queryset = Price.objects.filter(variant=variant).order_by("currency")
         return Response(PriceSerializer(queryset, many=True).data)
 
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot create prices."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
     serializer = PriceSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     try:
         with transaction.atomic():
             price = serializer.save(
-                organization=membership.organization,
+                organization=tenant.organization,
                 variant=variant,
             )
     except IntegrityError:
@@ -150,24 +121,13 @@ def variant_prices(request, variant_id):
 
 
 @api_view(["PATCH"])
-@permission_classes([IsAuthenticated])
+@permission_classes(CATALOG_PERMISSIONS)
 def variant_price_detail(request, variant_id, price_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
+    tenant = current_tenant(request)
 
-    price = Price.objects.filter(
-        id=price_id,
-        variant_id=variant_id,
-        organization_id=membership.organization_id,
-    ).first()
+    price = Price.objects.for_tenant(tenant).filter(id=price_id, variant_id=variant_id).first()
     if price is None:
         return Response({"detail": "Price not found."}, status=status.HTTP_404_NOT_FOUND)
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot update prices."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
 
     serializer = PriceSerializer(price, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)

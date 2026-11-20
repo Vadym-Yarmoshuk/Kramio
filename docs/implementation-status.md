@@ -106,17 +106,23 @@ Dług techniczny (do spłaty przed wydaniem v1.0):
 - Reguła `typescript/no-unsafe-type-assertion` jest wyłączona (25 miejsc, głównie wartości zdarzeń MUI). Do zastąpienia strażnikami typów.
 - mypy w trybie łagodnym: kolejno włączać `check_untyped_defs` i adnotacje w modułach.
 
-### Krok 2 — warstwa izolacji tenantów i punkty rozszerzeń (M2)
+### Krok 2 — warstwa izolacji tenantów i punkty rozszerzeń (M2) — ukończony 20.11.2026
 
-- Moduł `tenancy`: jedno miejsce, które ustala kontekst organizacji z sesji i aktywnego członkostwa.
-- Klasa uprawnień DRF z rolami oraz QuerySet / manager z zakresem organizacji.
-- Przeniesienie wszystkich widoków na nową warstwę. Usunięcie importów `stores.api` z innych modułów.
-- Test parametryczny: każdy endpoint panelu odrzuca dostęp do danych innej organizacji.
-- Punkty rozszerzeń dla modułów Pro (model open core):
-  - backend: dodatkowe aplikacje Django ładowane z konfiguracji (np. zmienna `EXTRA_INSTALLED_APPS` albo entry points pakietu), dodatkowe adresy URL, rejestr adapterów płatności, rejestr odbiorców zdarzeń outboxu, haki sprawdzania limitów;
-  - frontend: rejestr modułów (trasy, pozycje menu bocznego, zakładki ustawień sklepu, tłumaczenia).
-- Test: rdzeń startuje i przechodzi testy bez żadnego modułu Pro. Przykładowy moduł testowy używa każdego punktu rozszerzenia.
-- Opcjonalnie na końcu v1.0: PostgreSQL Row-Level Security jako dodatkowa warstwa obrony.
+Opis dla twórców modułów: [extensions.md](extensions.md).
+
+Wynik:
+
+- **Moduł `backend/apps/tenancy`:** `TenantContext` (aktywne członkostwo z sesji, zapamiętane na czas żądania), klasy uprawnień DRF `TenantMember` i `allows(capability)`, `tenant_permissions()`, tabela ról `Capability` (z `register_capability()` dla modułów), `TenantManager` / `for_tenant()` w 14 modelach z polem `organization`, hak limitów planu `enforce_limit()` (rdzeń bez limitów; błąd 403 z polami `code`, `resource`, `limit`).
+- **Wszystkie 30 endpointów panelu** korzysta z nowej warstwy. Usunięto ok. 30 ręcznych kontroli ról, łańcuch importów `orders` → `catalog.api` → `stores.api` i stałe `*_ROLES`. Przed usunięciem automatycznie sprawdzono, że każda kontrola chroniła tylko metody zapisu.
+- **Testy izolacji** (`tenancy/tests/test_isolation.py`): każda metoda każdego endpointu z identyfikatorami innej organizacji (brak danych B w udanych odpowiedziach, dane B bez zmian), spójność kluczy obcych między organizacjami, Viewer = 403 dla zapisu, 400 bez wybranej organizacji, utrata dostępu po zawieszeniu. Strażniki: nowy endpoint panelu bez wpisu w teście oraz nowy model z `organization` bez `TenantManager` powodują błąd. Sprawdzono mutacyjnie: usunięcie zakresu w jednym widoku powoduje błąd testu.
+- **Punkty rozszerzeń backendu:** zmienna `KRAMIO_EXTENSIONS`, klasa `ExtensionConfig` (`api_urls` montowane pod `/api/v1/<prefix>/`, zarezerwowane prefiksy rdzenia), uprawnienia i limity w `ready()`, odbiorcy zdarzeń przez `handlers.py`. Przykładowe rozszerzenie z testami: `backend/apps/extensions/tests/example_extension/`. Rejestr adapterów płatności powstanie w kroku 4 razem z interfejsem `PaymentProvider`.
+- **Punkty rozszerzeń frontendu:** moduły w `frontend/src/modules/<nazwa>/` wykrywane przy budowaniu (trasy, menu, zakładki ustawień sklepu, uprawnienia, tłumaczenia w `locales/`). `check-i18n` sprawdza też tłumaczenia modułów. Sprawdzono na tymczasowym module demo: typy, build, i18n i e2e (menu i strona modułu).
+- **Naprawiony błąd (istniał przed krokiem 2):** po nowym zalogowaniu użytkownik z organizacją widział ekran „Create your organization”. Teraz serwer wybiera pierwszą organizację użytkownika, gdy sesja nie ma wyboru. Dodano testy backendu i test e2e.
+- **Zmiana zachowania:** przy braku roli i obiekcie innej organizacji odpowiedź to teraz 403 (rola jest sprawdzana przed wyszukaniem obiektu), a nie 404. Nie ujawnia to istnienia obiektu. Komunikat 403 jest jednolity: „Your organization role does not allow this action.”
+
+Testy po kroku 2: backend 124, frontend 54, e2e 6.
+
+Pozostaje (opcjonalnie na końcu v1.0): PostgreSQL Row-Level Security jako dodatkowa warstwa obrony.
 
 ### Krok 3 — kontrakt API i operacje (M14, M12)
 
@@ -222,7 +228,7 @@ Te funkcje nie są w zakresie v1.0:
 | Etap | Stan | Co jest wdrożone / co pozostało |
 |---|---|---|
 | M1 — fundament | Ukończony lokalnie | Django + DRF, React + TypeScript + Vite + MUI, PostgreSQL, Docker Compose, Nginx, Keycloak, RustFS, RabbitMQ, Valkey, Mailpit, Celery Worker i Celery Beat. |
-| M2 — tożsamość i multi-tenancy | Częściowo ukończony | Logowanie OIDC, organizacje, członkostwa, role, zaproszenia, testy izolacji. v1.0: wspólna warstwa `tenancy` (krok 2), opcjonalnie RLS. v2: federacja Google/Microsoft. |
+| M2 — tożsamość i multi-tenancy | Częściowo ukończony | Logowanie OIDC, organizacje, członkostwa, role, zaproszenia. Krok 2 ukończony: warstwa `tenancy`, testy izolacji wszystkich endpointów, punkty rozszerzeń. v1.0 (opcjonalnie): RLS. v2: federacja Google/Microsoft. |
 | M3 — katalog produktów | Częściowo ukończony | Sklepy, produkty, kategorie, warianty, ceny, zdjęcia, publiczny katalog, dostępność. v2: importy i eksporty. |
 | M4 — magazyn | Częściowo ukończony | Magazyny, stany, korekty, historia ruchów, rezerwacja w jednym magazynie. v2: wiele magazynów i wygasanie rezerwacji. |
 | M5 — klienci i koszyki | Częściowo ukończony | Klienci, adresy, koszyk gościa (HttpOnly, hash tokenu, CSRF, wygaśnięcie po 30 dniach). v2: koszyk powiązany z kontem. |
@@ -278,8 +284,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (20 listopada 2026 r.): krok 1 (fundament jakości) ukończony na gałęzi `step-1-quality`. Wcześniej tego dnia: przegląd planu pod cel „szablon + portfolio”, decyzje D1 (open core) i D2 (git), marka Kramio. Decyzja D3 (dostawca płatności) jest odłożona.
+Ostatnia praca (20 listopada 2026 r.): krok 2 (tenancy i punkty rozszerzeń) ukończony na gałęzi `step-2-tenancy`. Wcześniej: krok 1 (fundament jakości, PR #1), przegląd planu, decyzje D1 (open core) i D2 (git), marka Kramio. Decyzja D3 (dostawca płatności) jest odłożona.
 
-**Następny krok:** krok 2 — warstwa izolacji tenantów i punkty rozszerzeń.
+**Następny krok:** krok 3 — kontrakt API i operacje (OpenAPI, typowany klient, rate limiting, logi, health checki).
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

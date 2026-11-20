@@ -4,9 +4,12 @@ from django.db import models
 
 from backend.apps.orders.models import Order
 from backend.apps.organizations.models import Organization
+from backend.apps.tenancy.querysets import TenantManager
 
 
 class Payment(models.Model):
+    objects = TenantManager()
+
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         PAID = "paid", "Paid"

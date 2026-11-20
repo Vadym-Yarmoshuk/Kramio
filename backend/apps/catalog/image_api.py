@@ -6,10 +6,9 @@ from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from backend.apps.catalog.api import WRITE_ROLES, membership_required
+from backend.apps.catalog.api import CATALOG_PERMISSIONS
 from backend.apps.catalog.image_serializers import (
     ProductImageSerializer,
     ProductImageUpdateSerializer,
@@ -19,23 +18,18 @@ from backend.apps.catalog.image_serializers import (
 from backend.apps.catalog.media import IMAGE_FORMATS, STORAGE_ERRORS, image_response
 from backend.apps.catalog.models import Product, ProductImage
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
+from backend.apps.tenancy.context import current_tenant
+from backend.apps.tenancy.permissions import TenantMember
 
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes(CATALOG_PERMISSIONS)
 @parser_classes([MultiPartParser, FormParser])
 def product_images(request, product_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
+    tenant = current_tenant(request)
 
     product = (
-        Product.objects.filter(
-            id=product_id,
-            organization_id=membership.organization_id,
-        )
-        .select_related("store")
-        .first()
+        Product.objects.for_tenant(tenant).filter(id=product_id).select_related("store").first()
     )
     if product is None:
         return Response({"detail": "Product not found."}, status=status.HTTP_404_NOT_FOUND)
@@ -49,12 +43,6 @@ def product_images(request, product_id):
         )
         return Response(serializer.data)
 
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot upload product images."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-
     serializer = ProductImageUploadSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     uploaded_file = serializer.validated_data["image"]
@@ -63,7 +51,7 @@ def product_images(request, product_id):
     extension, content_type = IMAGE_FORMATS[image_format]
     original_filename = safe_original_filename(uploaded_file.name)
     storage_key = (
-        f"organizations/{membership.organization_id}/stores/{product.store_id}/"
+        f"organizations/{tenant.organization_id}/stores/{product.store_id}/"
         f"products/{product.id}/{uuid4().hex}.{extension}"
     )
     try:
@@ -81,7 +69,7 @@ def product_images(request, product_id):
     try:
         with transaction.atomic():
             image = ProductImage.objects.create(
-                organization=membership.organization,
+                organization=tenant.organization,
                 product=product,
                 storage_key=storage_key,
                 original_filename=original_filename,
@@ -110,15 +98,10 @@ def product_images(request, product_id):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember])
 def product_image_content(request, image_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
-    image = ProductImage.objects.filter(
-        id=image_id,
-        organization_id=membership.organization_id,
-    ).first()
+    tenant = current_tenant(request)
+    image = ProductImage.objects.for_tenant(tenant).filter(id=image_id).first()
     if image is None:
         return Response({"detail": "Product image not found."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -136,22 +119,12 @@ def product_image_content(request, image_id):
 
 
 @api_view(["PATCH", "DELETE"])
-@permission_classes([IsAuthenticated])
+@permission_classes(CATALOG_PERMISSIONS)
 def product_image_detail(request, image_id):
-    membership, error_response = membership_required(request)
-    if error_response:
-        return error_response
-    image = ProductImage.objects.filter(
-        id=image_id,
-        organization_id=membership.organization_id,
-    ).first()
+    tenant = current_tenant(request)
+    image = ProductImage.objects.for_tenant(tenant).filter(id=image_id).first()
     if image is None:
         return Response({"detail": "Product image not found."}, status=status.HTTP_404_NOT_FOUND)
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot update product images."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
 
     if request.method == "DELETE":
         try:

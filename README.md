@@ -145,4 +145,4 @@ The local Keycloak OIDC login flow, core Organization/Membership/Invitation/Stor
 
 Third-party code and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-See [docs/implementation-status.md](docs/implementation-status.md) for completed and remaining work, [docs/architecture.md](docs/architecture.md), [docs/spec.md](docs/spec.md), [docs/cart-checkout-design.md](docs/cart-checkout-design.md), and [docs/example_sso.md](docs/example_sso.md).
+See [docs/implementation-status.md](docs/implementation-status.md) for completed and remaining work, [docs/extensions.md](docs/extensions.md) for tenancy and extension points, [docs/architecture.md](docs/architecture.md), [docs/spec.md](docs/spec.md), [docs/cart-checkout-design.md](docs/cart-checkout-design.md), and [docs/example_sso.md](docs/example_sso.md).

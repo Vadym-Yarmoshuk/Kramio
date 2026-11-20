@@ -5,66 +5,41 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.catalog.image_serializers import ProductImageUploadSerializer
 from backend.apps.catalog.media import IMAGE_FORMATS, STORAGE_ERRORS
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
-from backend.apps.organizations.models import Membership, Organization
 from backend.apps.stores.models import Store
 from backend.apps.stores.serializers import StoreSerializer
+from backend.apps.tenancy.capabilities import Capability
+from backend.apps.tenancy.context import current_tenant
+from backend.apps.tenancy.limits import Resource, enforce_limit
+from backend.apps.tenancy.permissions import tenant_permissions
 
-WRITE_ROLES = (Membership.Role.OWNER, Membership.Role.ADMIN, Membership.Role.MANAGER)
-
-
-def active_membership(request):
-    organization_id = request.session.get("active_organization_id")
-    if not organization_id:
-        return None
-    return (
-        Membership.objects.select_related("organization")
-        .filter(
-            organization_id=organization_id,
-            organization__status=Organization.Status.ACTIVE,
-            user=request.user,
-            status=Membership.Status.ACTIVE,
-        )
-        .first()
-    )
+STORE_PERMISSIONS = tenant_permissions(Capability.MANAGE_STORES)
 
 
-def missing_active_organization():
-    return Response(
-        {"detail": "Select an active organization before accessing its stores."},
-        status=status.HTTP_400_BAD_REQUEST,
-    )
+def tenant_store_or_none(request, store_id):
+    """Store of the current tenant, or None (used by store-scoped endpoints)."""
+    return Store.objects.for_tenant(current_tenant(request)).filter(id=store_id).first()
 
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes(STORE_PERMISSIONS)
 def stores(request):
-    membership = active_membership(request)
-    if membership is None:
-        return missing_active_organization()
+    tenant = current_tenant(request)
 
     if request.method == "GET":
-        queryset = Store.objects.filter(organization_id=membership.organization_id).order_by("name")
+        queryset = Store.objects.for_tenant(tenant).order_by("name")
         return Response(StoreSerializer(queryset, many=True).data)
 
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot create stores."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-
-    serializer = StoreSerializer(
-        data=request.data, context={"organization": membership.organization}
-    )
+    serializer = StoreSerializer(data=request.data, context={"organization": tenant.organization})
     serializer.is_valid(raise_exception=True)
+    enforce_limit(tenant.organization, Resource.STORES)
     try:
         with transaction.atomic():
-            store = serializer.save(organization=membership.organization)
+            store = serializer.save(organization=tenant.organization)
     except IntegrityError:
         return Response(
             {"slug": "This store slug is already in use in this organization."},
@@ -74,32 +49,20 @@ def stores(request):
 
 
 @api_view(["GET", "PATCH"])
-@permission_classes([IsAuthenticated])
+@permission_classes(STORE_PERMISSIONS)
 def store_detail(request, store_id):
-    membership = active_membership(request)
-    if membership is None:
-        return missing_active_organization()
-
-    store = Store.objects.filter(
-        id=store_id,
-        organization_id=membership.organization_id,
-    ).first()
+    store = tenant_store_or_none(request, store_id)
     if store is None:
         return Response({"detail": "Store not found."}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == "GET":
         return Response(StoreSerializer(store).data)
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot update stores."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
 
     serializer = StoreSerializer(
         store,
         data=request.data,
         partial=True,
-        context={"organization": membership.organization},
+        context={"organization": current_tenant(request).organization},
     )
     serializer.is_valid(raise_exception=True)
     try:
@@ -114,21 +77,13 @@ def store_detail(request, store_id):
 
 
 @api_view(["POST", "DELETE"])
-@permission_classes([IsAuthenticated])
+@permission_classes(STORE_PERMISSIONS)
 @parser_classes([MultiPartParser, FormParser])
 def store_logo(request, store_id):
     """Upload (multipart field `image`) or remove the storefront logo."""
-    membership = active_membership(request)
-    if membership is None:
-        return missing_active_organization()
-    store = Store.objects.filter(id=store_id, organization=membership.organization).first()
+    store = tenant_store_or_none(request, store_id)
     if store is None:
         return Response({"detail": "Store not found."}, status=status.HTTP_404_NOT_FOUND)
-    if membership.role not in WRITE_ROLES:
-        return Response(
-            {"detail": "Your organization role cannot update stores."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
 
     previous_key = store.logo_storage_key
     if request.method == "DELETE":

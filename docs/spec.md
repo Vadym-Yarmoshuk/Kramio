@@ -165,7 +165,7 @@ Roles:
 
 ## 3.3 Tenancy
 
-**Status:** Organization scoping is Done per view. A shared `tenancy` module (context resolution, DRF permission class, scoped querysets): v1.0 (step 2). RLS: optional at the end of v1.0, otherwise v2.
+**Status:** Done in `backend/apps/tenancy` (context resolution, DRF permission classes, role capabilities, scoped querysets, plan-limit hook) with isolation tests for every panel endpoint; see [extensions.md](extensions.md). RLS: optional at the end of v1.0, otherwise v2.
 
 Responsibilities:
 - Resolve current tenant.

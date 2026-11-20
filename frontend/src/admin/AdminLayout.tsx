@@ -14,36 +14,58 @@ import { useTranslation } from 'react-i18next';
 import DashboardLayout from '../layout/dashboard/DashboardLayout';
 import type { SidebarNavigationItem } from '../layout/dashboard/DashboardSidebar';
 import { BrandLogo } from '../brand';
+import { buildNavigation } from '../modules/navigation';
+import { moduleNavigation } from '../modules/registry';
+import type { Permission } from '../session/permissions';
 import { SessionProvider, useSession } from '../session/SessionProvider';
 import HeaderControls from './components/HeaderControls';
 import OnboardingPage from './pages/OnboardingPage';
 
-function useNavigation(): SidebarNavigationItem[] {
+function useNavigation(can: (permission: Permission) => boolean): SidebarNavigationItem[] {
   const { t } = useTranslation();
   return React.useMemo(
-    () => [
-      { kind: 'header', title: t('nav.sales') },
-      { kind: 'page', id: 'overview', title: t('nav.overview'), href: '/', icon: <DashboardRoundedIcon />, end: true },
-      { kind: 'page', id: 'orders', title: t('nav.orders'), href: '/orders', icon: <ReceiptLongRoundedIcon /> },
-      { kind: 'page', id: 'customers', title: t('nav.customers'), href: '/customers', icon: <PeopleAltRoundedIcon /> },
-      { kind: 'divider' },
-      { kind: 'header', title: t('nav.catalog') },
-      { kind: 'page', id: 'products', title: t('nav.products'), href: '/products', icon: <Inventory2RoundedIcon /> },
-      { kind: 'page', id: 'categories', title: t('nav.categories'), href: '/categories', icon: <CategoryRoundedIcon /> },
-      { kind: 'page', id: 'inventory', title: t('nav.inventory'), href: '/inventory', icon: <WarehouseRoundedIcon /> },
-      { kind: 'divider' },
-      { kind: 'header', title: t('nav.settings') },
-      { kind: 'page', id: 'stores', title: t('nav.stores'), href: '/stores', icon: <StorefrontRoundedIcon /> },
-      { kind: 'page', id: 'organization', title: t('nav.organization'), href: '/organization', icon: <ApartmentRoundedIcon /> },
-    ],
-    [t],
+    () =>
+      buildNavigation(
+        [
+          {
+            key: 'sales',
+            title: t('nav.sales'),
+            pages: [
+              { kind: 'page', id: 'overview', title: t('nav.overview'), href: '/', icon: <DashboardRoundedIcon />, end: true },
+              { kind: 'page', id: 'orders', title: t('nav.orders'), href: '/orders', icon: <ReceiptLongRoundedIcon /> },
+              { kind: 'page', id: 'customers', title: t('nav.customers'), href: '/customers', icon: <PeopleAltRoundedIcon /> },
+            ],
+          },
+          {
+            key: 'catalog',
+            title: t('nav.catalog'),
+            pages: [
+              { kind: 'page', id: 'products', title: t('nav.products'), href: '/products', icon: <Inventory2RoundedIcon /> },
+              { kind: 'page', id: 'categories', title: t('nav.categories'), href: '/categories', icon: <CategoryRoundedIcon /> },
+              { kind: 'page', id: 'inventory', title: t('nav.inventory'), href: '/inventory', icon: <WarehouseRoundedIcon /> },
+            ],
+          },
+          {
+            key: 'settings',
+            title: t('nav.settings'),
+            pages: [
+              { kind: 'page', id: 'stores', title: t('nav.stores'), href: '/stores', icon: <StorefrontRoundedIcon /> },
+              { kind: 'page', id: 'organization', title: t('nav.organization'), href: '/organization', icon: <ApartmentRoundedIcon /> },
+            ],
+          },
+        ],
+        moduleNavigation(),
+        can,
+        t,
+      ),
+    [t, can],
   );
 }
 
 function AdminShell() {
   const session = useSession();
   const location = useLocation();
-  const navigation = useNavigation();
+  const navigation = useNavigation(session.can);
 
   if (session.loading) {
     return (

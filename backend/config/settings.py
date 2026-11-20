@@ -3,6 +3,8 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from backend.apps.extensions.env import extension_apps_from_env
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
@@ -29,6 +31,7 @@ INSTALLED_APPS = [
     "backend.apps.accounts.apps.AccountsConfig",
     "backend.apps.identity.apps.IdentityConfig",
     "backend.apps.organizations.apps.OrganizationsConfig",
+    "backend.apps.tenancy.apps.TenancyConfig",
     "backend.apps.stores.apps.StoresConfig",
     "backend.apps.catalog.apps.CatalogConfig",
     "backend.apps.orders.apps.OrdersConfig",
@@ -36,6 +39,9 @@ INSTALLED_APPS = [
     "backend.apps.events.apps.EventsConfig",
     "backend.apps.checkout.apps.CheckoutConfig",
 ]
+# Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
+# See backend/apps/extensions/__init__.py and docs/extensions.md.
+INSTALLED_APPS += extension_apps_from_env()
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -4,9 +4,12 @@ from django.db import models
 
 from backend.apps.organizations.models import Organization
 from backend.apps.stores.models import Store
+from backend.apps.tenancy.querysets import TenantManager
 
 
 class Cart(models.Model):
+    objects = TenantManager()
+
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
         CONVERTED = "converted", "Converted"

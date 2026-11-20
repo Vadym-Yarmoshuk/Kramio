@@ -5,15 +5,13 @@ from django.db.models import Q
 from django.utils.text import slugify
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from backend.apps.catalog.api import WRITE_ROLES, membership_required
 from backend.apps.catalog.inventory_models import StockItem, StockMovement, Warehouse
 from backend.apps.catalog.models import Product, ProductVariant
-from backend.apps.organizations.models import Membership
-
-STOCK_WRITE_ROLES = (*WRITE_ROLES, Membership.Role.WAREHOUSE)
+from backend.apps.tenancy.capabilities import Capability
+from backend.apps.tenancy.context import current_tenant
+from backend.apps.tenancy.permissions import TenantMember, allows
 
 
 class WarehouseSerializer(serializers.ModelSerializer):
@@ -31,23 +29,19 @@ class AdjustmentSerializer(serializers.Serializer):
 
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_WAREHOUSES)])
 def warehouses(request):
-    membership, error = membership_required(request)
-    if error:
-        return error
-    qs = Warehouse.objects.filter(organization_id=membership.organization_id).order_by("name")
+    tenant = current_tenant(request)
+    qs = Warehouse.objects.for_tenant(tenant).order_by("name")
     if request.method == "GET":
         return Response(WarehouseSerializer(qs, many=True).data)
-    if membership.role not in WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=403)
     name = str(request.data.get("name", "")).strip()
     slug = slugify(name)
     if not slug:
         return Response({"name": "Provide a valid warehouse name."}, status=400)
     try:
         warehouse = Warehouse.objects.create(
-            organization_id=membership.organization_id, name=name, slug=slug
+            organization_id=tenant.organization_id, name=name, slug=slug
         )
     except IntegrityError:
         return Response({"name": "A warehouse with this name already exists."}, status=409)
@@ -55,12 +49,10 @@ def warehouses(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember])
 def inventory(request):
-    membership, error = membership_required(request)
-    if error:
-        return error
-    qs = StockItem.objects.filter(organization_id=membership.organization_id).select_related(
+    tenant = current_tenant(request)
+    qs = StockItem.objects.for_tenant(tenant).select_related(
         "warehouse", "variant", "variant__product"
     )
     return Response(
@@ -81,12 +73,10 @@ def inventory(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember])
 def inventory_movements(request):
-    membership, error = membership_required(request)
-    if error:
-        return error
-    qs = StockMovement.objects.filter(organization_id=membership.organization_id).select_related(
+    tenant = current_tenant(request)
+    qs = StockMovement.objects.for_tenant(tenant).select_related(
         "stock_item__warehouse", "stock_item__variant__product", "created_by"
     )
     return Response(
@@ -107,24 +97,16 @@ def inventory_movements(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.ADJUST_STOCK)])
 def adjust_stock(request):
-    membership, error = membership_required(request)
-    if error:
-        return error
-    if membership.role not in STOCK_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=403)
+    tenant = current_tenant(request)
     serializer = AdjustmentSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     if data["delta"] == 0 or not data["reason"].strip():
         return Response({"detail": "A non-zero delta and reason are required."}, status=400)
-    warehouse = Warehouse.objects.filter(
-        id=data["warehouse_id"], organization_id=membership.organization_id
-    ).first()
-    variant = ProductVariant.objects.filter(
-        id=data["variant_id"], organization_id=membership.organization_id
-    ).first()
+    warehouse = Warehouse.objects.for_tenant(tenant).filter(id=data["warehouse_id"]).first()
+    variant = ProductVariant.objects.for_tenant(tenant).filter(id=data["variant_id"]).first()
     if warehouse is None or variant is None:
         return Response(
             {"detail": "Warehouse or variant not found in this organization."}, status=404
@@ -132,7 +114,7 @@ def adjust_stock(request):
     try:
         with transaction.atomic():
             item, _ = StockItem.objects.select_for_update().get_or_create(
-                organization_id=membership.organization_id,
+                organization_id=tenant.organization_id,
                 warehouse=warehouse,
                 variant=variant,
             )
@@ -144,7 +126,7 @@ def adjust_stock(request):
             item.quantity = quantity
             item.save(update_fields=("quantity",))
             movement = StockMovement.objects.create(
-                organization_id=membership.organization_id,
+                organization_id=tenant.organization_id,
                 stock_item=item,
                 delta=data["delta"],
                 reason=data["reason"].strip(),
@@ -156,17 +138,18 @@ def adjust_stock(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember])
 def inventory_variants(request):
     """Variants that can hold stock, for pickers in the panel (first 100 matches)."""
-    membership, error = membership_required(request)
-    if error:
-        return error
-    queryset = ProductVariant.objects.filter(
-        organization_id=membership.organization_id,
-        status=ProductVariant.Status.ACTIVE,
-        product__status__in=(Product.Status.DRAFT, Product.Status.ACTIVE),
-    ).select_related("product")
+    tenant = current_tenant(request)
+    queryset = (
+        ProductVariant.objects.for_tenant(tenant)
+        .filter(
+            status=ProductVariant.Status.ACTIVE,
+            product__status__in=(Product.Status.DRAFT, Product.Status.ACTIVE),
+        )
+        .select_related("product")
+    )
     store_id = request.query_params.get("store_id")
     if store_id:
         try:

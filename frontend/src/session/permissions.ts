@@ -1,10 +1,11 @@
 import type { OrganizationRole } from '../api/types';
 
 /**
- * UI permissions. They mirror the role checks in the Django API, which stays the
- * source of truth: hiding a button never replaces a server-side check.
+ * UI permissions. They mirror the role capabilities in the Django API
+ * (backend/apps/tenancy/capabilities.py), which stays the source of truth: hiding a
+ * button never replaces a server-side check.
  */
-const RULES = {
+const CORE_RULES = {
   manageCatalog: ['owner', 'admin', 'manager'],
   manageStores: ['owner', 'admin', 'manager'],
   manageOrders: ['owner', 'admin', 'manager', 'sales'],
@@ -15,8 +16,26 @@ const RULES = {
   manageMembers: ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrganizationRole[]>;
 
-export type Permission = keyof typeof RULES;
+export type CorePermission = keyof typeof CORE_RULES;
+/** A core permission, or one registered by a module (see src/modules). */
+export type Permission = CorePermission | (string & {});
+
+const rules = new Map<string, readonly OrganizationRole[]>(Object.entries(CORE_RULES));
+
+/** Registers a module permission; it must mirror a backend `register_capability`. */
+export function registerPermission(name: string, roles: readonly OrganizationRole[]): void {
+  const existing = rules.get(name);
+  if (existing && existing.toSorted().join() !== roles.toSorted().join()) {
+    throw new Error(`Permission "${name}" is already registered with other roles.`);
+  }
+  rules.set(name, roles);
+}
 
 export function can(role: OrganizationRole | undefined, permission: Permission): boolean {
-  return !!role && (RULES[permission] as readonly OrganizationRole[]).includes(role);
+  const allowed = rules.get(permission);
+  if (!allowed) {
+    if (import.meta.env.DEV) console.warn(`Unknown permission "${permission}"`);
+    return false;
+  }
+  return !!role && allowed.includes(role);
 }

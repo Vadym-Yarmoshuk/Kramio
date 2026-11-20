@@ -19,6 +19,15 @@ from backend.apps.organizations.serializers import (
     OrganizationCreateSerializer,
     OrganizationSerializer,
 )
+from backend.apps.tenancy.capabilities import Capability
+from backend.apps.tenancy.context import TenantContext, select_organization, tenant_for_organization
+from backend.apps.tenancy.limits import Resource, enforce_limit
+
+
+def member_manager(request, organization_id) -> TenantContext | None:
+    """Tenant for the organization in the URL, if the user may manage its members."""
+    tenant = tenant_for_organization(request.user, organization_id)
+    return tenant if tenant and tenant.can(Capability.MANAGE_MEMBERS) else None
 
 
 @api_view(["GET", "POST"])
@@ -54,7 +63,7 @@ def organizations(request):
             status=status.HTTP_409_CONFLICT,
         )
 
-    request.session["active_organization_id"] = str(organization.pk)
+    select_organization(request, organization.pk)
     return Response(
         OrganizationSerializer(organization).data,
         status=status.HTTP_201_CREATED,
@@ -64,13 +73,7 @@ def organizations(request):
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def organization_invitations(request, organization_id):
-    membership = Membership.objects.filter(
-        organization_id=organization_id,
-        organization__status=Organization.Status.ACTIVE,
-        user=request.user,
-        status=Membership.Status.ACTIVE,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
-    ).first()
+    membership = member_manager(request, organization_id)
     if membership is None:
         return Response(
             {"detail": "Only an organization owner or admin can manage invitations."},
@@ -117,6 +120,7 @@ def organization_invitations(request, organization_id):
             status=status.HTTP_409_CONFLICT,
         )
 
+    enforce_limit(membership.organization, Resource.MEMBERS)
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     now = timezone.now()
@@ -164,13 +168,7 @@ def organization_invitations(request, organization_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def organization_members(request, organization_id):
-    actor_membership = Membership.objects.filter(
-        organization_id=organization_id,
-        organization__status=Organization.Status.ACTIVE,
-        user=request.user,
-        status=Membership.Status.ACTIVE,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
-    ).first()
+    actor_membership = member_manager(request, organization_id)
     if actor_membership is None:
         return Response(
             {"detail": "Only an organization owner or admin can view its member list."},
@@ -212,13 +210,7 @@ def organization_members(request, organization_id):
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_organization_member(request, organization_id, membership_id):
-    actor_membership = Membership.objects.filter(
-        organization_id=organization_id,
-        organization__status=Organization.Status.ACTIVE,
-        user=request.user,
-        status=Membership.Status.ACTIVE,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
-    ).first()
+    actor_membership = member_manager(request, organization_id)
     if actor_membership is None:
         return Response(
             {"detail": "Only an organization owner or admin can manage members."},
@@ -362,7 +354,7 @@ def accept_invitation(request):
             status=status.HTTP_409_CONFLICT,
         )
 
-    request.session["active_organization_id"] = str(invitation.organization_id)
+    select_organization(request, invitation.organization_id)
     return Response(
         {
             "organization_id": str(invitation.organization_id),

@@ -7,13 +7,11 @@ from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.checkout.models import CheckoutSettings, ShippingMethod
 from backend.apps.checkout.store_settings import checkout_settings
-from backend.apps.stores.api import WRITE_ROLES, active_membership, missing_active_organization
-from backend.apps.stores.models import Store
+from backend.apps.stores.api import STORE_PERMISSIONS, tenant_store_or_none
 
 COUNTRY = re.compile(r"^[A-Z]{2}$")
 
@@ -81,23 +79,15 @@ class ShippingMethodSerializer(serializers.ModelSerializer):
 
 
 def _store_for_writer(request, store_id):
-    """Returns (store, error_response). Reads are open to members; writes need WRITE_ROLES."""
-    membership = active_membership(request)
-    if membership is None:
-        return None, missing_active_organization()
-    store = Store.objects.filter(id=store_id, organization=membership.organization).first()
+    """Returns (store, error_response). Roles are checked by STORE_PERMISSIONS."""
+    store = tenant_store_or_none(request, store_id)
     if store is None:
         return None, Response({"detail": "Store not found."}, status=status.HTTP_404_NOT_FOUND)
-    if request.method != "GET" and membership.role not in WRITE_ROLES:
-        return None, Response(
-            {"detail": "Your organization role cannot change store settings."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
     return store, None
 
 
 @api_view(["GET", "PATCH"])
-@permission_classes([IsAuthenticated])
+@permission_classes(STORE_PERMISSIONS)
 def store_checkout_settings(request, store_id):
     store, error = _store_for_writer(request, store_id)
     if error:
@@ -112,7 +102,7 @@ def store_checkout_settings(request, store_id):
 
 
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes(STORE_PERMISSIONS)
 def store_shipping_methods(request, store_id):
     store, error = _store_for_writer(request, store_id)
     if error:
@@ -132,7 +122,7 @@ def store_shipping_methods(request, store_id):
 
 
 @api_view(["PATCH", "DELETE"])
-@permission_classes([IsAuthenticated])
+@permission_classes(STORE_PERMISSIONS)
 def store_shipping_method_detail(request, store_id, method_id):
     store, error = _store_for_writer(request, store_id)
     if error:

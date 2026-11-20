@@ -7,12 +7,10 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.carts.api import _cookie_name, _json_body, _store_or_404
 from backend.apps.carts.models import Cart
-from backend.apps.catalog.api import membership_required
 from backend.apps.checkout import config
 from backend.apps.checkout.serializers import CheckoutSerializer, PaymentSimulationSerializer
 from backend.apps.checkout.services import (
@@ -28,14 +26,9 @@ from backend.apps.checkout.services import (
 from backend.apps.orders.models import Order
 from backend.apps.orders.serializers import OrderSerializer
 from backend.apps.orders.services import OrderRuleError
-from backend.apps.organizations.models import Membership
-
-PAYMENT_ROLES = (
-    Membership.Role.OWNER,
-    Membership.Role.ADMIN,
-    Membership.Role.MANAGER,
-    Membership.Role.ACCOUNTANT,
-)
+from backend.apps.tenancy.capabilities import Capability
+from backend.apps.tenancy.context import current_tenant
+from backend.apps.tenancy.permissions import TenantMember, allows
 
 
 def _cart_from_cookie(request, store):
@@ -194,18 +187,14 @@ def simulate_payment(request, store_id, order_id):
 
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.RECORD_PAYMENTS)])
 def mark_order_paid(request, order_id):
     """Merchant confirms a bank transfer arrived."""
-    membership, error = membership_required(request)
-    if error:
-        return error
-    if membership.role not in PAYMENT_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+    tenant = current_tenant(request)
     with transaction.atomic():
         order = (
             Order.objects.select_for_update()
-            .filter(pk=order_id, organization=membership.organization)
+            .filter(pk=order_id, organization=tenant.organization)
             .first()
         )
         if order is None:

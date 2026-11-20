@@ -5,9 +5,12 @@ from django.db import models
 
 from backend.apps.organizations.models import Organization
 from backend.apps.stores.models import Store
+from backend.apps.tenancy.querysets import TenantManager
 
 
 class Product(models.Model):
+    objects = TenantManager()
+
     class Type(models.TextChoices):
         PHYSICAL = "physical", "Physical"
         DIGITAL = "digital", "Digital"
@@ -64,6 +67,8 @@ class Product(models.Model):
 
 
 class ProductVariant(models.Model):
+    objects = TenantManager()
+
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
         ARCHIVED = "archived", "Archived"
@@ -102,6 +107,8 @@ class ProductVariant(models.Model):
 
 
 class Price(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
         Organization,
@@ -136,6 +143,8 @@ class Price(models.Model):
 
 
 class Category(models.Model):
+    objects = TenantManager()
+
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
         ARCHIVED = "archived", "Archived"
@@ -182,6 +191,8 @@ class Category(models.Model):
 
 
 class ProductCategory(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
         Organization,
@@ -203,6 +214,8 @@ class ProductCategory(models.Model):
 
 
 class ProductImage(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
         Organization,

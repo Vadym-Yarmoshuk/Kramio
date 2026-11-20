@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.urls import include, path
 
 from backend.apps.checkout import urls as checkout_urls
+from backend.apps.extensions.urls import extension_urlpatterns
 
 
 def health(request):
@@ -25,6 +26,8 @@ urlpatterns = [
     path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
     path("api/v1/storefront/", include("backend.apps.carts.urls")),
     path("api/v1/storefront/", include(checkout_urls.storefront_urlpatterns)),
+    # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).
+    *extension_urlpatterns(),
 ]
 
 if settings.DEBUG:

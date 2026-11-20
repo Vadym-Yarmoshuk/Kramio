@@ -8,6 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.organizations.models import Membership, Organization
+from backend.apps.tenancy import context as tenancy
 
 
 class SelectOrganizationSerializer(serializers.Serializer):
@@ -51,10 +52,15 @@ def available_organizations(request):
         for membership in memberships
     ]
     available_ids = {organization["id"] for organization in organizations}
-    selected_id = request.session.get("active_organization_id")
+    selected_id = request.session.get(tenancy.SESSION_KEY)
     if selected_id not in available_ids:
-        request.session.pop("active_organization_id", None)
+        tenancy.clear_organization(request)
         selected_id = None
+        # A returning user (new session) continues in an organization they belong to,
+        # instead of seeing the "create your organization" onboarding again.
+        if organizations:
+            selected_id = organizations[0]["id"]
+            tenancy.select_organization(request, selected_id)
     return Response(
         {
             "organizations": organizations,
@@ -78,7 +84,7 @@ def select_organization(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    request.session["active_organization_id"] = str(membership.organization_id)
+    tenancy.select_organization(request, membership.organization_id)
     return Response(
         {
             "id": str(membership.organization_id),
