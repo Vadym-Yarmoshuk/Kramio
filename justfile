@@ -6,6 +6,8 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 backend := "docker compose run --rm backend uv run --no-sync"
 frontend := "docker compose run --rm --no-deps frontend"
+# Ruff sees the whole repository (docs included), exactly like CI.
+ruff := "docker compose run --rm --no-deps -v " + quote(justfile_directory() + ":/work") + " -w /work -e UV_PROJECT_ENVIRONMENT=/app/.venv backend uv run --no-sync ruff"
 
 # List available tasks.
 default:
@@ -28,15 +30,15 @@ check: lint typecheck test
 
 # Lint the backend (Ruff) and the frontend (Oxlint).
 lint:
-    {{backend}} ruff check .
-    {{backend}} ruff format --check .
+    {{ruff}} check .
+    {{ruff}} format --check .
     {{frontend}} npm run lint
     {{frontend}} npm run i18n:check
 
 # Format the backend and apply safe lint fixes.
 format:
-    {{backend}} ruff format .
-    {{backend}} ruff check --fix .
+    {{ruff}} format .
+    {{ruff}} check --fix .
 
 # Type-check the backend (mypy) and the frontend (tsc).
 typecheck:
