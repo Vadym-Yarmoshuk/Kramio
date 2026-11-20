@@ -17,6 +17,7 @@ from backend.apps.carts.models import Cart, CartItem
 from backend.apps.carts.storefront_api import storefront_image_url
 from backend.apps.catalog.availability import is_available, variants_in_stock
 from backend.apps.catalog.models import Price, Product, ProductImage, ProductVariant
+from backend.apps.security.ratelimit import rate_limit
 from backend.apps.stores.models import Store
 
 TOKEN_COOKIE_AGE = 60 * 60 * 24 * 30
@@ -158,6 +159,7 @@ def _refresh(cart):
     cart.save(update_fields=("expires_at", "updated_at"))
 
 
+@rate_limit("storefront_write")
 @ensure_csrf_cookie
 @require_http_methods(["GET", "DELETE"])
 def cart_detail(request, store_id):
@@ -177,6 +179,7 @@ def cart_detail(request, store_id):
     return _set_cart_cookie(response, store, new_token)
 
 
+@rate_limit("storefront_write")
 @require_http_methods(["POST"])
 def cart_items(request, store_id):
     store = _store_or_404(store_id)
@@ -248,6 +251,7 @@ def cart_items(request, store_id):
     )
 
 
+@rate_limit("storefront_write")
 @require_http_methods(["PATCH", "DELETE"])
 def cart_item_detail(request, store_id, item_id):
     store = _store_or_404(store_id)

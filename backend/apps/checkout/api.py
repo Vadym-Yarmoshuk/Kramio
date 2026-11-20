@@ -26,6 +26,7 @@ from backend.apps.checkout.services import (
 from backend.apps.orders.models import Order
 from backend.apps.orders.serializers import OrderSerializer
 from backend.apps.orders.services import OrderRuleError
+from backend.apps.security.ratelimit import rate_limit
 from backend.apps.tenancy.capabilities import Capability
 from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember, allows
@@ -98,6 +99,7 @@ def checkout_options(request, store_id):
     return JsonResponse(quote(store, cart))
 
 
+@rate_limit("checkout")
 @require_POST
 def checkout(request, store_id):
     store = _store_or_404(store_id)
@@ -160,6 +162,7 @@ def guest_order_detail(request, store_id, order_id):
     return JsonResponse(public_order_data(_load_order(order.pk)))
 
 
+@rate_limit("sensitive")
 @require_POST
 def simulate_payment(request, store_id, order_id):
     """Development stand-in for a payment provider's return URL and webhook."""

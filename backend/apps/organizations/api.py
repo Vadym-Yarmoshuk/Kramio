@@ -19,6 +19,7 @@ from backend.apps.organizations.serializers import (
     OrganizationCreateSerializer,
     OrganizationSerializer,
 )
+from backend.apps.security.ratelimit import rate_limit
 from backend.apps.tenancy.capabilities import Capability
 from backend.apps.tenancy.context import TenantContext, select_organization, tenant_for_organization
 from backend.apps.tenancy.limits import Resource, enforce_limit
@@ -269,6 +270,7 @@ def update_organization_member(request, organization_id, membership_id):
     )
 
 
+@rate_limit("sensitive")
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def accept_invitation(request):

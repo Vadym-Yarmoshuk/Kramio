@@ -145,6 +145,31 @@ OBJECT_STORAGE_BUCKET = os.getenv("OBJECT_STORAGE_BUCKET", "commerce-private")
 OBJECT_STORAGE_REGION = os.getenv("OBJECT_STORAGE_REGION", "us-east-1")
 MAX_PRODUCT_IMAGE_SIZE = 10 * 1024 * 1024
 
+# Cache: Valkey when REDIS_URL is set (Docker Compose), otherwise per-process memory
+# (tests and CI). Rate limits and the readiness check use it.
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "kramio",
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# Reverse proxies in front of Django (Nginx = 1). Rate limits read the client IP from
+# X-Forwarded-For through this many proxies. Use 0 if Django is reachable directly.
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
+
+# Per client IP, for endpoints decorated with backend.apps.security.ratelimit.rate_limit.
+RATE_LIMITS = {
+    "storefront_write": os.getenv("RATE_LIMIT_STOREFRONT_WRITE", "120/min"),
+    "checkout": os.getenv("RATE_LIMIT_CHECKOUT", "10/min"),
+    "sensitive": os.getenv("RATE_LIMIT_SENSITIVE", "20/min"),
+}
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
@@ -152,6 +177,16 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Global limits for every DRF endpoint; stricter limits use rate_limit().
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.getenv("THROTTLE_ANON", "600/min"),
+        "user": os.getenv("THROTTLE_USER", "1200/min"),
+    },
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
 }
 
 # Django 6.1+ mail configuration. The test runner swaps every mailer for locmem.
