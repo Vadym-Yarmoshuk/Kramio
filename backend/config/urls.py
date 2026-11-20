@@ -1,20 +1,18 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import JsonResponse
 from django.urls import include, path
 
 from backend.apps.checkout import urls as checkout_urls
 from backend.apps.extensions.urls import extension_urlpatterns
-
-
-def health(request):
-    return JsonResponse({"status": "ok"})
-
+from backend.apps.observability import health
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/health/", health, name="health"),
+    # `api/health/` is kept for existing probes; it is the same as `live`.
+    path("api/health/", health.live, name="health"),
+    path("api/health/live/", health.live, name="health-live"),
+    path("api/health/ready/", health.ready, name="health-ready"),
     path("api/v1/identity/", include("backend.apps.identity.urls")),
     path("api/v1/organizations/", include("backend.apps.organizations.urls")),
     path("api/v1/stores/", include("backend.apps.stores.urls")),

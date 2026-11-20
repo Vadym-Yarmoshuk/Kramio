@@ -44,6 +44,8 @@ INSTALLED_APPS = [
 INSTALLED_APPS += extension_apps_from_env()
 
 MIDDLEWARE = [
+    # First, so every later log line carries the request ID.
+    "backend.apps.observability.request_id.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -195,3 +197,30 @@ OUTBOX_DISPATCH_ON_COMMIT = os.getenv("OUTBOX_DISPATCH_ON_COMMIT", "1") == "1"
 OUTBOX_RETENTION_DAYS = 30
 # Invitations expire after 7 days, so their tokens are never needed after that.
 OUTBOX_SENSITIVE_RETENTION_DAYS = 8
+
+# Logging: one JSON object per line (LOG_FORMAT=json, default outside DEBUG) or readable
+# text (LOG_FORMAT=text, default with DEBUG=1). Every line carries the request ID.
+LOG_FORMAT = os.getenv("LOG_FORMAT", "text" if DEBUG else "json")
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"request_id": {"()": "backend.apps.observability.request_id.RequestIDLogFilter"}},
+    "formatters": {
+        "json": {"()": "backend.apps.observability.logging.JsonFormatter"},
+        "text": {"format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request_id"],
+            "formatter": "json" if LOG_FORMAT == "json" else "text",
+        }
+    },
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        # Health probes and static files would flood the request log.
+        "django.server": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
+}
