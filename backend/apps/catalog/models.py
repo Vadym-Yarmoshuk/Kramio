@@ -33,7 +33,7 @@ class Product(models.Model):
     slug = models.SlugField(max_length=255)
     description = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
-    categories = models.ManyToManyField(
+    categories: models.ManyToManyField[Category, ProductCategory] = models.ManyToManyField(
         "Category",
         through="ProductCategory",
         related_name="products",

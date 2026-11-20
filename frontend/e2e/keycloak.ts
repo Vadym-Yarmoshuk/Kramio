@@ -1,0 +1,74 @@
+import { writeFileSync, readFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** Keycloak admin REST API helpers for creating and removing the e2e test user. */
+
+const KEYCLOAK_URL = process.env.E2E_KEYCLOAK_URL ?? 'http://localhost:8081';
+const REALM = 'commerce-platform';
+const STATE_DIR = join(import.meta.dirname, '.state');
+const STATE_FILE = join(STATE_DIR, 'user.json');
+
+export interface TestUser {
+  id: string;
+  email: string;
+  password: string;
+}
+
+async function adminToken(): Promise<string> {
+  const response = await fetch(`${KEYCLOAK_URL}/realms/master/protocol/openid-connect/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'password',
+      client_id: 'admin-cli',
+      username: process.env.KEYCLOAK_ADMIN ?? 'admin',
+      password: process.env.KEYCLOAK_ADMIN_PASSWORD ?? 'admin-local-only',
+    }),
+  });
+  if (!response.ok) throw new Error(`Keycloak admin login failed: HTTP ${response.status}`);
+  return ((await response.json()) as { access_token: string }).access_token;
+}
+
+export async function createTestUser(): Promise<TestUser> {
+  const token = await adminToken();
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const email = `e2e-${suffix}@example.com`;
+  const password = `E2e-${suffix}`;
+  const response = await fetch(`${KEYCLOAK_URL}/admin/realms/${REALM}/users`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: email,
+      email,
+      emailVerified: true,
+      enabled: true,
+      firstName: 'E2E',
+      lastName: 'Tester',
+      requiredActions: [],
+      credentials: [{ type: 'password', value: password, temporary: false }],
+    }),
+  });
+  if (response.status !== 201) throw new Error(`Creating the test user failed: HTTP ${response.status}`);
+  const id = response.headers.get('Location')?.split('/').pop();
+  if (!id) throw new Error('Keycloak did not return the new user ID.');
+
+  const user = { id, email, password };
+  mkdirSync(STATE_DIR, { recursive: true });
+  writeFileSync(STATE_FILE, JSON.stringify(user));
+  return user;
+}
+
+export function readTestUser(): TestUser {
+  return JSON.parse(readFileSync(STATE_FILE, 'utf8')) as TestUser;
+}
+
+export async function deleteTestUser(): Promise<void> {
+  if (!existsSync(STATE_FILE)) return;
+  const { id } = readTestUser();
+  const token = await adminToken();
+  await fetch(`${KEYCLOAK_URL}/admin/realms/${REALM}/users/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  rmSync(STATE_DIR, { recursive: true, force: true });
+}

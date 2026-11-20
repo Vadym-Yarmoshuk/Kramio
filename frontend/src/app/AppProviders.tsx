@@ -32,13 +32,14 @@ const themeComponents = {
 };
 
 export default function AppProviders({ children }: { children: React.ReactNode }) {
-  const { i18n } = useTranslation();
+  // Subscribes to language changes, so the MUI locale and <html lang> update.
+  useTranslation();
   const language = currentLanguage();
   const locales = React.useMemo(() => MUI_LOCALES[language], [language]);
 
   React.useEffect(() => {
     document.documentElement.lang = language;
-  }, [language, i18n.resolvedLanguage]);
+  }, [language]);
 
   return (
     <QueryClientProvider client={queryClient}>

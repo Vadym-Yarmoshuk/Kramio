@@ -17,8 +17,8 @@ export default function DashboardSidebarHeaderItem({
     throw new Error('Sidebar context was used without a provider.');
   }
   const {
-    mini = false,
-    fullyExpanded = true,
+    mini,
+    fullyExpanded,
     hasDrawerTransitions,
   } = sidebarContext;
 

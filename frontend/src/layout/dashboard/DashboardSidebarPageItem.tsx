@@ -47,9 +47,9 @@ export default function DashboardSidebarPageItem({
   }
   const {
     onPageItemClick,
-    mini = false,
-    fullyExpanded = true,
-    fullyCollapsed = false,
+    mini,
+    fullyExpanded,
+    fullyCollapsed,
   } = sidebarContext;
 
   const [isHovered, setIsHovered] = React.useState(false);

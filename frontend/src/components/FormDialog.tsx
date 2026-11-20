@@ -54,7 +54,7 @@ export default function FormDialog({
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth={maxWidth}>
-      <form onSubmit={handleSubmit} noValidate={false}>
+      <form onSubmit={(event) => void handleSubmit(event)} noValidate={false}>
         <DialogTitle>{title}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>

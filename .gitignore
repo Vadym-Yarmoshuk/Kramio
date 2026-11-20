@@ -16,3 +16,9 @@ staticfiles/
 .idea/
 .vscode/
 Thumbs.db
+
+# Frontend test output
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/e2e/.state/

@@ -49,7 +49,7 @@ export default function StoresPage() {
           ...(row.status === 'active'
             ? [<GridActionsCellItem key="open" icon={<OpenInNewRoundedIcon />} label={t('layout.openStorefront')} onClick={() => window.open(`/store/${row.id}`, '_blank', 'noopener')} />]
             : []),
-          <GridActionsCellItem key="settings" icon={<SettingsOutlinedIcon />} label={t('storeSettings.title')} onClick={() => navigate(`/stores/${row.id}`)} />,
+          <GridActionsCellItem key="settings" icon={<SettingsOutlinedIcon />} label={t('storeSettings.title')} onClick={() => void navigate(`/stores/${row.id}`)} />,
         ],
       },
     ],
@@ -76,7 +76,7 @@ export default function StoresPage() {
         rowSelectionModel={{ type: 'include', ids: new Set(currentStore ? [currentStore.id] : []) }}
         onRowClick={({ row }) => {
           selectStore(row.id);
-          navigate(`/stores/${row.id}`);
+          void navigate(`/stores/${row.id}`);
         }}
         sx={{ '& .MuiDataGrid-row:hover': { cursor: 'pointer' } }}
       />
@@ -89,7 +89,7 @@ export default function StoresPage() {
           const saved = await api<Store>('/api/v1/stores/', { method: 'POST', body: form });
           await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'stores'] });
           selectStore(saved.id);
-          navigate(`/stores/${saved.id}`);
+          void navigate(`/stores/${saved.id}`);
         }}
       >
         <TextField label={t('common.name')} required autoFocus value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />

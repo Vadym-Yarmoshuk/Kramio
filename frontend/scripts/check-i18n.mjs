@@ -25,14 +25,22 @@ function sourceFiles(dir) {
 
 const reference = baseKeys('en.json');
 let problems = 0;
+function report(message) {
+  problems += 1;
+  console.error(message);
+}
 for (const file of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json') && name !== 'en.json')) {
   const keys = baseKeys(file);
-  for (const key of reference) if (!keys.has(key)) (problems += 1), console.error(`${file}: missing ${key}`);
-  for (const key of keys) if (!reference.has(key)) (problems += 1), console.error(`${file}: extra ${key}`);
+  for (const key of reference) {
+    if (!keys.has(key)) report(`${file}: missing ${key}`);
+  }
+  for (const key of keys) {
+    if (!reference.has(key)) report(`${file}: extra ${key}`);
+  }
 }
 for (const file of sourceFiles('src')) {
   for (const match of readFileSync(file, 'utf8').matchAll(/\bt\(\s*'([a-zA-Z0-9_.]+)'/g)) {
-    if (!reference.has(match[1])) (problems += 1), console.error(`${file}: unknown key ${match[1]}`);
+    if (!reference.has(match[1])) report(`${file}: unknown key ${match[1]}`);
   }
 }
 if (problems) {

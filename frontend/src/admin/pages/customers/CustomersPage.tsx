@@ -89,7 +89,7 @@ export default function CustomersPage() {
           columns={columns}
           loading={customersQuery.isFetching}
           disableRowSelectionOnClick
-          onRowClick={({ row }) => navigate(`/customers/${row.id}`)}
+          onRowClick={({ row }) => void navigate(`/customers/${row.id}`)}
           sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
         />
       </Stack>
@@ -102,7 +102,7 @@ export default function CustomersPage() {
         onSubmit={async () => {
           const customer = await api<Customer>('/api/v1/orders/customers/', { method: 'POST', body: form });
           await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'customers'] });
-          navigate(`/customers/${customer.id}`);
+          void navigate(`/customers/${customer.id}`);
         }}
       >
         <CustomerFields form={form} setForm={setForm} />

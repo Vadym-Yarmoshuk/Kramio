@@ -109,7 +109,7 @@ export default function CheckoutPage() {
       });
       resetCart(queryClient, storeId);
       // The access token stays in the URL fragment, which browsers never send to the server.
-      navigate(`/store/${storeId}/order/${result.order.id}#token=${encodeURIComponent(result.access_token)}`);
+      void navigate(`/store/${storeId}/order/${result.order.id}#token=${encodeURIComponent(result.access_token)}`);
     } catch (submitError) {
       setError((submitError as Error).message);
       setBusy(false);

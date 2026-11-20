@@ -1,4 +1,5 @@
 import re
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.utils.text import slugify
@@ -39,7 +40,9 @@ class StoreSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "organization", "logo_url", "created_at", "updated_at")
-        validators = []
+        # No automatic unique-together validators: the view sets the tenant/parent fields.
+        # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
+        validators: list[Any] = []
 
     def get_logo_url(self, store):
         return store_logo_url(store)

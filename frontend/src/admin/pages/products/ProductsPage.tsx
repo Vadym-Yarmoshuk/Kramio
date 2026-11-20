@@ -38,7 +38,7 @@ function CreateProductDialog({ open, onClose }: { open: boolean; onClose: () => 
       onSubmit={async () => {
         const product = await api<Product>('/api/v1/products/', { method: 'POST', body: { ...form, store_id: store?.id } });
         await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'products'] });
-        navigate(`/products/${product.id}`);
+        void navigate(`/products/${product.id}`);
       }}
     >
       <TextField label={t('common.name')} required autoFocus value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
@@ -155,7 +155,7 @@ export default function ProductsPage() {
           disableColumnFilter
           disableColumnSorting
           disableRowSelectionOnClick
-          onRowClick={({ row }) => navigate(`/products/${row.id}`)}
+          onRowClick={({ row }) => void navigate(`/products/${row.id}`)}
           sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
         />
       </Stack>

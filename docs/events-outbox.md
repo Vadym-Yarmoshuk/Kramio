@@ -37,9 +37,12 @@ W pliku `handlers.py` modułu:
 ```python
 from backend.apps.events.registry import NOTIFICATIONS_QUEUE, subscribe
 
+
 @subscribe("order.status_changed", name="notifications.order_shipped", queue=NOTIFICATIONS_QUEUE)
 def send_shipping_email(event):
-    ...  # musi być bezpieczny przy powtórnym uruchomieniu
+    # Odbiorca musi być idempotentny: to samo zdarzenie może przyjść ponownie.
+    if event.payload["to_status"] != "shipped":
+        return
 ```
 
 Moduł `events` automatycznie importuje pliki `handlers.py`. Nowa kolejka musi być na liście `-Q` workera w `compose.yaml`.

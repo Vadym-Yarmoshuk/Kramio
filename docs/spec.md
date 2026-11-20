@@ -72,9 +72,9 @@ The platform operator can:
 | RabbitMQ | Message broker | Done |
 | Valkey (Redis-compatible) | Cache, rate limiting | Runs in Compose, not used by Django yet. v1.0 (step 3) |
 | drf-spectacular | OpenAPI documentation | v1.0 (step 3) |
-| pytest | Testing | v1.0 (step 1). The current tests use the Django test runner. |
+| pytest | Testing | Done (pytest-django on PostgreSQL) |
 | Ruff | Linting | Done |
-| mypy | Static type checking | v1.0 (step 1) |
+| mypy | Static type checking | Done (django-stubs, lenient mode for now) |
 
 Pin exact dependency versions in the lockfile. Review framework compatibility before upgrading.
 
@@ -92,9 +92,9 @@ Pin exact dependency versions in the lockfile. Review framework compatibility be
 | Zod | Validation | Dropped for v1.0. The backend is the source of validation rules. Reconsider together with React Hook Form. |
 | Material UI (MUI) | UI components and styling system | Done (built on the free MUI templates) |
 | Orval | API client generation | v1.0 (step 3). Types in `frontend/src/api/types.ts` are hand-written now. |
-| ESLint | Linting | v1.0 (step 1) |
-| Vitest | Unit tests | v1.0 (step 1) |
-| Playwright | E2E tests | v1.0 (step 1). A manual scenario passed, but it is not stored in the repository. |
+| Oxlint | Linting | Done. Replaces ESLint: typescript-eslint does not support TypeScript 7 yet. |
+| Vitest | Unit tests | Done |
+| Playwright | E2E tests | Done (`frontend/e2e`, full Compose stack) |
 
 ## 2.3 Infrastructure
 
