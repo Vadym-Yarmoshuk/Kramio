@@ -1,0 +1,121 @@
+import * as React from 'react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CircularProgress from '@mui/material/CircularProgress';
+import Container from '@mui/material/Container';
+import Divider from '@mui/material/Divider';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { api } from '../api/client';
+import QueryError from '../components/QueryError';
+import StatusChip from '../components/StatusChip';
+import { formatMoney } from '../utils/format';
+import { type GuestOrder, storefrontBase } from './api';
+
+/** Order status page for guests. Access needs the token from the URL fragment (`#token=`). */
+export default function GuestOrderPage() {
+  const { t } = useTranslation();
+  const { storeId = '', orderId = '' } = useParams();
+  const queryClient = useQueryClient();
+  const token = React.useMemo(() => new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '', []);
+  const url = `${storefrontBase(storeId)}/orders/${orderId}/`;
+  const queryKey = ['storefront', storeId, 'order', orderId];
+  const orderQuery = useQuery({
+    queryKey,
+    queryFn: () => api<GuestOrder>(url, { headers: { 'X-Order-Token': token } }),
+  });
+  const simulate = useMutation({
+    mutationFn: (result: 'succeeded' | 'failed') =>
+      api<GuestOrder>(`${url}simulate-payment/`, { method: 'POST', headers: { 'X-Order-Token': token }, body: { result } }),
+    onSuccess: (order) => queryClient.setQueryData(queryKey, order),
+  });
+  const order = orderQuery.data;
+
+  return (
+    <Container maxWidth="sm" sx={{ pb: 8 }}>
+      <QueryError error={orderQuery.error ?? simulate.error} />
+      {orderQuery.isPending && <CircularProgress />}
+      {order && (
+        <Card variant="outlined" sx={{ p: { xs: 2.5, sm: 4 } }}>
+          <Stack spacing={2.5}>
+            <div>
+              <Typography variant="overline" sx={{ color: 'primary.main' }}>
+                {t('orders.orderNumber', { number: order.number })}
+              </Typography>
+              <Typography variant="h4">{t('guestOrder.thanks')}</Typography>
+              <Typography sx={{ color: 'text.secondary', mt: 1 }}>{t('guestOrder.confirmationSent', { email: order.email })}</Typography>
+              <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+                <StatusChip kind="order" value={order.status} />
+                <StatusChip kind="payment" value={order.payment_status} />
+              </Stack>
+            </div>
+
+            {order.payment?.type === 'bank_transfer' && (
+              <Alert severity="info" icon={false}>
+                <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('guestOrder.payByTransfer')}</Typography>
+                <Typography variant="body2">{t('guestOrder.recipient')}: {order.payment.recipient}</Typography>
+                <Typography variant="body2">{t('guestOrder.account')}: {order.payment.account}</Typography>
+                <Typography variant="body2">{t('guestOrder.title')}: {order.payment.title}</Typography>
+                <Typography variant="body2">{t('guestOrder.amount')}: {formatMoney(order.payment.amount, order.payment.currency)}</Typography>
+                <Typography variant="body2">{t('guestOrder.dueDate')}: {order.payment.due_date}</Typography>
+              </Alert>
+            )}
+            {order.can_simulate_payment && (
+              <Alert severity="warning" icon={false}>
+                <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('guestOrder.simulatorTitle')}</Typography>
+                <Typography variant="body2" sx={{ mb: 1.5 }}>
+                  {t('guestOrder.simulatorHint')}
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                  <Button variant="contained" disabled={simulate.isPending} onClick={() => simulate.mutate('succeeded')}>
+                    {t('guestOrder.pay', { amount: formatMoney(order.total, order.currency) })}
+                  </Button>
+                  <Button color="inherit" disabled={simulate.isPending} onClick={() => simulate.mutate('failed')}>
+                    {t('guestOrder.simulateFailure')}
+                  </Button>
+                </Stack>
+              </Alert>
+            )}
+            {order.payment_status === 'paid' && <Alert severity="success">{t('guestOrder.paid')}</Alert>}
+            {order.payment_status === 'failed' && <Alert severity="error">{t('guestOrder.failed')}</Alert>}
+
+            <Divider />
+            <Stack spacing={1}>
+              {order.items.map((item) => (
+                <Stack key={item.sku} direction="row" sx={{ justifyContent: 'space-between' }} spacing={2}>
+                  <Typography>
+                    {item.product_name} × {item.quantity}
+                  </Typography>
+                  <Typography>{formatMoney(item.line_total, order.currency)}</Typography>
+                </Stack>
+              ))}
+              {order.shipping_method && (
+                <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+                  <Typography sx={{ color: 'text.secondary' }}>
+                    {t('checkout.delivery')}: {order.shipping_method.name}
+                  </Typography>
+                  <Typography>{formatMoney(order.shipping_total, order.currency)}</Typography>
+                </Stack>
+              )}
+              <Divider />
+              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+                <Typography sx={{ fontWeight: 700 }}>{t('checkout.total')}</Typography>
+                <Typography sx={{ fontWeight: 700 }}>{formatMoney(order.total, order.currency)}</Typography>
+              </Stack>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                {t('orders.vatIncluded', { amount: formatMoney(order.tax_total, order.currency) })}
+              </Typography>
+            </Stack>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              {t('guestOrder.bookmark')}
+            </Typography>
+          </Stack>
+        </Card>
+      )}
+    </Container>
+  );
+}

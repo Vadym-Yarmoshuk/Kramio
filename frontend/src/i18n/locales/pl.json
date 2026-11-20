@@ -1,0 +1,443 @@
+{
+  "common": {
+    "action": "Akcja",
+    "all": "Wszystkie",
+    "back": "Wstecz",
+    "backHome": "Wróć do panelu",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "continue": "Dalej",
+    "create": "Utwórz",
+    "created": "Utworzono",
+    "delete": "Usuń",
+    "description": "Opis",
+    "edit": "Edytuj",
+    "email": "E-mail",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "name": "Nazwa",
+    "next": "Dalej",
+    "ok": "OK",
+    "phone": "Telefon",
+    "quantity": "Ilość",
+    "remove": "Usuń",
+    "retry": "Spróbuj ponownie",
+    "save": "Zapisz",
+    "saved": "Zmiany zapisane.",
+    "search": "Szukaj",
+    "slug": "Slug",
+    "status": "Status"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "notFound": "Ta strona nie istnieje."
+  },
+  "layout": {
+    "account": "Konto",
+    "collapseMenu": "Zwiń menu",
+    "expandMenu": "Rozwiń menu",
+    "darkMode": "Tryb ciemny",
+    "lightMode": "Tryb jasny",
+    "language": "Język",
+    "openStorefront": "Otwórz sklep",
+    "organization": "Organizacja",
+    "signOut": "Wyloguj",
+    "store": "Sklep"
+  },
+  "nav": {
+    "sales": "Sprzedaż",
+    "overview": "Pulpit",
+    "orders": "Zamówienia",
+    "customers": "Klienci",
+    "catalog": "Katalog",
+    "products": "Produkty",
+    "categories": "Kategorie",
+    "inventory": "Magazyn",
+    "settings": "Ustawienia",
+    "stores": "Sklepy",
+    "organization": "Organizacja"
+  },
+  "roles": {
+    "owner": "Właściciel",
+    "admin": "Administrator",
+    "manager": "Menedżer",
+    "sales": "Sprzedaż",
+    "warehouse": "Magazyn",
+    "accountant": "Księgowość",
+    "viewer": "Podgląd"
+  },
+  "status": {
+    "order": {
+      "draft": "Szkic",
+      "confirmed": "Potwierdzone",
+      "processing": "W realizacji",
+      "shipped": "Wysłane",
+      "completed": "Zakończone",
+      "cancelled": "Anulowane",
+      "refunded": "Zwrócone"
+    },
+    "payment": {
+      "not_required": "Bez śledzenia",
+      "pending": "Oczekuje na płatność",
+      "paid": "Opłacone",
+      "failed": "Płatność nieudana",
+      "cancelled": "Płatność anulowana",
+      "refunded": "Zwrócone"
+    },
+    "product": {
+      "draft": "Szkic",
+      "active": "Aktywny",
+      "archived": "Zarchiwizowany"
+    },
+    "store": {
+      "draft": "Szkic",
+      "active": "Aktywny",
+      "suspended": "Zawieszony"
+    },
+    "member": {
+      "active": "Aktywny",
+      "suspended": "Zawieszony",
+      "invited": "Zaproszony"
+    }
+  },
+  "payment": {
+    "bank_transfer": "Przelew tradycyjny",
+    "fake_online": "Płatność online (symulator testowy)"
+  },
+  "address": {
+    "company": "Firma (opcjonalnie)",
+    "line1": "Ulica i numer",
+    "line2": "Lokal, piętro (opcjonalnie)",
+    "postalCode": "Kod pocztowy",
+    "city": "Miejscowość",
+    "country": "Kraj"
+  },
+  "auth": {
+    "signIn": "Zaloguj się",
+    "signInHint": "Użyj konta firmowego, aby otworzyć panel sprzedawcy.",
+    "signInFailed": "Logowanie nie powiodło się. Sprawdź, czy adres e-mail jest zweryfikowany, i spróbuj ponownie.",
+    "continueWithKeycloak": "Zaloguj się przez SSO",
+    "continueWith": "Zaloguj się przez {{provider}}",
+    "or": "lub",
+    "federationHint": "Google i Microsoft działają po dodaniu ich jako dostawców tożsamości w Keycloak."
+  },
+  "onboarding": {
+    "title": "Utwórz organizację",
+    "description": "Organizacja grupuje sklepy, zespół i zamówienia. Po jej utworzeniu możesz zaprosić współpracowników.",
+    "create": "Utwórz organizację",
+    "invitedHint": "Masz zaproszenie? Otwórz link z wiadomości e-mail."
+  },
+  "invitation": {
+    "title": "Zaproszenie",
+    "accepted": "Dołączono do organizacji {{organization}}.",
+    "missingToken": "Link zaproszenia jest niepełny. Otwórz pełny link z wiadomości e-mail."
+  },
+  "overview": {
+    "title": "Pulpit",
+    "period": "Okres",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "days_other": "{{count}} dni",
+    "lastDays_one": "Ostatni {{count}} dzień",
+    "lastDays_few": "Ostatnie {{count}} dni",
+    "lastDays_many": "Ostatnie {{count}} dni",
+    "lastDays_other": "Ostatnie {{count}} dni",
+    "revenue": "Przychód",
+    "orders": "Zamówienia",
+    "averageOrder": "Średnia wartość zamówienia",
+    "awaitingPayment": "Czeka na płatność",
+    "viewOrders": "Pokaż zamówienia",
+    "salesChart": "Przychód dziennie",
+    "topProducts": "Najlepsze produkty",
+    "noSales": "Brak sprzedaży w tym okresie.",
+    "unitsSold_one": "sprzedano {{count}} sztukę",
+    "unitsSold_few": "sprzedano {{count}} sztuki",
+    "unitsSold_many": "sprzedano {{count}} sztuk",
+    "unitsSold_other": "sprzedano {{count}} sztuki",
+    "noStore": "Utwórz pierwszy sklep, aby zobaczyć statystyki sprzedaży."
+  },
+  "orders": {
+    "title": "Zamówienia",
+    "number": "Numer",
+    "orderNumber": "Zamówienie {{number}}",
+    "customer": "Klient",
+    "source": "Źródło",
+    "sources": {
+      "panel": "Panel",
+      "checkout": "Sklep"
+    },
+    "status": "Status",
+    "payment": "Płatność",
+    "total": "Suma",
+    "searchHint": "Numer, e-mail lub nazwisko",
+    "createDraft": "Nowy szkic zamówienia",
+    "items": "Pozycje",
+    "variant": "Wariant produktu",
+    "addItem": "Dodaj pozycję",
+    "draftHint": "Szkic nie rezerwuje towaru. Potwierdź zamówienie, aby zarezerwować towar w jednym magazynie.",
+    "product": "Produkt",
+    "unitPrice": "Cena jedn.",
+    "lineTotal": "Wartość",
+    "shipping": "Dostawa",
+    "vatIncluded": "W tym VAT: {{amount}}",
+    "warehouse": "Magazyn",
+    "shippingAddress": "Adres dostawy",
+    "billingAddress": "Adres rozliczeniowy",
+    "noAddress": "Brak adresu",
+    "invoiceRequested": "Klient prosi o fakturę",
+    "history": "Historia",
+    "byCustomer": "klient",
+    "markPaid": "Oznacz jako opłacone",
+    "paymentRecorded": "Płatność zapisana.",
+    "statusUpdated": "Status zamówienia zmieniony.",
+    "actions": {
+      "draft": "Przywróć szkic",
+      "confirmed": "Potwierdź",
+      "processing": "Rozpocznij realizację",
+      "shipped": "Oznacz jako wysłane",
+      "completed": "Zakończ",
+      "cancelled": "Anuluj zamówienie",
+      "refunded": "Zwrot"
+    },
+    "confirm": {
+      "cancelled": "Anulować to zamówienie? Zarezerwowany towar wróci do magazynu, a oczekująca płatność zostanie anulowana.",
+      "refunded": "Oznaczyć zamówienie jako zwrócone? Najpierw oddaj pieniądze klientowi poza platformą."
+    }
+  },
+  "products": {
+    "title": "Produkty",
+    "create": "Nowy produkt",
+    "type": "Typ",
+    "types": {
+      "physical": "Fizyczny",
+      "digital": "Cyfrowy"
+    },
+    "slugHint": "Część adresu w sklepie. Zostaw puste, aby utworzyć go z nazwy.",
+    "statusHint": "W sklepie widać tylko aktywne produkty.",
+    "archive": "Archiwizuj",
+    "archiveConfirm": "Zarchiwizować {{name}}? Produkt zniknie ze sklepu. Dawne zamówienia zachowają swoje dane.",
+    "archived": "Produkt zarchiwizowany.",
+    "tabs": {
+      "details": "Dane",
+      "variants": "Warianty i ceny",
+      "images": "Zdjęcia"
+    }
+  },
+  "variants": {
+    "hint": "Każdy wariant ma własny SKU, atrybuty, cenę i stan magazynowy.",
+    "create": "Nowy wariant",
+    "edit": "Edytuj wariant",
+    "attributes": "Atrybuty",
+    "attributesHint": "Jeden w wierszu, na przykład size=M.",
+    "price": "Cena",
+    "priceIn": "Cena ({{currency}}, brutto)",
+    "priceHint": "Warianty bez ceny w walucie sklepu są ukryte w sklepie.",
+    "noPrice": "Brak ceny",
+    "archive": "Archiwizuj wariant",
+    "archiveConfirm": "Zarchiwizować wariant {{sku}}?"
+  },
+  "images": {
+    "hint": "PNG, JPEG lub WebP, do 10 MB. Pierwsze zdjęcie jest główne.",
+    "upload": "Dodaj zdjęcia",
+    "uploading": "Wysyłanie…",
+    "altText": "Tekst alternatywny",
+    "deleteConfirm": "Usunąć to zdjęcie?",
+    "empty": "Brak zdjęć."
+  },
+  "categories": {
+    "title": "Kategorie",
+    "create": "Nowa kategoria",
+    "edit": "Edytuj kategorię",
+    "parent": "Kategoria nadrzędna",
+    "noParent": "Brak (główny poziom)",
+    "archive": "Archiwizuj",
+    "archiveConfirm": "Zarchiwizować kategorię {{name}}?"
+  },
+  "inventory": {
+    "title": "Magazyn",
+    "tabs": {
+      "stock": "Stany",
+      "movements": "Ruchy",
+      "warehouses": "Magazyny"
+    },
+    "warehouse": "Magazyn",
+    "onHand": "Na stanie",
+    "reserved": "Zarezerwowane",
+    "available": "Dostępne",
+    "adjust": "Koryguj stan",
+    "delta": "Zmiana",
+    "deltaHint": "Dodatnia dodaje, ujemna odejmuje. Stan nie może spaść poniżej rezerwacji.",
+    "reason": "Powód",
+    "by": "Autor",
+    "createWarehouse": "Nowy magazyn"
+  },
+  "customers": {
+    "title": "Klienci",
+    "create": "Nowy klient",
+    "edit": "Edytuj klienta",
+    "addresses": "Adresy",
+    "addAddress": "Dodaj adres",
+    "editAddress": "Edytuj adres",
+    "addressType": "Rodzaj adresu",
+    "addressTypes": {
+      "shipping": "Dostawa",
+      "billing": "Rozliczenia"
+    },
+    "default": "Domyślny",
+    "setDefault": "Domyślny adres tego rodzaju",
+    "noAddresses": "Brak zapisanych adresów.",
+    "deleteAddressConfirm": "Usunąć ten adres? Istniejące zamówienia zachowają swoją kopię.",
+    "orders": "Zamówienia"
+  },
+  "stores": {
+    "title": "Sklepy",
+    "create": "Nowy sklep",
+    "edit": "Edytuj sklep",
+    "currency": "Waluta",
+    "currencyHint": "Checkout działa dla sklepów w PLN (zobacz konfigurację checkoutu).",
+    "locale": "Ustawienia regionalne",
+    "timezone": "Strefa czasowa",
+    "slugHint": "Unikalny w obrębie organizacji.",
+    "statusHint": "Tylko aktywne sklepy są otwarte dla klientów i przyjmują zamówienia."
+  },
+  "organization": {
+    "title": "Organizacja",
+    "name": "Nazwa organizacji",
+    "yourRole": "Twoja rola: {{role}}",
+    "members": "Członkowie",
+    "invitations": "Oczekujące zaproszenia",
+    "invite": "Zaproś osobę",
+    "sendInvitation": "Wyślij zaproszenie",
+    "invitationSent": "Zaproszenie wysłano e-mailem. Możesz też przekazać ten jednorazowy link:",
+    "adminInviteHint": "Tylko właściciel może zapraszać administratorów.",
+    "role": "Rola",
+    "joined": "Dołączył",
+    "expires": "Wygasa",
+    "suspend": "Zawieś dostęp",
+    "restore": "Przywróć dostęp",
+    "membersRestricted": "Członkami zarządzają tylko właściciele i administratorzy.",
+    "createAnother": "Nowa organizacja"
+  },
+  "storefront": {
+    "cart": "Koszyk",
+    "yourCart": "Twój koszyk",
+    "emptyCart": "Koszyk jest pusty.",
+    "tagline": "Ceny zawierają VAT. Koszt dostawy zobaczysz przy zamówieniu.",
+    "noProducts": "Nie ma tu jeszcze produktów.",
+    "loadMore": "Pokaż więcej",
+    "addToCart": "Dodaj do koszyka",
+    "added": "Dodano {{name}} do koszyka.",
+    "viewCart": "Pokaż koszyk",
+    "inStock": "Dostępny",
+    "outOfStock": "Niedostępny",
+    "chooseVariant": "Wybierz wariant",
+    "noLongerAvailable": "Już niedostępny",
+    "decrease": "Zmniejsz ilość",
+    "increase": "Zwiększ ilość",
+    "subtotal": "Suma częściowa",
+    "goToCheckout": "Przejdź do zamówienia",
+    "removeUnavailable": "Usuń niedostępne produkty, aby kontynuować.",
+    "vatAndDelivery": "Ceny zawierają VAT. Koszt dostawy zobaczysz przy zamówieniu.",
+    "vatIncluded": "Cena zawiera VAT.",
+    "allProducts": "Wszystkie produkty",
+    "footer": "Bezpieczne płatności · Łatwe zwroty"
+  },
+  "checkout": {
+    "steps": {
+      "details": "Twoje dane",
+      "delivery": "Dostawa i płatność",
+      "review": "Podsumowanie"
+    },
+    "total": "Do zapłaty",
+    "contact": "Dane kontaktowe",
+    "invoice": "Chcę fakturę VAT",
+    "taxId": "NIP",
+    "taxIdHint": "Opcjonalny dla osób prywatnych.",
+    "deliveryAddress": "Adres dostawy",
+    "billingAddress": "Adres rozliczeniowy",
+    "countries": "Dostarczamy do: {{countries}}.",
+    "delivery": "Dostawa",
+    "payment": "Płatność",
+    "free": "Gratis",
+    "freeFrom": "gratis od {{amount}}",
+    "vatNote": "Ceny zawierają {{rate}}% VAT.",
+    "acceptTerms": "Akceptuję regulamin sklepu. Wiem, że mogę odstąpić od umowy w ciągu {{days}} dni.",
+    "readTerms": "Przeczytaj regulamin",
+    "placeOrder": "Zamawiam i płacę {{total}}",
+    "placing": "Składanie zamówienia…",
+    "unavailable": "Checkout działa tylko dla sklepów w walucie checkoutu. Ten sklep używa {{currency}}."
+  },
+  "guestOrder": {
+    "thanks": "Dziękujemy za zamówienie",
+    "confirmationSent": "Potwierdzenie wysłaliśmy na adres {{email}}.",
+    "payByTransfer": "Zapłać przelewem",
+    "recipient": "Odbiorca",
+    "account": "Numer konta",
+    "title": "Tytuł",
+    "amount": "Kwota",
+    "dueDate": "Termin",
+    "simulatorTitle": "Symulator płatności testowej",
+    "simulatorHint": "Tylko w trybie deweloperskim. Prawdziwy operator płatności zastąpi ten krok.",
+    "pay": "Zapłać {{amount}}",
+    "simulateFailure": "Symuluj błąd",
+    "paid": "Płatność otrzymana. Damy znać, gdy zamówienie zostanie wysłane.",
+    "failed": "Płatność nie powiodła się. Skontaktuj się ze sklepem.",
+    "bookmark": "Zachowaj adres tej strony, aby później sprawdzić zamówienie."
+  },
+  "storeSettings": {
+    "title": "Ustawienia sklepu",
+    "tabs": {
+      "general": "Ogólne",
+      "branding": "Wygląd",
+      "checkout": "Zamówienia i płatności",
+      "shipping": "Metody dostawy"
+    }
+  },
+  "branding": {
+    "logo": "Logo",
+    "noLogo": "Brak logo",
+    "uploadLogo": "Dodaj logo",
+    "removeLogo": "Usuń logo",
+    "logoHint": "PNG, JPEG lub WebP, do 10 MB. Widoczne w nagłówku sklepu.",
+    "tagline": "Hasło sklepu",
+    "taglineHint": "Widoczne pod nazwą sklepu na stronie głównej.",
+    "primaryColor": "Kolor marki",
+    "primaryColorHint": "Kolor przycisków, linków i wyróżnień w sklepie.",
+    "colorInvalid": "Użyj formatu #RRGGBB.",
+    "pickColor": "Wybierz kolor",
+    "useDefaultColor": "Domyślny"
+  },
+  "checkoutSettings": {
+    "taxes": "Podatki",
+    "vatRate": "Stawka VAT",
+    "vatRateHint": "Ceny w katalogu są brutto. VAT zawarty w zamówieniu jest liczony według tej stawki.",
+    "delivery": "Dostawa",
+    "countries": "Kraje dostawy",
+    "countriesHint": "Kody dwuliterowe, na przykład PL. Wpisz kod i naciśnij Enter.",
+    "bankTransfer": "Przelew tradycyjny",
+    "bankTransferEnabled": "Przyjmuj przelewy",
+    "recipient": "Odbiorca",
+    "account": "Numer konta (IBAN)",
+    "dueDays": "Dni na zapłatę",
+    "legal": "Regulamin i prawa konsumenta",
+    "termsUrl": "Adres strony regulaminu",
+    "termsVersion": "Wersja regulaminu",
+    "termsVersionHint": "Zapisywana w zamówieniu, gdy klient akceptuje regulamin.",
+    "withdrawalDays": "Czas na odstąpienie (dni)",
+    "legalHint": "Wartości przykładowe. Przed prawdziwą sprzedażą niech sprawdzi je prawnik lub księgowy."
+  },
+  "shippingMethods": {
+    "hint": "Ceny brutto, w {{currency}}.",
+    "create": "Nowa metoda dostawy",
+    "edit": "Edytuj metodę dostawy",
+    "code": "Kod",
+    "codeHint": "Opcjonalny. Gdy pusty, powstaje z nazwy.",
+    "nameHint": "Widoczna dla klientów przy zamówieniu.",
+    "price": "Cena",
+    "freeFrom": "Gratis od",
+    "freeFromHint": "Wartość zamówienia, od której dostawa jest darmowa. Zostaw puste, aby zawsze pobierać opłatę.",
+    "active": "Aktywna",
+    "deleteConfirm": "Usunąć {{name}}? Istniejące zamówienia zachowają jej nazwę."
+  }
+}

@@ -1,0 +1,285 @@
+# Stan wdrożenia planu
+
+**Stan na: 20 listopada 2026 r.**
+Dokument służy jako punkt wznowienia prac. Opisuje bieżący lokalny prototyp i nie oznacza gotowości produkcyjnej.
+
+## Cel projektu
+
+Projekt to **szablon (starter kit) całego serwera SaaS dla e-commerce**: backend, panel administracyjny, storefront i infrastruktura. Szablon ma dwa cele:
+
+1. **Portfolio.** Pokazać rekruterom umiejętności: architekturę, bezpieczeństwo, niezawodność i jakość kodu. Najważniejsze są działające demo online i czytelne repozytorium.
+2. **Sprzedaż i ponowne użycie.** Kupujący to developer, który rozwija szablon do własnego produktu. Najważniejsze są punkty rozszerzeń, konfiguracja zamiast wartości wpisanych w kod, dokumentacja i testy.
+
+Projekt nie obsługuje prawdziwego sklepu. Dlatego wartości podatkowe, wysyłkowe i prawne są **wartościami domyślnymi szablonu** z zastrzeżeniem w dokumentacji. Nie wymagają decyzji księgowego przed wydaniem v1.0.
+
+## Model dystrybucji: open core (decyzja 20.11.2026)
+
+Projekt ma dwie części:
+
+| Część | Repozytorium | Licencja | Zawartość |
+|---|---|---|---|
+| **Rdzeń (Core)** | publiczne | MIT | Logowanie OIDC, organizacje i role, warstwa `tenancy`, sklepy, katalog, magazyn, klienci, koszyk, checkout, zamówienia, outbox, interfejs `PaymentProvider` z adapterami `fake` i „przelew”, dostawa cyfrowa, panel, storefront, `seed_demo`, środowisko deweloperskie, CI, testy, dokumentacja podstawowa. |
+| **Pro** | prywatne | licencja komercyjna | Adaptery prawdziwych operatorów płatności, subskrypcje SaaS z rozliczeniami (M13), panel operatora platformy, pakiet produkcyjny (`compose.prod.yaml`, kontener `db-backup`, monitoring), przewodniki wdrożenia. |
+
+Zasady podziału:
+
+- Rdzeń musi działać sam, bez Pro. Wszystkie testy rdzenia przechodzą bez Pro.
+- Rdzeń nie importuje kodu Pro. Pro podłącza się tylko przez udokumentowane punkty rozszerzeń (krok 2).
+- Rdzeń pokazuje rekruterom najtrudniejszą część inżynierską. Pro zawiera to, co skraca kupującemu drogę do produkcji.
+- Publiczne demo online działa na rdzeniu z Pro, aby pokazać pełny produkt.
+- Podział jest wstępny. Można go zmienić do czasu kroku 8.
+
+### Poziomy oferty (decyzja 20.11.2026)
+
+Na start są dwa poziomy. Poziomy dotyczą sprzedaży szablonu developerom. Nie mylić ich z planami subskrypcji wewnątrz produktu SaaS (krok 6), które kupujący konfiguruje w bazie danych.
+
+| Poziom | Zawartość | Cena |
+|---|---|---|
+| **Community** | Rdzeń, publiczne repozytorium, licencja MIT. | Darmowy |
+| **Pro** | Rdzeń + moduły Pro. Ten sam kod dla każdego kupującego. | Płatny, dwa warianty licencji |
+| *Enterprise* | Brak zdefiniowanej oferty. Tylko przycisk „Skontaktuj się”. | Indywidualnie |
+
+Warianty licencji Pro różnią się zakresem użycia, nie kodem:
+
+- **Pro – jeden projekt:** jeden produkt końcowy, aktualizacje przez 12 miesięcy.
+- **Pro – bez limitu projektów:** dowolna liczba projektów (np. agencje, software house'y), aktualizacje przez 12 miesięcy, priorytetowe wsparcie.
+
+Zasady:
+
+- Nie dodajemy poziomu Premium na start. Wracamy do niego, gdy klienci Pro poproszą o konkretne dodatki.
+- Zapytania Enterprise mierzą popyt. Jeśli kilka firm zapyta o to samo, ta funkcja staje się kandydatem na nowy poziom.
+- Ceny, czas aktualizacji i zakres wsparcia są wstępne. Ustalamy je w kroku 8. Warunki licencji sprawdza prawnik.
+
+## Podsumowanie
+
+### Zakończone
+
+- Lokalny szkielet aplikacji: Django + DRF, React + TypeScript + Vite + MUI oraz usługi deweloperskie z tabeli etapów.
+- Logowanie OIDC przez Keycloak (BFF, PKCE, mapowanie `(issuer, subject)`), organizacje, członkostwa, role, zaproszenia.
+- Katalog (produkty fizyczne i cyfrowe, warianty, ceny, kategorie, prywatne zdjęcia w RustFS), magazyn z audytowanymi korektami, klienci z adresami, zamówienia z panelu.
+- Transakcyjny outbox z Celery i RabbitMQ: idempotentni odbiorcy, ponawianie, dead letter. E-maile (zaproszenia, potwierdzenie zamówienia, płatność) idą przez outbox do Mailpit. Opis: [events-outbox.md](events-outbox.md).
+- Koszyk gościa i idempotentny checkout gościa (`Idempotency-Key`). Opis: [cart-checkout-design.md](cart-checkout-design.md).
+- Ustawienia checkoutu per sklep (VAT, kraje dostawy, metody dostawy z cenami, dane do przelewu, regulamin) i branding sklepu (logo, kolor, hasło). Wartości startowe są w `backend/apps/checkout/config.py`.
+- Płatność przelewem (pracownik oznacza zamówienie jako opłacone) i symulator płatności online tylko w trybie deweloperskim.
+- Frontend na darmowych szablonach MUI (MIT): React Router z leniwym ładowaniem stron, TanStack Query, i18next (EN/PL), tryb jasny i ciemny. Opis: [frontend.md](frontend.md).
+- Testy backendu: 96 metod testowych w 9 plikach (stan kodu 20.11.2026). Ostatni zapisany przebieg (18.11.2026): 94 testy przeszły na PostgreSQL 18.7. Ręczny scenariusz UI w Playwright przeszedł, ale nie jest zapisany w repozytorium.
+
+### Pozostało do wydania v1.0
+
+Zobacz sekcję [Plan wydania v1.0](#plan-wydania-v10). Funkcje poza v1.0 są w sekcji [Roadmap v2](#roadmap-v2).
+
+## Zmiany planu z 20 listopada 2026 r.
+
+Poprzedni plan zakładał prawdziwy sklep z prawdziwym biznesem. Nowy plan zakłada szablon i portfolio. Zmiany:
+
+1. **Wartości tymczasowe checkoutu przestają być krokiem 1.** Stają się udokumentowanymi wartościami domyślnymi szablonu z zastrzeżeniem prawnym. KSeF i decyzje księgowe przechodzą do Roadmap v2.
+2. **Interfejs dostawcy płatności zamiast jednego operatora.** Interfejs `PaymentProvider` i adapter wzorcowy. Obecny symulator staje się adapterem `fake`. Inne adaptery (np. Przelewy24, PayU) kupujący dodaje według przewodnika.
+3. **Nowy etap M13: subskrypcje SaaS i panel operatora.** Sekcja 3.16 specyfikacji opisuje ten moduł, ale poprzednia tabela etapów go nie zawierała. Ten moduł odróżnia szablon SaaS od aplikacji sklepu.
+4. **Wspólna warstwa izolacji tenantów przed nowymi modułami.** Obecnie każdy widok sam sprawdza organizację. Funkcja `active_membership` jest w `backend/apps/stores/api.py`, a importują ją moduły `catalog`, `checkout` i `orders`. To wiąże moduły przez warstwę HTTP i zwiększa ryzyko wycieku danych przy każdym nowym endpoincie.
+5. **Demo online jako cel v1.0.** Etap M12 obejmuje teraz także publiczne demo z danymi demonstracyjnymi.
+6. **Nowy etap M14: jakość i pakiet dla kupującego.** CI, pytest, OpenAPI, typowany klient API, testy frontendu, dokumentacja, licencja.
+7. **Backup bazy w osobnym kontenerze zamiast zadania Celery Beat.** Parametry bez zmian: codziennie o 0:00, 7 ostatnich kopii. Powód: zadanie Celery wymaga `pg_dump` w obrazie aplikacji i dostępu workera do wolumenu kopii. Backup to zadanie operacyjne, nie zadanie aplikacji.
+8. **Zamknięty zakres v1.0.** Funkcje, które nie są potrzebne do demo ani do sprzedaży, przechodzą do Roadmap v2.
+9. **Dokumentacja zgodna z kodem.** Specyfikacja ma teraz oznaczenia statusu (zrobione / v1.0 / v2 / odrzucone). Nazwy w [architecture.md](architecture.md) ujednolicono z kodem (`organizations`, `organization_id`).
+
+## Plan wydania v1.0
+
+Kroki są w kolejności wykonania. Każdy krok kończy się działającym stanem i przechodzącymi testami.
+
+### Krok 1 — fundament jakości (M14)
+
+- `pytest` + `pytest-django`. Jedno polecenie uruchamia wszystkie testy (obecnie trzeba wymienić moduły ręcznie, bo pakiet `backend` nie ma `__init__.py`).
+- `mypy` z `django-stubs` dla backendu, najpierw w trybie łagodnym.
+- ESLint i Vitest we frontendzie. Scenariusz Playwright zapisany w repozytorium jako test e2e.
+- Plik workflow CI (GitHub Actions): Ruff, mypy, testy na PostgreSQL, `tsc`, ESLint, Vitest, `i18n:check`, build frontendu. Workflow działa po wypchnięciu repozytorium na GitHub.
+- Skrypty zadań (`just` lub `make`): `dev`, `test`, `lint`, `format`, `seed`, `e2e`.
+
+### Krok 2 — warstwa izolacji tenantów i punkty rozszerzeń (M2)
+
+- Moduł `tenancy`: jedno miejsce, które ustala kontekst organizacji z sesji i aktywnego członkostwa.
+- Klasa uprawnień DRF z rolami oraz QuerySet / manager z zakresem organizacji.
+- Przeniesienie wszystkich widoków na nową warstwę. Usunięcie importów `stores.api` z innych modułów.
+- Test parametryczny: każdy endpoint panelu odrzuca dostęp do danych innej organizacji.
+- Punkty rozszerzeń dla modułów Pro (model open core):
+  - backend: dodatkowe aplikacje Django ładowane z konfiguracji (np. zmienna `EXTRA_INSTALLED_APPS` albo entry points pakietu), dodatkowe adresy URL, rejestr adapterów płatności, rejestr odbiorców zdarzeń outboxu, haki sprawdzania limitów;
+  - frontend: rejestr modułów (trasy, pozycje menu bocznego, zakładki ustawień sklepu, tłumaczenia).
+- Test: rdzeń startuje i przechodzi testy bez żadnego modułu Pro. Przykładowy moduł testowy używa każdego punktu rozszerzenia.
+- Opcjonalnie na końcu v1.0: PostgreSQL Row-Level Security jako dodatkowa warstwa obrony.
+
+### Krok 3 — kontrakt API i operacje (M14, M12)
+
+- `drf-spectacular`: schemat OpenAPI i Swagger UI pod `/api/docs/`. Lista endpointów w README zastąpiona linkiem.
+- Typowany klient API generowany z OpenAPI (Orval). Ręczny `frontend/src/api/types.ts` usunięty.
+- Decyzja o kopercie odpowiedzi (`{"data": ...}` ze specyfikacji albo obecny format) i jednolity format błędów z `request_id`.
+- Rate limiting (DRF throttling na Valkey) dla storefrontu, koszyka i checkoutu. Cache Django na Valkey.
+- Logi JSON z `request_id`. Endpointy `/health/live` i `/health/ready`.
+
+### Krok 4 — płatności (M9, M6)
+
+- Rdzeń: interfejs `PaymentProvider` (inicjowanie płatności, webhook, zwrot) i rejestr adapterów. Przelew i symulator jako adaptery rdzenia (`bank_transfer`, `fake`).
+- Rdzeń: wspólny endpoint webhooków, weryfikacja podpisu przez adapter, tabela `payment_events` z unikalnym ID zdarzenia, ponowienie nieudanej płatności, zwroty.
+- Pro: adapter prawdziwego operatora (decyzja D3, odłożona).
+- Zadanie Celery: anulowanie nieopłaconych zamówień po terminie i zwolnienie rezerwacji.
+- E-mail o wysyłce przez outbox.
+
+### Krok 5 — dostawa cyfrowa (M8)
+
+- Pliki produktów cyfrowych w prywatnym buckecie.
+- Krótkotrwałe podpisane linki, limit pobrań, rejestr pobrań.
+- Dostawa po zdarzeniu `order.paid`.
+
+### Krok 6 — subskrypcje SaaS i panel operatora (M13, Pro)
+
+Cały krok to moduł Pro. Rdzeń dostarcza tylko haki sprawdzania limitów z kroku 2.
+
+- Modele `Plan`, `Subscription`, `Entitlement`. Plany i limity w bazie (sklepy, produkty, użytkownicy).
+- Sprawdzanie limitów w warstwie usług i czytelny błąd w panelu.
+- Rozliczenie subskrypcji przez dostawcę z kroku 4 (np. Stripe Billing: strona płatności, portal klienta, webhooki).
+- Panel operatora platformy: lista organizacji, status, plan, zawieszenie. Dziennik audytu dla działań operatora.
+
+### Krok 7 — demo online (M12, M11)
+
+- Polecenie `seed_demo`: organizacja, sklep, produkty ze zdjęciami, zamówienia, użytkownik demo w Keycloak.
+- Storefront: wyszukiwanie i filtr kategorii.
+- Pro: `compose.prod.yaml`: kontenery bez roota, sekrety z otoczenia, TLS, health checki, limity zasobów, zamknięte porty administracyjne.
+- Pro: kontener `db-backup`: `pg_dump` codziennie o 0:00, 7 ostatnich kopii, opcjonalnie kopia do S3.
+- Reset danych demo co noc. Konto demo nie może zmienić hasła ani zaprosić prawdziwych adresów e-mail.
+- Wdrożenie na serwer (decyzja D4).
+
+### Krok 8 — pakiet dla kupującego i portfolio (M14)
+
+- Dokumentacja głównie po angielsku, z polską wersją: Getting started, architektura, rozszerzanie.
+- Przewodniki: zmiana marki, dodanie modułu, dodanie dostawcy płatności, wdrożenie.
+- README dla rekrutera: zrzuty ekranu lub GIF, diagram, link do demo, sekcja „kluczowe decyzje inżynierskie” (outbox, idempotencja, współbieżność, BFF, izolacja tenantów).
+- `CLAUDE.md` / `AGENTS.md` z konwencjami projektu dla agentów AI.
+- Wartości domyślne checkoutu opisane z zastrzeżeniem, że nie są poradą podatkową ani prawną.
+- Rdzeń: plik `LICENSE` (MIT). Pro: licencja komercyjna (EULA). Warunki licencji Pro i sprzedaży sprawdza prawnik.
+- Sprawdzenie zgodności licencji zależności z MIT i z dystrybucją komercyjną. Aktualizacja `THIRD_PARTY_NOTICES.md`.
+- Strona porównania Community / Pro w README z cenami obu wariantów licencji Pro i przyciskiem kontaktu Enterprise. `CHANGELOG.md` w obu repozytoriach.
+- Wybór kanału sprzedaży i dostarczania prywatnego repozytorium Pro kupującym.
+
+### Krok 9 — przegląd przed publikacją (M12)
+
+- Przegląd bezpieczeństwa: nagłówki, CSP, CORS, audyt zależności, skan sekretów.
+- Sprawdzenie odtworzenia bazy z kopii.
+- Ostatnia aktualizacja specyfikacji i tego dokumentu.
+
+### Krok 10 — publikacja rdzenia
+
+Repozytorium git istnieje od 20.11.2026 (decyzja D2). Ten krok tylko publikuje rdzeń.
+
+- Skan całej historii skanerem sekretów (np. gitleaks).
+- Sprawdzenie, czy rdzeń nie zawiera kodu Pro.
+- Decyzja: publikacja z pełną historią albo publiczne repozytorium od czystego commita.
+- Zmiana widoczności repozytorium rdzenia na publiczne. Repozytorium Pro pozostaje prywatne.
+
+### Praca z repozytorium
+
+- Repozytorium rdzenia: obecny folder, gałąź `main`, zdalne `origin` = `git@github.com:Vadym-Yarmoshuk/Kramio.git`, prywatne do kroku 10.
+- Autor commitów: adres noreply GitHuba (ustawiony lokalnie dla repozytorium), aby prywatny e-mail nie trafił do publicznej historii.
+- Repozytorium Pro (`Kramio-pro`): osobne, zawsze prywatne. Powstaje przy pierwszym kodzie Pro (adapter płatności w kroku 4).
+- Jedna gałąź na krok planu. Małe commity z opisem w stylu `feat(tenancy): ...`, `fix(...)`, `docs(...)`. Merge po przejściu CI.
+- `.gitattributes` wymusza końce linii LF. Skrypty i pliki konfiguracyjne trafiają do kontenerów Linux, gdzie CRLF je psuje.
+- Nigdy nie dodawać `.env` ani innych plików z sekretami.
+
+## Roadmap v2
+
+Te funkcje nie są w zakresie v1.0:
+
+- Realizacja jednego zamówienia z wielu magazynów i wygasanie rezerwacji.
+- Faktury, KSeF, stawki VAT per produkt.
+- Własne domeny sklepów i weryfikacja domen.
+- Federacja Google i Microsoft w Keycloak.
+- Topic exchange `commerce.events` dla zewnętrznych konsumentów i webhooki dla klientów platformy.
+- Koszyk powiązany z kontem klienta i konto klienta w storefroncie.
+- Importy i eksporty katalogu.
+- OpenTelemetry i monitoring kolejek.
+- Rabaty i ceny promocyjne.
+
+## Decyzje do podjęcia
+
+| ID | Decyzja | Rekomendacja | Stan |
+|---|---|---|---|
+| D1 | Licencja i widoczność kodu | Open core: publiczny rdzeń na MIT, płatne moduły „Pro” w prywatnym repozytorium. | **Podjęta 20.11.2026** (sekcja [Model dystrybucji](#model-dystrybucji-open-core-decyzja-20112026)) |
+| D2 | Moment założenia repozytorium git | Git od teraz, prywatnie. Publikacja rdzenia w kroku 10. | **Podjęta 20.11.2026** |
+| D3 | Dostawca płatności dla adaptera Pro | Stripe w trybie testowym. Obsługuje płatności sklepu i subskrypcje SaaS. | Odłożona. Musi zapaść przed adapterem Pro w kroku 4 i przed krokiem 6. |
+| D4 | Serwer dla demo online | VPS z Docker Compose. Wymaganą pamięć RAM trzeba zmierzyć (Keycloak i RabbitMQ zużywają najwięcej). | Otwarta |
+
+## Postęp według etapów
+
+| Etap | Stan | Co jest wdrożone / co pozostało |
+|---|---|---|
+| M1 — fundament | Ukończony lokalnie | Django + DRF, React + TypeScript + Vite + MUI, PostgreSQL, Docker Compose, Nginx, Keycloak, RustFS, RabbitMQ, Valkey, Mailpit, Celery Worker i Celery Beat. |
+| M2 — tożsamość i multi-tenancy | Częściowo ukończony | Logowanie OIDC, organizacje, członkostwa, role, zaproszenia, testy izolacji. v1.0: wspólna warstwa `tenancy` (krok 2), opcjonalnie RLS. v2: federacja Google/Microsoft. |
+| M3 — katalog produktów | Częściowo ukończony | Sklepy, produkty, kategorie, warianty, ceny, zdjęcia, publiczny katalog, dostępność. v2: importy i eksporty. |
+| M4 — magazyn | Częściowo ukończony | Magazyny, stany, korekty, historia ruchów, rezerwacja w jednym magazynie. v2: wiele magazynów i wygasanie rezerwacji. |
+| M5 — klienci i koszyki | Częściowo ukończony | Klienci, adresy, koszyk gościa (HttpOnly, hash tokenu, CSRF, wygaśnięcie po 30 dniach). v2: koszyk powiązany z kontem. |
+| M6 — zamówienia i checkout | Częściowo ukończony | Idempotentny checkout gościa, ponowne liczenie cen, rezerwacja, dostawa, VAT w cenie, regulamin, opcjonalny NIP, e-mail. v1.0: wygasanie nieopłaconych zamówień, e-mail o wysyłce (krok 4). |
+| M7 — zdarzenia RabbitMQ | Częściowo ukończony | Outbox, dyspozytor, idempotentni odbiorcy, ponawianie, dead letter, czyszczenie. v2: `commerce.events` i monitoring kolejek. |
+| M8 — dostawa cyfrowa | Niewdrożony | v1.0: krok 5. |
+| M9 — płatności | Częściowo ukończony | Model `Payment`, przelew, symulator, zdarzenia `order.paid` i `payment.failed`. v1.0: interfejs dostawcy, adapter wzorcowy, webhooki, zwroty (krok 4). |
+| M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. v1.0: testy frontendu (krok 1). |
+| M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
+| M12 — produkcja i demo | Niewdrożony | v1.0: rate limiting, logi, health checki (krok 3), `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
+| M13 — subskrypcje SaaS i panel operatora | Niewdrożony | v1.0: krok 6. |
+| M14 — jakość i pakiet dla kupującego | Niewdrożony | v1.0: CI, pytest, mypy, testy frontendu (krok 1), OpenAPI i klient (krok 3), dokumentacja i licencja (krok 8). |
+
+## Uzgodnione decyzje
+
+- **Cel projektu (18.11.2026):** szablon SaaS do sprzedaży i portfolio, nie prawdziwy sklep.
+- **Plan v1.0 (20.11.2026):** kolejność i zakres jak w sekcji [Plan wydania v1.0](#plan-wydania-v10).
+- **Open core (20.11.2026):** rdzeń publiczny na MIT, moduły Pro prywatne na licencji komercyjnej. Rdzeń nie zależy od Pro.
+- **Marka (20.11.2026):** **Kramio**, od polskiego słowa „kram” (stragan). Nazwa nie zawiera słowa „Django”, bo to znak towarowy Django Software Foundation. Django wolno podać tylko w opisie („starter for Django + React”). Obecne nazwy w kodzie (`Commerce Platform`, realm `commerce-platform`) zmieniamy w kroku 8 według przewodnika „jak zmienić markę”. Przed sprzedażą trzeba sprawdzić nazwę w rejestrach znaków towarowych (np. TMview).
+- **Git (20.11.2026):** repozytorium od teraz, prywatne. Publikacja rdzenia w kroku 10. Zmienia decyzję z 18.11.2026 („git na końcu”).
+- **Poziomy oferty (20.11.2026):** Community (darmowy) i Pro (dwa warianty licencji: jeden projekt / bez limitu). Enterprise tylko jako kontakt. Bez poziomu Premium na start.
+- **Backorder (18.11.2026):** nie sprzedajemy towaru fizycznego bez wolnego stanu. Koszyk blokuje taki wariant. Ustawienie sklepu można dodać później.
+- **Rynek domyślny (18.11.2026):** Polska. Nowe sklepy mają domyślnie PLN, `pl-PL` i `Europe/Warsaw`.
+- **Wersje zależności (18.11.2026):** zawsze najnowsze stabilne wersje, jeśli działają razem w Dockerze.
+- Backend pozostaje **Django + Django REST Framework**. FastAPI nie zastępuje Django w tym projekcie.
+- **Keycloak** obsługuje logowanie, hasła, MFA i federację. Django przechowuje lokalny rekord użytkownika jako principal aplikacji; nie jest drugim źródłem haseł.
+- Dostęp do organizacji wynika z aktywnego członkostwa Django `Membership`. Grupy Keycloak nie nadają uprawnień tenantowych.
+- Role platformowe Django (`Root`, `Admin`, `User`) są odrębne od ról organizacji (`Owner`, `Admin`, `Manager`, `Sales`, `Warehouse`, `Accountant`, `Viewer`). `Root` platformy i `Owner` organizacji to różne uprawnienia.
+- Architektura pozostaje modularnym monolitem.
+- Klienci i ich adresy są współdzieleni w obrębie organizacji, nie osobno dla każdego sklepu. Zamówienie zapisuje migawkę adresu.
+- Publiczne zdjęcia: bucket RustFS pozostaje prywatny. Backend przesyła zdjęcie tylko dla aktywnego produktu w aktywnym sklepie (`Cache-Control: public, max-age=300`, `ETag`). Po archiwizacji produktu cache może podawać zdjęcie jeszcze do 5 minut.
+- Dostępność: publiczne API zwraca tylko `available: true/false`. Produkty cyfrowe są zawsze dostępne. Koszyk nie rezerwuje stanu.
+- Storefront identyfikuje sklep przez UUID, nie slug, bo slug jest unikalny tylko wewnątrz organizacji.
+
+## Uwagi techniczne i ograniczenia
+
+- Valkey (licencja BSD) działa w Compose, ale Django go jeszcze nie używa. Krok 3 podłącza go do cache i rate limitingu. Redis 8 zastąpiono Valkey ze względu na licencję AGPL/RSAL/SSPL, niewygodną dla szablonu na sprzedaż.
+- Wersje (18.11.2026): Python 3.14.10, uv 0.13.9, Django 6.1.3, DRF 3.18.3, Celery/Kombu 5.7.0, psycopg 3.3.9, Pillow 13, gunicorn 27, PostgreSQL 18.7, RabbitMQ 4.4.1, Valkey 9.1.3, nginx 1.31.9, Keycloak 26.8.2, RustFS 1.0.6, Mailpit 1.34.0, Node 26.13.1, React 19.3, TypeScript 7.0, Vite 8.3, MUI 9.5, React Router 8.5. Celery obsługuje Pythona najwyżej do 3.14, dlatego nie użyto Pythona 3.15.
+- Django 6.1: konfiguracja poczty przez `MAILERS` (ustawienia `EMAIL_*` są przestarzałe).
+- PostgreSQL 18: wolumen `postgres18_data` montowany w `/var/lib/postgresql`. Stary wolumen `postgres_data` (PostgreSQL 17) został jako kopia i można go usunąć.
+- Compose uruchamia `celery-worker` (kolejki `commerce.default`, `commerce.outbox`, `commerce.notifications`, 2 procesy), `celery-beat` i `mailpit` (<http://localhost:8025/>).
+- Rezerwacja zamówienia wymaga, by wszystkie fizyczne pozycje były dostępne w jednym magazynie.
+- Testy współbieżności (`test_concurrency.py`) używają `TransactionTestCase` i wątków. Na innej bazie niż PostgreSQL są pomijane. SQLite nie zastępuje PostgreSQL w testach blokad i transakcji.
+- Testy publicznych zdjęć zastępują RustFS atrapą. Przesyłania zdjęć z prawdziwego RustFS przez endpoint publiczny nie sprawdzono ręcznie.
+- Gdy `DJANGO_DEBUG` nie jest `1`, aplikacja nie uruchomi się bez `DJANGO_SECRET_KEY`.
+- Ruff check przechodzi dla całego backendu. `makemigrations --check` nie wykrywa brakujących migracji (stan 18.11.2026).
+- Serwer Vite w Dockerze używa pollingu (`VITE_USE_POLLING=1`), bo Docker Desktop na Windows nie przekazuje zdarzeń zmian plików.
+- Nie odczytywać ani nie modyfikować `.env`. Nie umieszczać jego sekretów w dokumentacji.
+
+### Polecenia (do czasu kroku 1)
+
+Testy backendu (pakiet `backend` nie ma `__init__.py`, dlatego trzeba podać pełne nazwy modułów):
+
+```powershell
+docker compose run --rm backend uv run --no-sync python manage.py test backend.apps.orders.tests.test_order_flows backend.apps.orders.tests.test_concurrency backend.apps.carts.tests.test_cart_api backend.apps.organizations.tests.test_membership_permissions backend.apps.events.tests.test_outbox backend.apps.checkout.tests.test_checkout backend.apps.orders.tests.test_panel_api backend.apps.checkout.tests.test_store_settings backend.apps.accounts.tests.test_admin
+```
+
+Build i kontrola typów frontendu:
+
+```powershell
+docker compose run --rm --no-deps frontend sh -c "npx tsc -b && npm run i18n:check && npm run build"
+```
+
+## Punkt wznowienia
+
+Ostatnia praca (20 listopada 2026 r.): przegląd planu pod cel „szablon + portfolio”. Nowa kolejność kroków, nowe etapy M13 i M14, Roadmap v2 i lista decyzji D1–D4. Specyfikacja ma oznaczenia statusu.
+
+Decyzja D1: open core. Decyzja D2: repozytorium git założone lokalnie (gałąź `main`). Decyzja D3 (dostawca płatności) jest odłożona.
+
+**Następny krok:** krok 1 — fundament jakości.
+
+Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

@@ -1,0 +1,19 @@
+# Keep LF line endings in the repository and in working trees on every OS.
+# Shell scripts and config files are mounted into Linux containers, where CRLF breaks them.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

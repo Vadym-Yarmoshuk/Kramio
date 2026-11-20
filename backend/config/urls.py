@@ -1,0 +1,31 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.http import JsonResponse
+from django.urls import include, path
+
+from backend.apps.checkout import urls as checkout_urls
+
+
+def health(request):
+    return JsonResponse({"status": "ok"})
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/health/", health, name="health"),
+    path("api/v1/identity/", include("backend.apps.identity.urls")),
+    path("api/v1/organizations/", include("backend.apps.organizations.urls")),
+    path("api/v1/stores/", include("backend.apps.stores.urls")),
+    path("api/v1/products/", include("backend.apps.catalog.urls")),
+    path("api/v1/categories/", include("backend.apps.catalog.category_urls")),
+    path("api/v1/warehouses/", include("backend.apps.catalog.inventory_urls")),
+    path("api/v1/inventory/", include("backend.apps.catalog.inventory_urls")),
+    path("api/v1/orders/", include("backend.apps.orders.urls")),
+    path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
+    path("api/v1/storefront/", include("backend.apps.carts.urls")),
+    path("api/v1/storefront/", include(checkout_urls.storefront_urlpatterns)),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

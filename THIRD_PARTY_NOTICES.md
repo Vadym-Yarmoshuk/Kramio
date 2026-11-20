@@ -1,0 +1,52 @@
+# Third-party notices
+
+This project includes source code adapted from third-party projects. Their licenses
+require the notices below to stay with the code.
+
+## Material UI templates (MIT)
+
+Source: <https://github.com/mui/material-ui/tree/v9.5.0/docs/data/material/getting-started/templates>
+(tag `v9.5.0`). Files adapted from these templates carry a comment at the top that names
+the template. They live mainly in:
+
+- `frontend/src/theme/shared/` — shared theme (`AppTheme`, colour mode, customizations)
+- `frontend/src/theme/dashboard/` — Data Grid, sidebar, form input and chart customizations
+- `frontend/src/layout/dashboard/` — CRUD dashboard layout, header, sidebar, page container
+- `frontend/src/hooks/useDialogs/`, `frontend/src/hooks/useNotifications/`
+- `frontend/src/components/StatCard.tsx` — Dashboard template
+- `frontend/src/auth/SignInPage.tsx` — Sign-in template (styles)
+- `frontend/src/storefront/StorefrontLayout.tsx`, `StorefrontHome.tsx` — Marketing page template (styles)
+- `frontend/src/storefront/CheckoutPage.tsx` — Checkout template (layout)
+
+Only the MIT-licensed packages are used (`@mui/material`, `@mui/x-data-grid`,
+`@mui/x-charts`). No MUI X Pro or Premium package is required.
+
+```
+MIT License
+
+Copyright (c) 2014 Call-Em-All
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Dependencies
+
+npm and Python dependencies keep their own licenses inside their packages
+(`frontend/node_modules`, `uv.lock`). Docker images keep the licenses of their
+publishers. Note: Valkey (BSD-3-Clause) is used instead of Redis 8 (AGPL/RSAL/SSPL).

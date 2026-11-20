@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mui": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@mui/mcp@0.1.10"]
+    }
+  }
+}

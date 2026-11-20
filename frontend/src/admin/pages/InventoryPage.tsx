@@ -1,0 +1,206 @@
+import * as React from 'react';
+import Autocomplete from '@mui/material/Autocomplete';
+import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import AddIcon from '@mui/icons-material/Add';
+import TuneIcon from '@mui/icons-material/Tune';
+import { DataGrid, GridActionsCellItem, type GridColDef } from '@mui/x-data-grid';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { api, withQuery } from '../../api/client';
+import type { StockItem, StockMovement, Warehouse } from '../../api/types';
+import PageContainer from '../../layout/dashboard/PageContainer';
+import FormDialog from '../../components/FormDialog';
+import QueryError from '../../components/QueryError';
+import { useSession } from '../../session/SessionProvider';
+import { formatDateTime } from '../../utils/format';
+
+interface InventoryVariant {
+  id: string;
+  sku: string;
+  product: string;
+  product_type: string;
+}
+
+interface AdjustTarget {
+  warehouse_id: string;
+  variant_id: string;
+  label: string;
+}
+
+function AdjustDialog({ target, warehouses, onClose }: { target: AdjustTarget | null | undefined; warehouses: Warehouse[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { organization, store } = useSession();
+  const queryClient = useQueryClient();
+  const [form, setForm] = React.useState({ warehouse_id: '', variant_id: '', delta: '', reason: '' });
+  const [search, setSearch] = React.useState('');
+  const variantsQuery = useQuery({
+    queryKey: ['org', organization?.id, 'inventory', 'variants', store?.id, search],
+    queryFn: () => api<InventoryVariant[]>(withQuery('/api/v1/inventory/variants/', { store_id: store?.id, search })),
+    enabled: target === null,
+  });
+  const variants = (variantsQuery.data ?? []).map((variant) => ({ id: variant.id, label: `${variant.product} · ${variant.sku}` }));
+
+  React.useEffect(() => {
+    if (target !== undefined) {
+      setForm({ warehouse_id: target?.warehouse_id ?? warehouses[0]?.id ?? '', variant_id: target?.variant_id ?? '', delta: '', reason: '' });
+    }
+  }, [target, warehouses]);
+
+  return (
+    <FormDialog
+      open={target !== undefined}
+      onClose={onClose}
+      title={t('inventory.adjust')}
+      submitDisabled={!form.warehouse_id || !form.variant_id || !Number(form.delta) || !form.reason.trim()}
+      onSubmit={async () => {
+        await api('/api/v1/inventory/adjustments/', { method: 'POST', body: { ...form, delta: Number(form.delta) } });
+        await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'inventory'] });
+      }}
+    >
+      {target ? (
+        <Typography>{target.label}</Typography>
+      ) : (
+        <>
+          <TextField select label={t('inventory.warehouse')} value={form.warehouse_id} onChange={(event) => setForm({ ...form, warehouse_id: event.target.value })}>
+            {warehouses.map((warehouse) => (
+              <MenuItem key={warehouse.id} value={warehouse.id}>
+                {warehouse.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <Autocomplete
+            options={variants}
+            loading={variantsQuery.isFetching}
+            filterOptions={(options) => options}
+            onInputChange={(_, value) => setSearch(value)}
+            onChange={(_, value) => setForm({ ...form, variant_id: value?.id ?? '' })}
+            renderInput={(params) => <TextField {...params} label={t('orders.variant')} />}
+          />
+        </>
+      )}
+      <TextField
+        label={t('inventory.delta')}
+        type="number"
+        required
+        value={form.delta}
+        helperText={t('inventory.deltaHint')}
+        onChange={(event) => setForm({ ...form, delta: event.target.value })}
+      />
+      <TextField label={t('inventory.reason')} required value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
+    </FormDialog>
+  );
+}
+
+export default function InventoryPage() {
+  const { t } = useTranslation();
+  const { organization, can } = useSession();
+  const queryClient = useQueryClient();
+  const [tab, setTab] = React.useState(0);
+  const [adjusting, setAdjusting] = React.useState<AdjustTarget | null | undefined>(undefined);
+  const [newWarehouse, setNewWarehouse] = React.useState<string | null>(null);
+  const key = ['org', organization?.id, 'inventory'];
+  const stockQuery = useQuery({ queryKey: [...key, 'items'], queryFn: () => api<StockItem[]>('/api/v1/inventory/items/') });
+  const movementsQuery = useQuery({ queryKey: [...key, 'movements'], queryFn: () => api<StockMovement[]>('/api/v1/inventory/movements/'), enabled: tab === 1 });
+  const warehousesQuery = useQuery({ queryKey: [...key, 'warehouses'], queryFn: () => api<Warehouse[]>('/api/v1/warehouses/') });
+  const warehouses = warehousesQuery.data ?? [];
+
+  const stockColumns = React.useMemo<GridColDef<StockItem>[]>(
+    () => [
+      { field: 'product', headerName: t('orders.product'), flex: 1, minWidth: 180 },
+      { field: 'sku', headerName: 'SKU', width: 150 },
+      { field: 'warehouse', headerName: t('inventory.warehouse'), width: 160 },
+      { field: 'quantity', headerName: t('inventory.onHand'), type: 'number', width: 120 },
+      { field: 'reserved_quantity', headerName: t('inventory.reserved'), type: 'number', width: 120 },
+      { field: 'available', headerName: t('inventory.available'), type: 'number', width: 120, valueGetter: (_, row) => row.quantity - row.reserved_quantity },
+      {
+        field: 'actions',
+        type: 'actions',
+        width: 60,
+        getActions: ({ row }) =>
+          can('adjustStock')
+            ? [
+                <GridActionsCellItem
+                  key="adjust"
+                  icon={<TuneIcon />}
+                  label={t('inventory.adjust')}
+                  onClick={() => setAdjusting({ warehouse_id: row.warehouse_id, variant_id: row.variant_id, label: `${row.product} · ${row.sku} · ${row.warehouse}` })}
+                />,
+              ]
+            : [],
+      },
+    ],
+    [t, can],
+  );
+  const movementColumns = React.useMemo<GridColDef<StockMovement>[]>(
+    () => [
+      { field: 'created_at', headerName: t('common.created'), width: 170, valueFormatter: (value: string) => formatDateTime(value) },
+      { field: 'product', headerName: t('orders.product'), flex: 1, minWidth: 160 },
+      { field: 'sku', headerName: 'SKU', width: 140 },
+      { field: 'warehouse', headerName: t('inventory.warehouse'), width: 140 },
+      { field: 'delta', headerName: t('inventory.delta'), type: 'number', width: 100 },
+      { field: 'reason', headerName: t('inventory.reason'), flex: 1, minWidth: 160 },
+      { field: 'created_by', headerName: t('inventory.by'), width: 180 },
+    ],
+    [t],
+  );
+  const warehouseColumns = React.useMemo<GridColDef<Warehouse>[]>(
+    () => [
+      { field: 'name', headerName: t('common.name'), flex: 1 },
+      { field: 'slug', headerName: t('common.slug'), width: 200 },
+      { field: 'created_at', headerName: t('common.created'), width: 170, valueFormatter: (value: string) => formatDateTime(value) },
+    ],
+    [t],
+  );
+
+  return (
+    <PageContainer
+      title={t('inventory.title')}
+      breadcrumbs={[{ title: t('inventory.title') }]}
+      actions={
+        <Stack direction="row" spacing={1}>
+          {can('manageWarehouses') && (
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setNewWarehouse('')}>
+              {t('inventory.createWarehouse')}
+            </Button>
+          )}
+          {can('adjustStock') && (
+            <Button variant="contained" startIcon={<TuneIcon />} onClick={() => setAdjusting(null)} disabled={!warehouses.length}>
+              {t('inventory.adjust')}
+            </Button>
+          )}
+        </Stack>
+      }
+    >
+      <Stack spacing={2}>
+        <Tabs value={tab} onChange={(_, value: number) => setTab(value)}>
+          <Tab label={t('inventory.tabs.stock')} />
+          <Tab label={t('inventory.tabs.movements')} />
+          <Tab label={t('inventory.tabs.warehouses')} />
+        </Tabs>
+        <QueryError error={stockQuery.error ?? movementsQuery.error ?? warehousesQuery.error} />
+        {tab === 0 && <DataGrid autoHeight rows={stockQuery.data ?? []} columns={stockColumns} loading={stockQuery.isFetching} disableRowSelectionOnClick />}
+        {tab === 1 && <DataGrid autoHeight rows={movementsQuery.data ?? []} columns={movementColumns} loading={movementsQuery.isFetching} disableRowSelectionOnClick />}
+        {tab === 2 && <DataGrid autoHeight rows={warehouses} columns={warehouseColumns} loading={warehousesQuery.isFetching} disableRowSelectionOnClick />}
+      </Stack>
+      <AdjustDialog target={adjusting} warehouses={warehouses} onClose={() => setAdjusting(undefined)} />
+      <FormDialog
+        open={newWarehouse !== null}
+        onClose={() => setNewWarehouse(null)}
+        title={t('inventory.createWarehouse')}
+        submitDisabled={!newWarehouse?.trim()}
+        onSubmit={async () => {
+          await api('/api/v1/warehouses/', { method: 'POST', body: { name: newWarehouse } });
+          await queryClient.invalidateQueries({ queryKey: [...key, 'warehouses'] });
+        }}
+      >
+        <TextField label={t('common.name')} required autoFocus value={newWarehouse ?? ''} onChange={(event) => setNewWarehouse(event.target.value)} />
+      </FormDialog>
+    </PageContainer>
+  );
+}

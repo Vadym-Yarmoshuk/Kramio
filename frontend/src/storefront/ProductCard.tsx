@@ -1,0 +1,94 @@
+import * as React from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import CardActions from '@mui/material/CardActions';
+import CardContent from '@mui/material/CardContent';
+import Chip from '@mui/material/Chip';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutlined';
+import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import useNotifications from '../hooks/useNotifications/useNotifications';
+import { formatMoney } from '../utils/format';
+import { type CatalogProduct, type CatalogVariant, useCartMutations } from './api';
+
+export function variantLabel(variant: CatalogVariant) {
+  return Object.values(variant.attributes).filter(Boolean).join(' · ') || variant.sku;
+}
+
+/** Variant picker + add-to-cart, shared by the product grid and the product page. */
+export function useVariantSelection(product: CatalogProduct, storeId: string, onAdded: () => void) {
+  const { t } = useTranslation();
+  const notifications = useNotifications();
+  const { add } = useCartMutations(storeId);
+  const [variantId, setVariantId] = React.useState(() => (product.variants.find((item) => item.available) ?? product.variants[0])?.id ?? '');
+  const variant = product.variants.find((item) => item.id === variantId);
+  const addToCart = () =>
+    variant &&
+    add.mutate(
+      { variantId: variant.id },
+      {
+        onSuccess: () => {
+          notifications.show(t('storefront.added', { name: product.name }), { severity: 'success', autoHideDuration: 2500, actionText: t('storefront.viewCart'), onAction: onAdded });
+        },
+        onError: (error) => notifications.show(error.message, { severity: 'error', autoHideDuration: 5000 }),
+      },
+    );
+  return { variant, variantId, setVariantId, addToCart, adding: add.isPending };
+}
+
+export default function ProductCard({ product, storeId, onAdded }: { product: CatalogProduct; storeId: string; onAdded: () => void }) {
+  const { t } = useTranslation();
+  const { variant, variantId, setVariantId, addToCart, adding } = useVariantSelection(product, storeId, onAdded);
+  const image = product.images[0];
+  const href = `/store/${storeId}/product/${product.slug}`;
+
+  return (
+    <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <CardActionArea component={Link} nativeButton={false} to={href}>
+        {image ? (
+          <Box component="img" src={image.url} alt={image.alt_text} loading="lazy" sx={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }} />
+        ) : (
+          <Box sx={{ height: 220, display: 'grid', placeItems: 'center', bgcolor: 'action.hover' }}>
+            <ImageOutlinedIcon color="disabled" sx={{ fontSize: 48 }} />
+          </Box>
+        )}
+      </CardActionArea>
+      <CardContent sx={{ flex: 1 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+          {t(`products.types.${product.product_type}`)}
+        </Typography>
+        <Typography variant="h6" component={Link} to={href} sx={{ display: 'block', color: 'text.primary', textDecoration: 'none' }}>
+          {product.name}
+        </Typography>
+        {product.variants.length > 1 && (
+          <TextField select fullWidth size="small" value={variantId} onChange={(event) => setVariantId(event.target.value)} sx={{ mt: 1.5 }} aria-label={t('storefront.chooseVariant')}>
+            {product.variants.map((option) => (
+              <MenuItem key={option.id} value={option.id}>
+                {variantLabel(option)}
+                {!option.available && ` · ${t('storefront.outOfStock')}`}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
+        <Stack direction="row" sx={{ mt: 2, justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="h6">{variant ? formatMoney(variant.price, variant.currency) : '—'}</Typography>
+          {variant && (
+            <Chip size="small" variant="outlined" color={variant.available ? 'success' : 'default'} label={variant.available ? t('storefront.inStock') : t('storefront.outOfStock')} />
+          )}
+        </Stack>
+      </CardContent>
+      <CardActions sx={{ px: 2, pb: 2 }}>
+        <Button fullWidth variant="contained" startIcon={<AddShoppingCartOutlinedIcon />} disabled={!variant?.available || adding} onClick={addToCart}>
+          {variant?.available ? t('storefront.addToCart') : t('storefront.outOfStock')}
+        </Button>
+      </CardActions>
+    </Card>
+  );
+}

@@ -1,0 +1,186 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+
+from backend.apps.organizations.models import Organization
+from backend.apps.stores.models import Store
+
+
+class Customer(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="customers"
+    )
+    email = models.EmailField()
+    first_name = models.CharField(max_length=150, blank=True)
+    last_name = models.CharField(max_length=150, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("organization", "email"), name="customer_unique_org_email"
+            )
+        ]
+        indexes = [models.Index(fields=("organization", "last_name", "first_name"))]
+
+
+class CustomerAddress(models.Model):
+    class Type(models.TextChoices):
+        BILLING = "billing", "Billing"
+        SHIPPING = "shipping", "Shipping"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="addresses")
+    address_type = models.CharField(max_length=20, choices=Type.choices)
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150, blank=True)
+    company = models.CharField(max_length=255, blank=True)
+    line1 = models.CharField(max_length=255)
+    line2 = models.CharField(max_length=255, blank=True)
+    city = models.CharField(max_length=150)
+    region = models.CharField(max_length=150, blank=True)
+    postal_code = models.CharField(max_length=32)
+    country_code = models.CharField(max_length=2)
+    phone = models.CharField(max_length=40, blank=True)
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("customer", "address_type"),
+                condition=models.Q(is_default=True),
+                name="customer_one_default_address_per_type",
+            )
+        ]
+        indexes = [models.Index(fields=("customer", "address_type", "is_default"))]
+
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        CONFIRMED = "confirmed", "Confirmed"
+        PROCESSING = "processing", "Processing"
+        SHIPPED = "shipped", "Shipped"
+        COMPLETED = "completed", "Completed"
+        CANCELLED = "cancelled", "Cancelled"
+        REFUNDED = "refunded", "Refunded"
+
+    class Source(models.TextChoices):
+        PANEL = "panel", "Merchant panel"
+        CHECKOUT = "checkout", "Storefront checkout"
+
+    class PaymentStatus(models.TextChoices):
+        NOT_REQUIRED = "not_required", "Not tracked"
+        PENDING = "pending", "Awaiting payment"
+        PAID = "paid", "Paid"
+        FAILED = "failed", "Payment failed"
+        CANCELLED = "cancelled", "Payment cancelled"
+        REFUNDED = "refunded", "Refunded"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="orders")
+    store = models.ForeignKey(Store, on_delete=models.PROTECT, related_name="orders")
+    warehouse = models.ForeignKey(
+        "catalog.Warehouse",
+        on_delete=models.PROTECT,
+        related_name="orders",
+        null=True,
+        blank=True,
+    )
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="orders")
+    shipping_address = models.JSONField(default=dict, blank=True)
+    billing_address = models.JSONField(default=dict, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    currency = models.CharField(max_length=3)
+    source = models.CharField(max_length=20, choices=Source.choices, default=Source.PANEL)
+    payment_status = models.CharField(
+        max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.NOT_REQUIRED
+    )
+    # Checkout snapshot. Item prices and shipping are gross; tax_total is the VAT they include.
+    shipping_method = models.CharField(max_length=50, blank=True)
+    # Snapshots: the store may rename methods or change its VAT rate later.
+    shipping_method_name = models.CharField(max_length=100, blank=True)
+    tax_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    shipping_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    tax_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    invoice_requested = models.BooleanField(default=False)
+    buyer_tax_id = models.CharField(max_length=20, blank=True)
+    terms_version = models.CharField(max_length=50, blank=True)
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    checkout_idempotency_key = models.CharField(max_length=100, blank=True)
+    cart = models.ForeignKey(
+        "carts.Cart", on_delete=models.SET_NULL, null=True, blank=True, related_name="orders"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("organization", "status", "created_at"))]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("store", "checkout_idempotency_key"),
+                condition=~models.Q(checkout_idempotency_key=""),
+                name="order_unique_checkout_idempotency_key",
+            )
+        ]
+
+    @property
+    def number(self):
+        """Short reference for customers and bank transfer titles."""
+        return self.id.hex[:10].upper()
+
+    @property
+    def items_total(self):
+        return sum((item.unit_price * item.quantity for item in self.items.all()), start=0)
+
+    @property
+    def grand_total(self):
+        return self.items_total + self.shipping_total
+
+
+class OrderItem(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    variant = models.ForeignKey(
+        "catalog.ProductVariant", on_delete=models.PROTECT, related_name="order_items"
+    )
+    product_name = models.CharField(max_length=255)
+    sku = models.CharField(max_length=100)
+    product_type = models.CharField(
+        max_length=20,
+        choices=(("physical", "Physical"), ("digital", "Digital")),
+        default="physical",
+    )
+    quantity = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="order_item_quantity_positive"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(unit_price__gte=0), name="order_item_price_nonnegative"
+            ),
+        ]
+
+
+class OrderStatusHistory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="status_history")
+    from_status = models.CharField(max_length=20, blank=True)
+    to_status = models.CharField(max_length=20, choices=Order.Status.choices)
+    # Empty for changes made by the system or by a guest customer at checkout.
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("created_at",)

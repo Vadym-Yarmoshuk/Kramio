@@ -1,0 +1,437 @@
+{
+  "common": {
+    "action": "Action",
+    "all": "All",
+    "back": "Back",
+    "backHome": "Back to the dashboard",
+    "cancel": "Cancel",
+    "close": "Close",
+    "continue": "Continue",
+    "create": "Create",
+    "created": "Created",
+    "delete": "Delete",
+    "description": "Description",
+    "edit": "Edit",
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "name": "Name",
+    "next": "Next",
+    "ok": "OK",
+    "phone": "Phone",
+    "quantity": "Quantity",
+    "remove": "Remove",
+    "retry": "Retry",
+    "save": "Save",
+    "saved": "Changes saved.",
+    "search": "Search",
+    "slug": "Slug",
+    "status": "Status"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "notFound": "This page does not exist."
+  },
+  "layout": {
+    "account": "Account",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand menu",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "language": "Language",
+    "openStorefront": "Open storefront",
+    "organization": "Organization",
+    "signOut": "Sign out",
+    "store": "Store"
+  },
+  "nav": {
+    "sales": "Sales",
+    "overview": "Overview",
+    "orders": "Orders",
+    "customers": "Customers",
+    "catalog": "Catalog",
+    "products": "Products",
+    "categories": "Categories",
+    "inventory": "Inventory",
+    "settings": "Settings",
+    "stores": "Stores",
+    "organization": "Organization"
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Administrator",
+    "manager": "Manager",
+    "sales": "Sales",
+    "warehouse": "Warehouse",
+    "accountant": "Accountant",
+    "viewer": "Viewer"
+  },
+  "status": {
+    "order": {
+      "draft": "Draft",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "payment": {
+      "not_required": "Not tracked",
+      "pending": "Awaiting payment",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "cancelled": "Payment cancelled",
+      "refunded": "Refunded"
+    },
+    "product": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "store": {
+      "draft": "Draft",
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "member": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "invited": "Invited"
+    }
+  },
+  "payment": {
+    "bank_transfer": "Bank transfer",
+    "fake_online": "Online payment (test simulator)"
+  },
+  "address": {
+    "company": "Company (optional)",
+    "line1": "Street and number",
+    "line2": "Apartment, floor (optional)",
+    "postalCode": "Postal code",
+    "city": "City",
+    "country": "Country"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signInHint": "Use your company account to open the merchant panel.",
+    "signInFailed": "Sign-in failed. Check that your email is verified and try again.",
+    "continueWithKeycloak": "Continue with single sign-on",
+    "continueWith": "Continue with {{provider}}",
+    "or": "or",
+    "federationHint": "Google and Microsoft work after you connect them as identity providers in Keycloak."
+  },
+  "onboarding": {
+    "title": "Create your organization",
+    "description": "An organization groups your stores, team and orders. You can invite people after you create it.",
+    "create": "Create organization",
+    "invitedHint": "Were you invited by someone? Open the link from the invitation email instead."
+  },
+  "invitation": {
+    "title": "Invitation",
+    "accepted": "You joined {{organization}}.",
+    "missingToken": "This invitation link is incomplete. Open the full link from the email."
+  },
+  "overview": {
+    "title": "Overview",
+    "period": "Period",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "lastDays_one": "Last {{count}} day",
+    "lastDays_other": "Last {{count}} days",
+    "revenue": "Revenue",
+    "orders": "Orders",
+    "averageOrder": "Average order value",
+    "awaitingPayment": "Awaiting payment",
+    "viewOrders": "View orders",
+    "salesChart": "Revenue per day",
+    "topProducts": "Top products",
+    "noSales": "No sales in this period yet.",
+    "unitsSold_one": "{{count}} unit sold",
+    "unitsSold_other": "{{count}} units sold",
+    "noStore": "Create your first store to see sales statistics."
+  },
+  "orders": {
+    "title": "Orders",
+    "number": "Number",
+    "orderNumber": "Order {{number}}",
+    "customer": "Customer",
+    "source": "Source",
+    "sources": {
+      "panel": "Panel",
+      "checkout": "Storefront"
+    },
+    "status": "Status",
+    "payment": "Payment",
+    "total": "Total",
+    "searchHint": "Number, email or name",
+    "createDraft": "New draft order",
+    "items": "Items",
+    "variant": "Product variant",
+    "addItem": "Add item",
+    "draftHint": "A draft does not reserve stock. Confirm it to reserve stock from one warehouse.",
+    "product": "Product",
+    "unitPrice": "Unit price",
+    "lineTotal": "Total",
+    "shipping": "Shipping",
+    "vatIncluded": "Includes VAT: {{amount}}",
+    "warehouse": "Warehouse",
+    "shippingAddress": "Shipping address",
+    "billingAddress": "Billing address",
+    "noAddress": "No address",
+    "invoiceRequested": "Invoice requested",
+    "history": "History",
+    "byCustomer": "customer",
+    "markPaid": "Mark as paid",
+    "paymentRecorded": "Payment recorded.",
+    "statusUpdated": "Order status updated.",
+    "actions": {
+      "draft": "Back to draft",
+      "confirmed": "Confirm",
+      "processing": "Start processing",
+      "shipped": "Mark as shipped",
+      "completed": "Complete",
+      "cancelled": "Cancel order",
+      "refunded": "Refund"
+    },
+    "confirm": {
+      "cancelled": "Cancel this order? Reserved stock goes back to the warehouse and a pending payment is cancelled.",
+      "refunded": "Mark this order as refunded? Return the money to the customer outside the platform first."
+    }
+  },
+  "products": {
+    "title": "Products",
+    "create": "New product",
+    "type": "Type",
+    "types": {
+      "physical": "Physical",
+      "digital": "Digital"
+    },
+    "slugHint": "Used in the storefront address. Leave empty to generate it from the name.",
+    "statusHint": "Only active products are visible in the storefront.",
+    "archive": "Archive",
+    "archiveConfirm": "Archive {{name}}? It disappears from the storefront. Past orders keep their data.",
+    "archived": "Product archived.",
+    "tabs": {
+      "details": "Details",
+      "variants": "Variants and prices",
+      "images": "Images"
+    }
+  },
+  "variants": {
+    "hint": "Each variant has its own SKU, attributes, price and stock.",
+    "create": "New variant",
+    "edit": "Edit variant",
+    "attributes": "Attributes",
+    "attributesHint": "One per line, for example size=M.",
+    "price": "Price",
+    "priceIn": "Price ({{currency}}, gross)",
+    "priceHint": "Variants without a price in the store currency are hidden in the storefront.",
+    "noPrice": "No price",
+    "archive": "Archive variant",
+    "archiveConfirm": "Archive variant {{sku}}?"
+  },
+  "images": {
+    "hint": "PNG, JPEG or WebP, up to 10 MB. The first image is the main one.",
+    "upload": "Upload images",
+    "uploading": "Uploading…",
+    "altText": "Alternative text",
+    "deleteConfirm": "Delete this image?",
+    "empty": "No images yet."
+  },
+  "categories": {
+    "title": "Categories",
+    "create": "New category",
+    "edit": "Edit category",
+    "parent": "Parent category",
+    "noParent": "None (top level)",
+    "archive": "Archive",
+    "archiveConfirm": "Archive category {{name}}?"
+  },
+  "inventory": {
+    "title": "Inventory",
+    "tabs": {
+      "stock": "Stock",
+      "movements": "Movements",
+      "warehouses": "Warehouses"
+    },
+    "warehouse": "Warehouse",
+    "onHand": "On hand",
+    "reserved": "Reserved",
+    "available": "Available",
+    "adjust": "Adjust stock",
+    "delta": "Change",
+    "deltaHint": "Positive to add, negative to remove. Stock cannot fall below the reserved quantity.",
+    "reason": "Reason",
+    "by": "By",
+    "createWarehouse": "New warehouse"
+  },
+  "customers": {
+    "title": "Customers",
+    "create": "New customer",
+    "edit": "Edit customer",
+    "addresses": "Addresses",
+    "addAddress": "Add address",
+    "editAddress": "Edit address",
+    "addressType": "Address type",
+    "addressTypes": {
+      "shipping": "Shipping",
+      "billing": "Billing"
+    },
+    "default": "Default",
+    "setDefault": "Default address of this type",
+    "noAddresses": "No saved addresses.",
+    "deleteAddressConfirm": "Delete this address? Existing orders keep their copy.",
+    "orders": "Orders"
+  },
+  "stores": {
+    "title": "Stores",
+    "create": "New store",
+    "edit": "Edit store",
+    "currency": "Currency",
+    "currencyHint": "Checkout works for PLN stores (see checkout configuration).",
+    "locale": "Locale",
+    "timezone": "Time zone",
+    "slugHint": "Unique inside your organization.",
+    "statusHint": "Only active stores are open to customers and accept orders."
+  },
+  "organization": {
+    "title": "Organization",
+    "name": "Organization name",
+    "yourRole": "Your role: {{role}}",
+    "members": "Members",
+    "invitations": "Pending invitations",
+    "invite": "Invite member",
+    "sendInvitation": "Send invitation",
+    "invitationSent": "The invitation was emailed. You can also share this one-time link:",
+    "adminInviteHint": "Only the owner can invite administrators.",
+    "role": "Role",
+    "joined": "Joined",
+    "expires": "Expires",
+    "suspend": "Suspend access",
+    "restore": "Restore access",
+    "membersRestricted": "Only owners and administrators can manage members.",
+    "createAnother": "New organization"
+  },
+  "storefront": {
+    "cart": "Cart",
+    "yourCart": "Your cart",
+    "emptyCart": "Your cart is empty.",
+    "tagline": "Prices include VAT. Delivery is calculated at checkout.",
+    "noProducts": "There are no products here yet.",
+    "loadMore": "Load more",
+    "addToCart": "Add to cart",
+    "added": "{{name}} added to the cart.",
+    "viewCart": "View cart",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "chooseVariant": "Choose a variant",
+    "noLongerAvailable": "No longer available",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "subtotal": "Subtotal",
+    "goToCheckout": "Go to checkout",
+    "removeUnavailable": "Remove unavailable items to continue.",
+    "vatAndDelivery": "Prices include VAT. Delivery is calculated at checkout.",
+    "vatIncluded": "Price includes VAT.",
+    "allProducts": "All products",
+    "footer": "Secure payments · Easy returns"
+  },
+  "checkout": {
+    "steps": {
+      "details": "Your details",
+      "delivery": "Delivery and payment",
+      "review": "Review"
+    },
+    "total": "Total",
+    "contact": "Contact",
+    "invoice": "I need a VAT invoice",
+    "taxId": "NIP (tax ID)",
+    "taxIdHint": "Optional for private persons.",
+    "deliveryAddress": "Delivery address",
+    "billingAddress": "Billing address",
+    "countries": "We deliver to: {{countries}}.",
+    "delivery": "Delivery",
+    "payment": "Payment",
+    "free": "Free",
+    "freeFrom": "free from {{amount}}",
+    "vatNote": "Prices include {{rate}}% VAT.",
+    "acceptTerms": "I accept the store terms. I know I can withdraw from the purchase within {{days}} days.",
+    "readTerms": "Read the terms",
+    "placeOrder": "Order with obligation to pay {{total}}",
+    "placing": "Placing the order…",
+    "unavailable": "Checkout works only for stores priced in the checkout currency. This store uses {{currency}}."
+  },
+  "guestOrder": {
+    "thanks": "Thank you for your order",
+    "confirmationSent": "We sent a confirmation to {{email}}.",
+    "payByTransfer": "Pay by bank transfer",
+    "recipient": "Recipient",
+    "account": "Account",
+    "title": "Title",
+    "amount": "Amount",
+    "dueDate": "Pay by",
+    "simulatorTitle": "Test payment simulator",
+    "simulatorHint": "Development only. A real payment provider replaces this step.",
+    "pay": "Pay {{amount}}",
+    "simulateFailure": "Simulate failure",
+    "paid": "Payment received. We will let you know when the order ships.",
+    "failed": "The payment failed. Contact the store.",
+    "bookmark": "Keep this page address to check your order later."
+  },
+  "storeSettings": {
+    "title": "Store settings",
+    "tabs": {
+      "general": "General",
+      "branding": "Branding",
+      "checkout": "Checkout and payments",
+      "shipping": "Delivery methods"
+    }
+  },
+  "branding": {
+    "logo": "Logo",
+    "noLogo": "No logo",
+    "uploadLogo": "Upload logo",
+    "removeLogo": "Remove logo",
+    "logoHint": "PNG, JPEG or WebP, up to 10 MB. Shown in the storefront header.",
+    "tagline": "Tagline",
+    "taglineHint": "Shown under the store name on the storefront home page.",
+    "primaryColor": "Brand colour",
+    "primaryColorHint": "Used for buttons, links and highlights in the storefront.",
+    "colorInvalid": "Use the format #RRGGBB.",
+    "pickColor": "Pick a colour",
+    "useDefaultColor": "Use default"
+  },
+  "checkoutSettings": {
+    "taxes": "Taxes",
+    "vatRate": "VAT rate",
+    "vatRateHint": "Prices in the catalog are gross. The VAT included in each order is calculated with this rate.",
+    "delivery": "Delivery",
+    "countries": "Delivery countries",
+    "countriesHint": "Two-letter codes, for example PL. Type a code and press Enter.",
+    "bankTransfer": "Bank transfer",
+    "bankTransferEnabled": "Accept bank transfers",
+    "recipient": "Recipient",
+    "account": "Account number (IBAN)",
+    "dueDays": "Days to pay",
+    "legal": "Terms and consumer rights",
+    "termsUrl": "Terms page URL",
+    "termsVersion": "Terms version",
+    "termsVersionHint": "Saved with each order when the customer accepts the terms.",
+    "withdrawalDays": "Withdrawal period (days)",
+    "legalHint": "Sample values. Have a lawyer or accountant check them before real sales."
+  },
+  "shippingMethods": {
+    "hint": "Prices are gross, in {{currency}}.",
+    "create": "New delivery method",
+    "edit": "Edit delivery method",
+    "code": "Code",
+    "codeHint": "Optional. Generated from the name when empty.",
+    "nameHint": "Shown to customers at checkout.",
+    "price": "Price",
+    "freeFrom": "Free from",
+    "freeFromHint": "Order value that makes delivery free. Leave empty to always charge.",
+    "active": "Active",
+    "deleteConfirm": "Delete {{name}}? Existing orders keep its name."
+  }
+}

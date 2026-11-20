@@ -1,0 +1,110 @@
+import * as React from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, ApiError } from '../api/client';
+import type { CurrentUser, OrganizationChoice, OrganizationsResponse, Store } from '../api/types';
+import { can, type Permission } from './permissions';
+
+interface SessionValue {
+  user: CurrentUser | null;
+  loading: boolean;
+  organizations: OrganizationChoice[];
+  organization: OrganizationChoice | null;
+  selectOrganization: (organizationId: string) => Promise<void>;
+  stores: Store[];
+  store: Store | null;
+  selectStore: (storeId: string) => void;
+  can: (permission: Permission) => boolean;
+  logout: () => Promise<void>;
+}
+
+const SessionContext = React.createContext<SessionValue | null>(null);
+
+const storeKey = (organizationId: string) => `commerce.store.${organizationId}`;
+
+async function loadUser(): Promise<CurrentUser | null> {
+  try {
+    return await api<CurrentUser>('/api/v1/identity/auth/me/');
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return null;
+    throw error;
+  }
+}
+
+/** Shared by the panel and the sign-in page: `null` means "not signed in". */
+export const currentUserQuery = { queryKey: ['session', 'user'], queryFn: loadUser, staleTime: 60_000 };
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
+  const userQuery = useQuery(currentUserQuery);
+  const user = userQuery.data ?? null;
+
+  const organizationsQuery = useQuery({
+    queryKey: ['session', 'organizations'],
+    queryFn: () => api<OrganizationsResponse>('/api/v1/identity/auth/organizations/'),
+    enabled: !!user,
+  });
+  const organizations = organizationsQuery.data?.organizations ?? [];
+  const organization =
+    organizations.find((item) => item.id === organizationsQuery.data?.selected_organization_id) ?? null;
+
+  const storesQuery = useQuery({
+    queryKey: ['org', organization?.id, 'stores'],
+    queryFn: () => api<Store[]>('/api/v1/stores/'),
+    enabled: !!organization,
+  });
+  const stores = React.useMemo(() => storesQuery.data ?? [], [storesQuery.data]);
+
+  const [storeId, setStoreId] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!organization) return;
+    const remembered = localStorage.getItem(storeKey(organization.id));
+    setStoreId(remembered);
+  }, [organization]);
+  const store = stores.find((item) => item.id === storeId) ?? stores[0] ?? null;
+
+  const selectMutation = useMutation({
+    mutationFn: (organizationId: string) =>
+      api('/api/v1/identity/auth/organizations/select/', {
+        method: 'POST',
+        body: { organization_id: organizationId },
+      }),
+    onSuccess: async () => {
+      // Every tenant-scoped query must reload for the new organization.
+      queryClient.removeQueries({ queryKey: ['org'] });
+      await queryClient.invalidateQueries({ queryKey: ['session', 'organizations'] });
+    },
+  });
+
+  const value = React.useMemo<SessionValue>(
+    () => ({
+      user,
+      loading: userQuery.isPending || (!!user && organizationsQuery.isPending),
+      organizations,
+      organization,
+      selectOrganization: async (organizationId) => {
+        await selectMutation.mutateAsync(organizationId);
+      },
+      stores,
+      store,
+      selectStore: (id) => {
+        if (organization) localStorage.setItem(storeKey(organization.id), id);
+        setStoreId(id);
+      },
+      can: (permission) => can(organization?.role, permission),
+      logout: async () => {
+        await api('/api/v1/identity/auth/logout/', { method: 'POST' });
+        queryClient.clear();
+        window.location.assign('/sign-in');
+      },
+    }),
+    [user, userQuery.isPending, organizationsQuery.isPending, organizations, organization, stores, store, selectMutation, queryClient],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): SessionValue {
+  const value = React.useContext(SessionContext);
+  if (!value) throw new Error('useSession must be used inside SessionProvider.');
+  return value;
+}

@@ -1,0 +1,194 @@
+import * as React from 'react';
+import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import AddIcon from '@mui/icons-material/Add';
+import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { api, withQuery } from '../../../api/client';
+import type { Order, OrderStatus, Paginated, PaymentStatus } from '../../../api/types';
+import PageContainer from '../../../layout/dashboard/PageContainer';
+import StatusChip from '../../../components/StatusChip';
+import QueryError from '../../../components/QueryError';
+import { useSession } from '../../../session/SessionProvider';
+import { formatDateTime, formatMoney } from '../../../utils/format';
+import CreateOrderDialog from './CreateOrderDialog';
+
+const ORDER_STATUSES: OrderStatus[] = ['draft', 'confirmed', 'processing', 'shipped', 'completed', 'cancelled', 'refunded'];
+const PAYMENT_STATUSES: PaymentStatus[] = ['pending', 'paid', 'failed', 'cancelled', 'refunded', 'not_required'];
+
+export default function OrdersPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { organization, store, can } = useSession();
+  const [params, setParams] = useSearchParams();
+  const [creating, setCreating] = React.useState(false);
+  const [search, setSearch] = React.useState(params.get('search') ?? '');
+
+  const pagination: GridPaginationModel = {
+    page: Number(params.get('page') ?? 0),
+    pageSize: Number(params.get('pageSize') ?? 25),
+  };
+  const filters = {
+    status: params.get('status') ?? '',
+    payment_status: params.get('payment_status') ?? '',
+    search: params.get('search') ?? '',
+  };
+  const updateParams = (changes: Record<string, string | number>) => {
+    const next = new URLSearchParams(params);
+    Object.entries(changes).forEach(([key, value]) => (value === '' ? next.delete(key) : next.set(key, String(value))));
+    setParams(next, { replace: true });
+  };
+
+  // Debounce the search box so typing does not fire a request per key.
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      if (search !== filters.search) updateParams({ search, page: 0 });
+    }, 350);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const ordersQuery = useQuery({
+    queryKey: ['org', organization?.id, 'orders', store?.id, pagination, filters],
+    queryFn: () =>
+      api<Paginated<Order>>(
+        withQuery('/api/v1/orders/', {
+          store_id: store?.id,
+          page: pagination.page + 1,
+          page_size: pagination.pageSize,
+          ...filters,
+        }),
+      ),
+    enabled: !!store,
+    placeholderData: keepPreviousData,
+  });
+
+  const columns = React.useMemo<GridColDef<Order>[]>(
+    () => [
+      { field: 'number', headerName: t('orders.number'), width: 130, sortable: false },
+      {
+        field: 'created_at',
+        headerName: t('common.created'),
+        width: 170,
+        sortable: false,
+        valueFormatter: (value: string) => formatDateTime(value),
+      },
+      {
+        field: 'customer',
+        headerName: t('orders.customer'),
+        flex: 1,
+        minWidth: 180,
+        sortable: false,
+        valueGetter: (_, row) => [row.customer.first_name, row.customer.last_name].filter(Boolean).join(' ') || row.customer.email,
+      },
+      {
+        field: 'source',
+        headerName: t('orders.source'),
+        width: 120,
+        sortable: false,
+        valueFormatter: (value: string) => t(`orders.sources.${value}`),
+      },
+      {
+        field: 'status',
+        headerName: t('orders.status'),
+        width: 140,
+        sortable: false,
+        renderCell: ({ value }) => <StatusChip kind="order" value={value} />,
+      },
+      {
+        field: 'payment_status',
+        headerName: t('orders.payment'),
+        width: 160,
+        sortable: false,
+        renderCell: ({ value }) => <StatusChip kind="payment" value={value} />,
+      },
+      {
+        field: 'total',
+        headerName: t('orders.total'),
+        width: 130,
+        align: 'right',
+        headerAlign: 'right',
+        sortable: false,
+        valueFormatter: (value: string, row) => formatMoney(value, row.currency),
+      },
+    ],
+    [t],
+  );
+
+  return (
+    <PageContainer
+      title={t('orders.title')}
+      breadcrumbs={[{ title: t('orders.title') }]}
+      actions={
+        can('manageOrders') && (
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} disabled={store?.status !== 'active'}>
+            {t('orders.createDraft')}
+          </Button>
+        )
+      }
+    >
+      <Stack spacing={2} sx={{ flex: 1 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+          <TextField
+            size="small"
+            label={t('common.search')}
+            placeholder={t('orders.searchHint')}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            sx={{ minWidth: 260 }}
+          />
+          <TextField
+            select
+            size="small"
+            label={t('orders.status')}
+            value={filters.status}
+            onChange={(event) => updateParams({ status: event.target.value, page: 0 })}
+            sx={{ minWidth: 170 }}
+          >
+            <MenuItem value="">{t('common.all')}</MenuItem>
+            {ORDER_STATUSES.map((value) => (
+              <MenuItem key={value} value={value}>
+                {t(`status.order.${value}`)}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            size="small"
+            label={t('orders.payment')}
+            value={filters.payment_status}
+            onChange={(event) => updateParams({ payment_status: event.target.value, page: 0 })}
+            sx={{ minWidth: 190 }}
+          >
+            <MenuItem value="">{t('common.all')}</MenuItem>
+            {PAYMENT_STATUSES.map((value) => (
+              <MenuItem key={value} value={value}>
+                {t(`status.payment.${value}`)}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Stack>
+        <QueryError error={ordersQuery.error} onRetry={() => void ordersQuery.refetch()} />
+        <DataGrid
+          rows={ordersQuery.data?.results ?? []}
+          rowCount={ordersQuery.data?.count ?? 0}
+          columns={columns}
+          loading={ordersQuery.isFetching}
+          paginationMode="server"
+          paginationModel={pagination}
+          onPaginationModelChange={(model) => updateParams({ page: model.page, pageSize: model.pageSize })}
+          pageSizeOptions={[10, 25, 50, 100]}
+          disableColumnFilter
+          disableRowSelectionOnClick
+          onRowClick={({ row }) => navigate(`/orders/${row.id}`)}
+          sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
+        />
+      </Stack>
+      <CreateOrderDialog open={creating} onClose={() => setCreating(false)} />
+    </PageContainer>
+  );
+}

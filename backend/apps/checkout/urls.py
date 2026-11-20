@@ -1,0 +1,30 @@
+from django.urls import path
+
+from backend.apps.checkout.api import (
+    checkout,
+    checkout_options,
+    guest_order_detail,
+    mark_order_paid,
+    simulate_payment,
+)
+
+# Mounted under /api/v1/storefront/
+storefront_urlpatterns = [
+    path("stores/<uuid:store_id>/checkout/options/", checkout_options, name="checkout-options"),
+    path("stores/<uuid:store_id>/checkout/", checkout, name="checkout"),
+    path(
+        "stores/<uuid:store_id>/orders/<uuid:order_id>/",
+        guest_order_detail,
+        name="guest-order-detail",
+    ),
+    path(
+        "stores/<uuid:store_id>/orders/<uuid:order_id>/simulate-payment/",
+        simulate_payment,
+        name="simulate-payment",
+    ),
+]
+
+# Mounted under /api/v1/orders/
+staff_urlpatterns = [
+    path("<uuid:order_id>/mark-paid/", mark_order_paid, name="order-mark-paid"),
+]

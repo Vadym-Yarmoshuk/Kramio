@@ -1,0 +1,84 @@
+import * as React from 'react';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
+import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
+import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
+import WarehouseRoundedIcon from '@mui/icons-material/WarehouseRounded';
+import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
+import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
+import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded';
+import { Navigate, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import DashboardLayout from '../layout/dashboard/DashboardLayout';
+import type { SidebarNavigationItem } from '../layout/dashboard/DashboardSidebar';
+import { BrandLogo } from '../brand';
+import { SessionProvider, useSession } from '../session/SessionProvider';
+import HeaderControls from './components/HeaderControls';
+import OnboardingPage from './pages/OnboardingPage';
+
+function useNavigation(): SidebarNavigationItem[] {
+  const { t } = useTranslation();
+  return React.useMemo(
+    () => [
+      { kind: 'header', title: t('nav.sales') },
+      { kind: 'page', id: 'overview', title: t('nav.overview'), href: '/', icon: <DashboardRoundedIcon />, end: true },
+      { kind: 'page', id: 'orders', title: t('nav.orders'), href: '/orders', icon: <ReceiptLongRoundedIcon /> },
+      { kind: 'page', id: 'customers', title: t('nav.customers'), href: '/customers', icon: <PeopleAltRoundedIcon /> },
+      { kind: 'divider' },
+      { kind: 'header', title: t('nav.catalog') },
+      { kind: 'page', id: 'products', title: t('nav.products'), href: '/products', icon: <Inventory2RoundedIcon /> },
+      { kind: 'page', id: 'categories', title: t('nav.categories'), href: '/categories', icon: <CategoryRoundedIcon /> },
+      { kind: 'page', id: 'inventory', title: t('nav.inventory'), href: '/inventory', icon: <WarehouseRoundedIcon /> },
+      { kind: 'divider' },
+      { kind: 'header', title: t('nav.settings') },
+      { kind: 'page', id: 'stores', title: t('nav.stores'), href: '/stores', icon: <StorefrontRoundedIcon /> },
+      { kind: 'page', id: 'organization', title: t('nav.organization'), href: '/organization', icon: <ApartmentRoundedIcon /> },
+    ],
+    [t],
+  );
+}
+
+function AdminShell() {
+  const session = useSession();
+  const location = useLocation();
+  const navigation = useNavigation();
+
+  if (session.loading) {
+    return (
+      <Box sx={{ display: 'grid', placeItems: 'center', height: '100dvh' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+  if (!session.user) {
+    const next = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(next)}`} replace />;
+  }
+  // Invitation links from emails look like `/#invite=<token>`.
+  if (location.pathname === '/' && location.hash.startsWith('#invite=')) {
+    return <Navigate to={`/invite${location.hash}`} replace />;
+  }
+  const needsOnboarding = !session.organization && location.pathname !== '/invite';
+
+  return (
+    <Box sx={{ height: '100dvh' }}>
+      <DashboardLayout
+        navigation={navigation}
+        logo={<BrandLogo />}
+        headerActions={<HeaderControls />}
+      >
+        {needsOnboarding ? <OnboardingPage /> : undefined}
+      </DashboardLayout>
+    </Box>
+  );
+}
+
+export default function AdminLayout() {
+  return (
+    <SessionProvider>
+      <AdminShell />
+    </SessionProvider>
+  );
+}

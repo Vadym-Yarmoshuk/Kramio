@@ -1,0 +1,373 @@
+import hashlib
+import secrets
+from datetime import timedelta
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from backend.apps.events.services import record_event
+from backend.apps.organizations.handlers import INVITATION_CREATED, invitation_url
+from backend.apps.organizations.models import Invitation, Membership, Organization
+from backend.apps.organizations.serializers import (
+    InvitationAcceptSerializer,
+    InvitationCreateSerializer,
+    MembershipUpdateSerializer,
+    OrganizationCreateSerializer,
+    OrganizationSerializer,
+)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def organizations(request):
+    if request.method == "GET":
+        queryset = Organization.objects.filter(
+            memberships__user=request.user,
+            memberships__status=Membership.Status.ACTIVE,
+            status=Organization.Status.ACTIVE,
+        ).order_by("name")
+        return Response(OrganizationSerializer(queryset, many=True).data)
+
+    serializer = OrganizationCreateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    try:
+        with transaction.atomic():
+            organization = Organization.objects.create(
+                name=serializer.validated_data["name"],
+                slug=serializer.validated_data["slug"],
+                status=Organization.Status.ACTIVE,
+            )
+            Membership.objects.create(
+                organization=organization,
+                user=request.user,
+                role=Membership.Role.OWNER,
+                status=Membership.Status.ACTIVE,
+                joined_at=timezone.now(),
+            )
+    except IntegrityError:
+        return Response(
+            {"slug": "This organization slug is already in use."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    request.session["active_organization_id"] = str(organization.pk)
+    return Response(
+        OrganizationSerializer(organization).data,
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def organization_invitations(request, organization_id):
+    membership = Membership.objects.filter(
+        organization_id=organization_id,
+        organization__status=Organization.Status.ACTIVE,
+        user=request.user,
+        status=Membership.Status.ACTIVE,
+        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
+    ).first()
+    if membership is None:
+        return Response(
+            {"detail": "Only an organization owner or admin can manage invitations."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    invitations = Invitation.objects.filter(
+        organization_id=organization_id,
+        accepted_at__isnull=True,
+        revoked_at__isnull=True,
+    )
+    if request.method == "GET":
+        return Response(
+            [
+                {
+                    "id": str(invitation.id),
+                    "email": invitation.email,
+                    "role": invitation.role,
+                    "expires_at": invitation.expires_at,
+                    "created_at": invitation.created_at,
+                }
+                for invitation in invitations.order_by("-created_at")
+            ]
+        )
+
+    serializer = InvitationCreateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    email = serializer.validated_data["email"]
+    if (
+        serializer.validated_data["role"] == Membership.Role.ADMIN
+        and membership.role != Membership.Role.OWNER
+    ):
+        return Response(
+            {"role": "Only the organization owner can invite administrators."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    if Membership.objects.filter(
+        organization_id=organization_id,
+        user__email__iexact=email,
+        status=Membership.Status.ACTIVE,
+    ).exists():
+        return Response(
+            {"email": "This user is already an active member of the organization."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now = timezone.now()
+    try:
+        with transaction.atomic():
+            invitations.filter(expires_at__lte=now).update(revoked_at=now)
+            invitations.filter(email=email).update(revoked_at=now)
+            invitation = Invitation.objects.create(
+                organization_id=organization_id,
+                email=email,
+                role=serializer.validated_data["role"],
+                token_hash=token_hash,
+                expires_at=now + timedelta(days=7),
+                created_by=request.user,
+            )
+            # The raw token travels only in sensitive_payload and is cleared after sending.
+            record_event(
+                event_type=INVITATION_CREATED,
+                aggregate_type="invitation",
+                aggregate_id=invitation.id,
+                organization_id=invitation.organization_id,
+                payload={"role": invitation.role},
+                sensitive_payload={"token": token},
+            )
+    except IntegrityError:
+        return Response(
+            {"email": "An invitation for this email could not be created."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    return Response(
+        {
+            "id": str(invitation.id),
+            "email": invitation.email,
+            "role": invitation.role,
+            "expires_at": invitation.expires_at,
+            # Kept as a manual fallback; the link is also sent by email.
+            "invitation_url": invitation_url(token),
+            "email_queued": True,
+        },
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def organization_members(request, organization_id):
+    actor_membership = Membership.objects.filter(
+        organization_id=organization_id,
+        organization__status=Organization.Status.ACTIVE,
+        user=request.user,
+        status=Membership.Status.ACTIVE,
+        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
+    ).first()
+    if actor_membership is None:
+        return Response(
+            {"detail": "Only an organization owner or admin can view its member list."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    members = (
+        Membership.objects.filter(
+            organization_id=organization_id,
+            status__in=(Membership.Status.ACTIVE, Membership.Status.SUSPENDED),
+        )
+        .select_related("user")
+        .order_by("user__email")
+    )
+    return Response(
+        [
+            {
+                "id": str(member.id),
+                "user_id": str(member.user_id),
+                "email": member.user.email,
+                "display_name": member.user.display_name,
+                "role": member.role,
+                "status": member.status,
+                "joined_at": member.joined_at,
+                "can_manage": (
+                    member.role != Membership.Role.OWNER
+                    and member.user_id != request.user.id
+                    and (
+                        actor_membership.role == Membership.Role.OWNER
+                        or member.role != Membership.Role.ADMIN
+                    )
+                ),
+            }
+            for member in members
+        ]
+    )
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def update_organization_member(request, organization_id, membership_id):
+    actor_membership = Membership.objects.filter(
+        organization_id=organization_id,
+        organization__status=Organization.Status.ACTIVE,
+        user=request.user,
+        status=Membership.Status.ACTIVE,
+        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
+    ).first()
+    if actor_membership is None:
+        return Response(
+            {"detail": "Only an organization owner or admin can manage members."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    member = (
+        Membership.objects.filter(
+            id=membership_id,
+            organization_id=organization_id,
+        )
+        .select_related("user")
+        .first()
+    )
+    if member is None:
+        return Response({"detail": "Member not found."}, status=status.HTTP_404_NOT_FOUND)
+    if member.role == Membership.Role.OWNER:
+        return Response(
+            {"detail": "The organization owner cannot be changed through member management."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    if member.user_id == request.user.id:
+        return Response(
+            {"detail": "You cannot change your own organization membership."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    if actor_membership.role != Membership.Role.OWNER and (
+        member.role == Membership.Role.ADMIN or request.data.get("role") == Membership.Role.ADMIN
+    ):
+        return Response(
+            {"detail": "Only the organization owner can manage administrator roles."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    if member.status == Membership.Status.INVITED:
+        return Response(
+            {"detail": "Pending invitations must be managed through invitations."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    serializer = MembershipUpdateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    for field, value in serializer.validated_data.items():
+        setattr(member, field, value)
+    member.save(update_fields=(*serializer.validated_data.keys(), "updated_at"))
+    return Response(
+        {
+            "id": str(member.id),
+            "user_id": str(member.user_id),
+            "email": member.user.email,
+            "display_name": member.user.display_name,
+            "role": member.role,
+            "status": member.status,
+            "joined_at": member.joined_at,
+            "can_manage": True,
+        }
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def accept_invitation(request):
+    serializer = InvitationAcceptSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    token_hash = hashlib.sha256(serializer.validated_data["token"].encode("utf-8")).hexdigest()
+    now = timezone.now()
+
+    try:
+        with transaction.atomic():
+            invitation = (
+                Invitation.objects.select_for_update()
+                .select_related("organization")
+                .get(token_hash=token_hash)
+            )
+            if invitation.accepted_at or invitation.revoked_at:
+                return Response(
+                    {"detail": "This invitation is no longer valid."},
+                    status=status.HTTP_410_GONE,
+                )
+            if invitation.expires_at <= now:
+                return Response(
+                    {"detail": "This invitation has expired."},
+                    status=status.HTTP_410_GONE,
+                )
+            if invitation.organization.status != Organization.Status.ACTIVE:
+                return Response(
+                    {"detail": "This organization is not active."},
+                    status=status.HTTP_410_GONE,
+                )
+            if (
+                not request.user.is_active
+                or not request.user.email_verified
+                or request.user.email.strip().lower() != invitation.email
+            ):
+                return Response(
+                    {
+                        "detail": (
+                            "Sign in with an account whose verified email matches the invitation."
+                        )
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+            membership = (
+                Membership.objects.select_for_update()
+                .filter(
+                    organization=invitation.organization,
+                    user=request.user,
+                )
+                .first()
+            )
+            if membership is None:
+                membership = Membership.objects.create(
+                    organization=invitation.organization,
+                    user=request.user,
+                    role=invitation.role,
+                    status=Membership.Status.ACTIVE,
+                    joined_at=now,
+                )
+            elif membership.status == Membership.Status.INVITED:
+                membership.role = invitation.role
+                membership.status = Membership.Status.ACTIVE
+                membership.joined_at = now
+                membership.save(update_fields=("role", "status", "joined_at", "updated_at"))
+            elif membership.status == Membership.Status.SUSPENDED:
+                return Response(
+                    {"detail": "This membership is suspended. Contact an organization admin."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+            invitation.accepted_at = now
+            invitation.save(update_fields=("accepted_at",))
+
+    except Invitation.DoesNotExist:
+        return Response(
+            {"detail": "This invitation is not valid."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    except IntegrityError:
+        return Response(
+            {"detail": "The invitation could not be accepted safely."},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    request.session["active_organization_id"] = str(invitation.organization_id)
+    return Response(
+        {
+            "organization_id": str(invitation.organization_id),
+            "organization_name": invitation.organization.name,
+            "role": membership.role,
+        },
+        status=status.HTTP_200_OK,
+    )

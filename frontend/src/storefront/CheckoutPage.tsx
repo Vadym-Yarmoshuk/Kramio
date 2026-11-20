@@ -1,0 +1,300 @@
+// Two-column layout and stepper adapted from the MUI Checkout template (MIT).
+import * as React from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Checkbox from '@mui/material/Checkbox';
+import CircularProgress from '@mui/material/CircularProgress';
+import Divider from '@mui/material/Divider';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Grid from '@mui/material/Grid';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import Stack from '@mui/material/Stack';
+import Step from '@mui/material/Step';
+import StepLabel from '@mui/material/StepLabel';
+import Stepper from '@mui/material/Stepper';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Navigate, useNavigate, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { api } from '../api/client';
+import QueryError from '../components/QueryError';
+import { formatMoney } from '../utils/format';
+import { type CheckoutOptions, type GuestOrder, resetCart, storefrontBase, useCart } from './api';
+
+const emptyAddress = { company: '', line1: '', line2: '', postal_code: '', city: '', country_code: 'PL' };
+
+export default function CheckoutPage() {
+  const { t } = useTranslation();
+  const { storeId = '' } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const cartQuery = useCart(storeId);
+  const optionsQuery = useQuery({
+    queryKey: ['storefront', storeId, 'checkout', 'options'],
+    queryFn: () => api<CheckoutOptions>(`${storefrontBase(storeId)}/checkout/options/`),
+  });
+  const [step, setStep] = React.useState(0);
+  const [contact, setContact] = React.useState({ email: '', first_name: '', last_name: '', phone: '' });
+  const [address, setAddress] = React.useState(emptyAddress);
+  const [shippingMethod, setShippingMethod] = React.useState('');
+  const [paymentMethod, setPaymentMethod] = React.useState('');
+  const [invoice, setInvoice] = React.useState({ requested: false, taxId: '' });
+  const [acceptTerms, setAcceptTerms] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  // One key per checkout attempt: a double click or a lost response cannot create two orders.
+  const idempotencyKey = React.useRef(crypto.randomUUID());
+
+  const options = optionsQuery.data;
+  const cart = cartQuery.data;
+  React.useEffect(() => {
+    if (!options) return;
+    setShippingMethod((current) => current || options.shipping_methods[0]?.code || '');
+    setPaymentMethod((current) => current || options.payment_methods[0]?.code || '');
+  }, [options]);
+
+  if (cartQuery.data && cartQuery.data.items.length === 0 && !busy) return <Navigate to={`/store/${storeId}`} replace />;
+  if (!options || !cart) {
+    return (
+      <Box sx={{ display: 'grid', placeItems: 'center', py: 10 }}>
+        {optionsQuery.error || cartQuery.error ? <QueryError error={optionsQuery.error ?? cartQuery.error} /> : <CircularProgress />}
+      </Box>
+    );
+  }
+
+  const shipping = options.requires_shipping ? options.shipping_methods.find((method) => method.code === shippingMethod) : undefined;
+  const total = Number(options.items_total) + Number(shipping?.cost ?? 0);
+  const currency = options.currency;
+  const needsAddress = options.requires_shipping || invoice.requested;
+  const steps = [t('checkout.steps.details'), t('checkout.steps.delivery'), t('checkout.steps.review')];
+  // Delivery method names are written by the merchant, so they are shown as they are.
+  const shippingName = (_code: string, name: string) => name;
+  const paymentName = (code: string, name: string) => t(`payment.${code}`, { defaultValue: name });
+
+  const stepValid = [
+    !!contact.email && !!contact.first_name && !!contact.last_name && (!options.requires_shipping || !!contact.phone) &&
+      (!needsAddress || (!!address.line1 && !!address.city && !!address.postal_code)),
+    (!options.requires_shipping || !!shippingMethod) && !!paymentMethod,
+    acceptTerms,
+  ];
+
+  const placeOrder = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const fullAddress = { ...address, first_name: contact.first_name, last_name: contact.last_name, phone: contact.phone };
+      const result = await api<{ order: GuestOrder; access_token: string }>(`${storefrontBase(storeId)}/checkout/`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey.current },
+        body: {
+          ...contact,
+          shipping_method: options.requires_shipping ? shippingMethod : '',
+          payment_method: paymentMethod,
+          shipping_address: options.requires_shipping ? fullAddress : null,
+          billing_address: !options.requires_shipping && invoice.requested ? fullAddress : null,
+          invoice_requested: invoice.requested,
+          buyer_tax_id: invoice.requested ? invoice.taxId : '',
+          accept_terms: acceptTerms,
+        },
+      });
+      resetCart(queryClient, storeId);
+      // The access token stays in the URL fragment, which browsers never send to the server.
+      navigate(`/store/${storeId}/order/${result.order.id}#token=${encodeURIComponent(result.access_token)}`);
+    } catch (submitError) {
+      setError((submitError as Error).message);
+      setBusy(false);
+    }
+  };
+
+  const field = (value: string, onChange: (value: string) => void, label: string, extra: object = {}) => (
+    <TextField fullWidth size="small" label={label} value={value} onChange={(event) => onChange(event.target.value)} {...extra} />
+  );
+
+  const summary = (
+    <>
+      <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
+        {t('checkout.total')}
+      </Typography>
+      <Typography variant="h4" gutterBottom>
+        {formatMoney(total, currency)}
+      </Typography>
+      <List disablePadding>
+        {cart.items.map((item) => (
+          <ListItem key={item.id} sx={{ py: 1, px: 0 }}>
+            <ListItemText sx={{ mr: 2 }} primary={item.product_name} secondary={`${item.sku} × ${item.quantity}`} />
+            <Typography sx={{ fontWeight: 'medium' }}>{formatMoney(item.line_total, item.currency)}</Typography>
+          </ListItem>
+        ))}
+        {shipping && (
+          <ListItem sx={{ py: 1, px: 0 }}>
+            <ListItemText primary={t('checkout.delivery')} secondary={shippingName(shipping.code, shipping.name)} />
+            <Typography sx={{ fontWeight: 'medium' }}>{Number(shipping.cost) === 0 ? t('checkout.free') : formatMoney(shipping.cost, currency)}</Typography>
+          </ListItem>
+        )}
+      </List>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {t('checkout.vatNote', { rate: Number(options.vat_rate_percent) })}
+      </Typography>
+    </>
+  );
+
+  return (
+    <Grid container sx={{ minHeight: { md: 'calc(100dvh - 112px)' } }}>
+      <Grid
+        size={{ xs: 12, md: 5, lg: 4 }}
+        sx={{
+          display: { xs: 'none', md: 'flex' },
+          flexDirection: 'column',
+          backgroundColor: 'background.paper',
+          borderRight: { md: '1px solid' },
+          borderColor: { md: 'divider' },
+          pt: 6,
+          px: 6,
+          gap: 4,
+        }}
+      >
+        <Box sx={{ width: '100%', maxWidth: 500 }}>{summary}</Box>
+      </Grid>
+      <Grid size={{ xs: 12, md: 7, lg: 8 }} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'start', pt: { xs: 2, md: 6 }, px: { xs: 2, sm: 6 }, pb: 8, gap: 4 }}>
+        <Stepper activeStep={step} alternativeLabel sx={{ width: '100%', maxWidth: 600 }}>
+          {steps.map((label) => (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
+          ))}
+        </Stepper>
+        <Card sx={{ display: { xs: 'flex', md: 'none' }, width: '100%' }}>
+          <CardContent sx={{ width: '100%' }}>{summary}</CardContent>
+        </Card>
+        <Stack spacing={2.5} sx={{ width: '100%', maxWidth: 600 }}>
+          {!options.checkout_available && <Alert severity="warning">{t('checkout.unavailable', { currency: options.currency })}</Alert>}
+          {error && <Alert severity="error">{error}</Alert>}
+
+          {step === 0 && (
+            <>
+              <Typography variant="h6">{t('checkout.contact')}</Typography>
+              {field(contact.email, (email) => setContact({ ...contact, email }), t('common.email'), { type: 'email', required: true, autoComplete: 'email' })}
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                {field(contact.first_name, (first_name) => setContact({ ...contact, first_name }), t('common.firstName'), { required: true, autoComplete: 'given-name' })}
+                {field(contact.last_name, (last_name) => setContact({ ...contact, last_name }), t('common.lastName'), { required: true, autoComplete: 'family-name' })}
+              </Stack>
+              {field(contact.phone, (phone) => setContact({ ...contact, phone }), t('common.phone'), { required: options.requires_shipping, autoComplete: 'tel' })}
+              <FormControlLabel
+                control={<Checkbox checked={invoice.requested} onChange={(event) => setInvoice({ ...invoice, requested: event.target.checked })} />}
+                label={t('checkout.invoice')}
+              />
+              {invoice.requested && field(invoice.taxId, (taxId) => setInvoice({ ...invoice, taxId }), t('checkout.taxId'), { placeholder: '123-456-32-18', helperText: t('checkout.taxIdHint') })}
+              {needsAddress && (
+                <>
+                  <Typography variant="h6">{options.requires_shipping ? t('checkout.deliveryAddress') : t('checkout.billingAddress')}</Typography>
+                  {field(address.company, (company) => setAddress({ ...address, company }), t('address.company'), { autoComplete: 'organization' })}
+                  {field(address.line1, (line1) => setAddress({ ...address, line1 }), t('address.line1'), { required: true, autoComplete: 'address-line1' })}
+                  {field(address.line2, (line2) => setAddress({ ...address, line2 }), t('address.line2'), { autoComplete: 'address-line2' })}
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                    {field(address.postal_code, (postal_code) => setAddress({ ...address, postal_code }), t('address.postalCode'), { required: true, placeholder: '00-000', autoComplete: 'postal-code' })}
+                    {field(address.city, (city) => setAddress({ ...address, city }), t('address.city'), { required: true, autoComplete: 'address-level2' })}
+                  </Stack>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {t('checkout.countries', { countries: options.shipping_countries.join(', ') })}
+                  </Typography>
+                </>
+              )}
+            </>
+          )}
+
+          {step === 1 && (
+            <>
+              {options.requires_shipping && (
+                <>
+                  <Typography variant="h6">{t('checkout.delivery')}</Typography>
+                  <RadioGroup value={shippingMethod} onChange={(event) => setShippingMethod(event.target.value)}>
+                    {options.shipping_methods.map((method) => (
+                      <FormControlLabel
+                        key={method.code}
+                        value={method.code}
+                        control={<Radio />}
+                        label={`${shippingName(method.code, method.name)} · ${Number(method.cost) === 0 ? t('checkout.free') : formatMoney(method.cost, currency)}${
+                          method.free_from ? ` (${t('checkout.freeFrom', { amount: formatMoney(method.free_from, currency) })})` : ''
+                        }`}
+                      />
+                    ))}
+                  </RadioGroup>
+                </>
+              )}
+              <Typography variant="h6">{t('checkout.payment')}</Typography>
+              <RadioGroup value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}>
+                {options.payment_methods.map((method) => (
+                  <FormControlLabel key={method.code} value={method.code} control={<Radio />} label={paymentName(method.code, method.name)} />
+                ))}
+              </RadioGroup>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <Typography variant="h6">{t('checkout.steps.review')}</Typography>
+              <Stack spacing={1}>
+                <Typography>
+                  {contact.first_name} {contact.last_name} · {contact.email}
+                </Typography>
+                {needsAddress && (
+                  <Typography sx={{ color: 'text.secondary' }}>
+                    {[address.company, address.line1, address.line2, `${address.postal_code} ${address.city}`].filter(Boolean).join(', ')}
+                  </Typography>
+                )}
+                {shipping && <Typography sx={{ color: 'text.secondary' }}>{shippingName(shipping.code, shipping.name)}</Typography>}
+                <Typography sx={{ color: 'text.secondary' }}>
+                  {paymentName(paymentMethod, options.payment_methods.find((method) => method.code === paymentMethod)?.name ?? '')}
+                </Typography>
+              </Stack>
+              <Divider />
+              <FormControlLabel
+                control={<Checkbox checked={acceptTerms} onChange={(event) => setAcceptTerms(event.target.checked)} />}
+                label={
+                  <Typography variant="body2">
+                    {t('checkout.acceptTerms', { days: options.withdrawal_days })}
+                    {options.terms_url && (
+                      <>
+                        {' '}
+                        <a href={options.terms_url} target="_blank" rel="noreferrer">
+                          {t('checkout.readTerms')}
+                        </a>
+                      </>
+                    )}
+                  </Typography>
+                }
+              />
+            </>
+          )}
+
+          <Box sx={{ display: 'flex', justifyContent: step === 0 ? 'flex-end' : 'space-between', gap: 1 }}>
+            {step > 0 && (
+              <Button startIcon={<ChevronLeftRoundedIcon />} onClick={() => setStep(step - 1)} disabled={busy}>
+                {t('common.back')}
+              </Button>
+            )}
+            {step < 2 ? (
+              <Button variant="contained" endIcon={<ChevronRightRoundedIcon />} disabled={!stepValid[step]} onClick={() => setStep(step + 1)}>
+                {t('common.next')}
+              </Button>
+            ) : (
+              <Button variant="contained" disabled={!stepValid[2] || busy || !options.checkout_available} onClick={() => void placeOrder()}>
+                {busy ? t('checkout.placing') : t('checkout.placeOrder', { total: formatMoney(total, currency) })}
+              </Button>
+            )}
+          </Box>
+        </Stack>
+      </Grid>
+    </Grid>
+  );
+}

@@ -1,0 +1,148 @@
+from rest_framework import serializers
+
+from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
+
+
+class CustomerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Customer
+        fields = ("id", "email", "first_name", "last_name", "phone", "created_at")
+        read_only_fields = ("id", "created_at")
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+class CustomerAddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomerAddress
+        fields = (
+            "id",
+            "address_type",
+            "first_name",
+            "last_name",
+            "company",
+            "line1",
+            "line2",
+            "city",
+            "region",
+            "postal_code",
+            "country_code",
+            "phone",
+            "is_default",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "created_at", "updated_at")
+
+    def validate_country_code(self, value):
+        value = value.strip().upper()
+        if len(value) != 2 or not value.isalpha():
+            raise serializers.ValidationError("Use a two-letter country code, such as PL.")
+        return value
+
+    def validate(self, attrs):
+        for field in (
+            "first_name",
+            "last_name",
+            "company",
+            "line1",
+            "line2",
+            "city",
+            "region",
+            "postal_code",
+            "phone",
+        ):
+            if field in attrs:
+                attrs[field] = attrs[field].strip()
+        return attrs
+
+
+class OrderItemInputSerializer(serializers.Serializer):
+    variant_id = serializers.UUIDField()
+    quantity = serializers.IntegerField(min_value=1, max_value=10000)
+
+
+class OrderCreateSerializer(serializers.Serializer):
+    store_id = serializers.UUIDField()
+    customer = CustomerSerializer()
+    shipping_address_id = serializers.UUIDField(required=False, allow_null=True)
+    billing_address_id = serializers.UUIDField(required=False, allow_null=True)
+    items = OrderItemInputSerializer(many=True, allow_empty=False)
+
+    def validate_customer(self, value):
+        value["email"] = value["email"].strip().lower()
+        return value
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    variant_id = serializers.UUIDField(read_only=True)
+    line_total = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderItem
+        fields = (
+            "id",
+            "variant_id",
+            "product_name",
+            "sku",
+            "product_type",
+            "quantity",
+            "unit_price",
+            "line_total",
+        )
+
+    def get_line_total(self, item):
+        return item.unit_price * item.quantity
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    store_id = serializers.UUIDField(read_only=True)
+    warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, allow_null=True)
+    customer = CustomerSerializer(read_only=True)
+    items = OrderItemSerializer(many=True, read_only=True)
+    total = serializers.SerializerMethodField()
+    store_name = serializers.CharField(source="store.name", read_only=True)
+    status_history = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            "store_id",
+            "store_name",
+            "warehouse_name",
+            "customer",
+            "shipping_address",
+            "billing_address",
+            "number",
+            "status",
+            "source",
+            "payment_status",
+            "currency",
+            "items",
+            "shipping_method",
+            "shipping_method_name",
+            "shipping_total",
+            "tax_total",
+            "total",
+            "invoice_requested",
+            "buyer_tax_id",
+            "status_history",
+            "created_at",
+            "updated_at",
+        )
+
+    def get_total(self, order):
+        return order.grand_total
+
+    def get_status_history(self, order):
+        return [
+            {
+                "from_status": change.from_status,
+                "to_status": change.to_status,
+                "changed_by": change.changed_by.email if change.changed_by else "customer",
+                "created_at": change.created_at,
+            }
+            for change in order.status_history.all()
+        ]
