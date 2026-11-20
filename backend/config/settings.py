@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     "backend.apps.accounts.apps.AccountsConfig",
     "backend.apps.identity.apps.IdentityConfig",
     "backend.apps.organizations.apps.OrganizationsConfig",
@@ -187,6 +188,47 @@ REST_FRAMEWORK = {
         "user": os.getenv("THROTTLE_USER", "1200/min"),
     },
     "NUM_PROXIES": TRUSTED_PROXY_COUNT,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# OpenAPI schema (/api/schema/) and Swagger UI (/api/docs/). Public in debug; staff-only
+# otherwise, unless API_DOCS_PUBLIC=1 (for example for a public demo).
+API_DOCS_PUBLIC = os.getenv("API_DOCS_PUBLIC", "1" if DEBUG else "0") == "1"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Kramio API",
+    "DESCRIPTION": (
+        "Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie "
+        "and the organization selected on the server; storefront endpoints are public."
+    ),
+    "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Separate request and response components: read-only fields stay out of inputs.
+    "COMPONENT_SPLIT_REQUEST": True,
+    # Readable names for choice sets that share a field name ("status", "role", "type").
+    "ENUM_NAME_OVERRIDES": {
+        "OrganizationStatusEnum": "backend.apps.organizations.models.Organization.Status",
+        "MembershipRoleEnum": "backend.apps.organizations.models.Membership.Role",
+        "MembershipStatusEnum": "backend.apps.organizations.models.Membership.Status",
+        "InvitableRoleEnum": "backend.apps.organizations.serializers.INVITABLE_ROLES",
+        "ManageableMemberStatusEnum": (
+            "backend.apps.organizations.serializers.MANAGEABLE_MEMBER_STATUSES"
+        ),
+        "StoreStatusEnum": "backend.apps.stores.models.Store.Status",
+        "ProductTypeEnum": "backend.apps.catalog.models.Product.Type",
+        "ProductStatusEnum": "backend.apps.catalog.models.Product.Status",
+        # Variants and categories share the same values: active, archived.
+        "ActiveArchivedStatusEnum": "backend.apps.catalog.models.Category.Status",
+        "AddressTypeEnum": "backend.apps.orders.models.CustomerAddress.Type",
+        "OrderStatusEnum": "backend.apps.orders.models.Order.Status",
+        "OrderSourceEnum": "backend.apps.orders.models.Order.Source",
+        "PaymentStatusEnum": "backend.apps.orders.models.Order.PaymentStatus",
+    },
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.AllowAny"
+        if API_DOCS_PUBLIC
+        else "rest_framework.permissions.IsAdminUser"
+    ],
 }
 
 # Django 6.1+ mail configuration. The test runner swaps every mailer for locmem.

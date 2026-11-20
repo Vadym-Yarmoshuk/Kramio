@@ -2,7 +2,8 @@ from uuid import uuid4
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from rest_framework import status
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -10,6 +11,7 @@ from rest_framework.response import Response
 from backend.apps.catalog.image_serializers import ProductImageUploadSerializer
 from backend.apps.catalog.media import IMAGE_FORMATS, STORAGE_ERRORS
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
+from backend.apps.openapi import errors
 from backend.apps.stores.models import Store
 from backend.apps.stores.serializers import StoreSerializer
 from backend.apps.tenancy.capabilities import Capability
@@ -25,6 +27,13 @@ def tenant_store_or_none(request, store_id):
     return Store.objects.for_tenant(current_tenant(request)).filter(id=store_id).first()
 
 
+@extend_schema(methods=["GET"], responses=StoreSerializer(many=True), summary="List stores")
+@extend_schema(
+    methods=["POST"],
+    request=StoreSerializer,
+    responses={201: StoreSerializer, **errors(400, 403, 409)},
+    summary="Create a store",
+)
 @api_view(["GET", "POST"])
 @permission_classes(STORE_PERMISSIONS)
 def stores(request):
@@ -48,6 +57,11 @@ def stores(request):
     return Response(StoreSerializer(store).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=StoreSerializer,
+    responses={200: StoreSerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update a store",
+)
 @api_view(["GET", "PATCH"])
 @permission_classes(STORE_PERMISSIONS)
 def store_detail(request, store_id):
@@ -76,6 +90,22 @@ def store_detail(request, store_id):
     return Response(StoreSerializer(store).data)
 
 
+@extend_schema(
+    methods=["POST"],
+    request={
+        "multipart/form-data": inline_serializer(
+            name="StoreLogoUpload", fields={"image": serializers.ImageField()}
+        )
+    },
+    responses={200: StoreSerializer, **errors(400, 403, 404, 503)},
+    summary="Upload the storefront logo (PNG, JPEG, WebP)",
+)
+@extend_schema(
+    methods=["DELETE"],
+    request=None,
+    responses={200: StoreSerializer, **errors(403, 404)},
+    summary="Remove the storefront logo",
+)
 @api_view(["POST", "DELETE"])
 @permission_classes(STORE_PERMISSIONS)
 @parser_classes([MultiPartParser, FormParser])

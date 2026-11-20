@@ -4,17 +4,23 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.events.services import record_event
+from backend.apps.openapi import errors
 from backend.apps.organizations.handlers import INVITATION_CREATED, invitation_url
 from backend.apps.organizations.models import Invitation, Membership, Organization
 from backend.apps.organizations.serializers import (
+    InvitationAcceptedSerializer,
     InvitationAcceptSerializer,
+    InvitationCreatedSerializer,
     InvitationCreateSerializer,
+    InvitationSerializer,
+    MemberSerializer,
     MembershipUpdateSerializer,
     OrganizationCreateSerializer,
     OrganizationSerializer,
@@ -31,6 +37,15 @@ def member_manager(request, organization_id) -> TenantContext | None:
     return tenant if tenant and tenant.can(Capability.MANAGE_MEMBERS) else None
 
 
+@extend_schema(
+    methods=["GET"], responses=OrganizationSerializer(many=True), summary="List my organizations"
+)
+@extend_schema(
+    methods=["POST"],
+    request=OrganizationCreateSerializer,
+    responses={201: OrganizationSerializer, **errors(400, 409)},
+    summary="Create an organization (the caller becomes its owner)",
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def organizations(request):
@@ -71,6 +86,17 @@ def organizations(request):
     )
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: InvitationSerializer(many=True), **errors(403)},
+    summary="List pending invitations",
+)
+@extend_schema(
+    methods=["POST"],
+    request=InvitationCreateSerializer,
+    responses={201: InvitationCreatedSerializer, **errors(400, 403, 409)},
+    summary="Invite a member by email",
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def organization_invitations(request, organization_id):
@@ -166,6 +192,7 @@ def organization_invitations(request, organization_id):
     )
 
 
+@extend_schema(responses={200: MemberSerializer(many=True), **errors(403)}, summary="List members")
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def organization_members(request, organization_id):
@@ -208,6 +235,11 @@ def organization_members(request, organization_id):
     )
 
 
+@extend_schema(
+    request=MembershipUpdateSerializer,
+    responses={200: MemberSerializer, **errors(400, 403, 404, 409)},
+    summary="Change a member's role or suspend/restore access",
+)
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_organization_member(request, organization_id, membership_id):
@@ -271,6 +303,11 @@ def update_organization_member(request, organization_id, membership_id):
 
 
 @rate_limit("sensitive")
+@extend_schema(
+    request=InvitationAcceptSerializer,
+    responses={200: InvitationAcceptedSerializer, **errors(400, 403, 404, 409, 410, 429)},
+    summary="Accept an invitation with its token",
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def accept_invitation(request):

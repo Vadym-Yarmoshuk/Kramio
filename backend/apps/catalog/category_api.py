@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import IntegrityError, transaction
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -8,10 +9,23 @@ from rest_framework.response import Response
 from backend.apps.catalog.api import CATALOG_PERMISSIONS
 from backend.apps.catalog.models import Category
 from backend.apps.catalog.serializers import CategorySerializer
+from backend.apps.openapi import errors
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.context import current_tenant
 
 
+@extend_schema(
+    methods=["GET"],
+    parameters=[OpenApiParameter("store_id", str, description="Limit to one store (UUID)")],
+    responses={200: CategorySerializer(many=True), **errors(400, 404)},
+    summary="List active categories",
+)
+@extend_schema(
+    methods=["POST"],
+    request=CategorySerializer,
+    responses={201: CategorySerializer, **errors(400, 403, 409)},
+    summary="Create a category",
+)
 @api_view(["GET", "POST"])
 @permission_classes(CATALOG_PERMISSIONS)
 def categories(request):
@@ -54,6 +68,15 @@ def categories(request):
     )
 
 
+@extend_schema(
+    methods=["GET", "PATCH"],
+    request=CategorySerializer,
+    responses={200: CategorySerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update a category",
+)
+@extend_schema(
+    methods=["DELETE"], responses={204: None, **errors(403, 404)}, summary="Archive a category"
+)
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes(CATALOG_PERMISSIONS)
 def category_detail(request, category_id):

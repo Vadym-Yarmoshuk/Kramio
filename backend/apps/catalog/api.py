@@ -2,6 +2,7 @@ import uuid
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.pagination import PageNumberPagination
@@ -9,6 +10,7 @@ from rest_framework.response import Response
 
 from backend.apps.catalog.models import Product
 from backend.apps.catalog.serializers import ProductSerializer
+from backend.apps.openapi import errors, paginated
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.capabilities import Capability
 from backend.apps.tenancy.context import current_tenant
@@ -24,6 +26,24 @@ class ProductPagination(PageNumberPagination):
     max_page_size = 100
 
 
+@extend_schema(
+    methods=["GET"],
+    parameters=[
+        OpenApiParameter("store_id", str, description="Limit to one store (UUID)"),
+        OpenApiParameter("search", str, description="Case-insensitive text search"),
+        OpenApiParameter("page", int),
+        OpenApiParameter("page_size", int, description="Up to 100"),
+    ],
+    responses={200: paginated("PaginatedProductList", ProductSerializer), **errors(400, 404)},
+    summary="List products",
+    operation_id="products_list",
+)
+@extend_schema(
+    methods=["POST"],
+    request=ProductSerializer,
+    responses={201: ProductSerializer, **errors(400, 403, 409)},
+    summary="Create a draft product",
+)
 @api_view(["GET", "POST"])
 @permission_classes(CATALOG_PERMISSIONS)
 def products(request):
@@ -77,6 +97,15 @@ def products(request):
     )
 
 
+@extend_schema(
+    methods=["GET", "PATCH"],
+    request=ProductSerializer,
+    responses={200: ProductSerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update a product",
+)
+@extend_schema(
+    methods=["DELETE"], responses={204: None, **errors(403, 404)}, summary="Archive a product"
+)
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes(CATALOG_PERMISSIONS)
 def product_detail(request, product_id):

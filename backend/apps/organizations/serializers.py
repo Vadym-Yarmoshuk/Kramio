@@ -50,21 +50,54 @@ class InvitationAcceptSerializer(serializers.Serializer):
     token = serializers.CharField(min_length=32, max_length=128, trim_whitespace=True)
 
 
+MANAGEABLE_MEMBER_STATUSES = (
+    (Membership.Status.ACTIVE.value, Membership.Status.ACTIVE.label),
+    (Membership.Status.SUSPENDED.value, Membership.Status.SUSPENDED.label),
+)
+
+
 class MembershipUpdateSerializer(serializers.Serializer):
-    role = serializers.ChoiceField(
-        choices=tuple(
-            (value, label)
-            for value, label in Membership.Role.choices
-            if value != Membership.Role.OWNER
-        ),
-        required=False,
-    )
-    status = serializers.ChoiceField(
-        choices=(Membership.Status.ACTIVE, Membership.Status.SUSPENDED),
-        required=False,
-    )
+    role = serializers.ChoiceField(choices=INVITABLE_ROLES, required=False)
+    status = serializers.ChoiceField(choices=MANAGEABLE_MEMBER_STATUSES, required=False)
 
     def validate(self, attrs):
         if not attrs:
             raise serializers.ValidationError("Provide a role or status to update.")
         return attrs
+
+
+# Response shapes (OpenAPI documentation; the views build these dictionaries).
+
+
+class InvitationSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    email = serializers.EmailField()
+    role = serializers.ChoiceField(choices=Membership.Role.choices)
+    expires_at = serializers.DateTimeField()
+    created_at = serializers.DateTimeField()
+
+
+class InvitationCreatedSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    email = serializers.EmailField()
+    role = serializers.ChoiceField(choices=Membership.Role.choices)
+    expires_at = serializers.DateTimeField()
+    invitation_url = serializers.URLField(help_text="Manual fallback; the link is also emailed.")
+    email_queued = serializers.BooleanField()
+
+
+class MemberSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    user_id = serializers.UUIDField()
+    email = serializers.EmailField()
+    display_name = serializers.CharField()
+    role = serializers.ChoiceField(choices=Membership.Role.choices)
+    status = serializers.ChoiceField(choices=Membership.Status.choices)
+    joined_at = serializers.DateTimeField(allow_null=True)
+    can_manage = serializers.BooleanField()
+
+
+class InvitationAcceptedSerializer(serializers.Serializer):
+    organization_id = serializers.UUIDField()
+    organization_name = serializers.CharField()
+    role = serializers.ChoiceField(choices=Membership.Role.choices)

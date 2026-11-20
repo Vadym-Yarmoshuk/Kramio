@@ -2,6 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from backend.apps.checkout import urls as checkout_urls
 from backend.apps.extensions.urls import extension_urlpatterns
@@ -13,6 +14,8 @@ urlpatterns = [
     path("api/health/", health.live, name="health"),
     path("api/health/live/", health.live, name="health-live"),
     path("api/health/ready/", health.ready, name="health-ready"),
+    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/v1/identity/", include("backend.apps.identity.urls")),
     path("api/v1/organizations/", include("backend.apps.organizations.urls")),
     path("api/v1/stores/", include("backend.apps.stores.urls")),

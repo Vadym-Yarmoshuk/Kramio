@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -6,9 +7,21 @@ from rest_framework.response import Response
 from backend.apps.catalog.api import CATALOG_PERMISSIONS
 from backend.apps.catalog.models import Price, Product, ProductVariant
 from backend.apps.catalog.serializers import PriceSerializer, ProductVariantSerializer
+from backend.apps.openapi import errors
 from backend.apps.tenancy.context import current_tenant
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: ProductVariantSerializer(many=True), **errors(404)},
+    summary="List a product's variants (SKUs)",
+)
+@extend_schema(
+    methods=["POST"],
+    request=ProductVariantSerializer,
+    responses={201: ProductVariantSerializer, **errors(400, 403, 404, 409)},
+    summary="Add a variant",
+)
 @api_view(["GET", "POST"])
 @permission_classes(CATALOG_PERMISSIONS)
 def product_variants(request, product_id):
@@ -51,6 +64,15 @@ def product_variants(request, product_id):
     )
 
 
+@extend_schema(
+    methods=["PATCH"],
+    request=ProductVariantSerializer,
+    responses={200: ProductVariantSerializer, **errors(400, 403, 404, 409)},
+    summary="Update a variant",
+)
+@extend_schema(
+    methods=["DELETE"], responses={204: None, **errors(403, 404)}, summary="Archive a variant"
+)
 @api_view(["PATCH", "DELETE"])
 @permission_classes(CATALOG_PERMISSIONS)
 def product_variant_detail(request, variant_id):
@@ -91,6 +113,17 @@ def product_variant_detail(request, variant_id):
     )
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: PriceSerializer(many=True), **errors(404)},
+    summary="List a variant's prices",
+)
+@extend_schema(
+    methods=["POST"],
+    request=PriceSerializer,
+    responses={201: PriceSerializer, **errors(400, 403, 404, 409)},
+    summary="Add a price in a currency",
+)
 @api_view(["GET", "POST"])
 @permission_classes(CATALOG_PERMISSIONS)
 def variant_prices(request, variant_id):
@@ -120,6 +153,11 @@ def variant_prices(request, variant_id):
     return Response(PriceSerializer(price).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=PriceSerializer,
+    responses={200: PriceSerializer, **errors(400, 403, 404, 409)},
+    summary="Update a price",
+)
 @api_view(["PATCH"])
 @permission_classes(CATALOG_PERMISSIONS)
 def variant_price_detail(request, variant_id, price_id):

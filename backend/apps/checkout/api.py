@@ -4,14 +4,19 @@ import uuid
 from django.conf import settings
 from django.db import transaction
 from django.http import JsonResponse
-from django.views.decorators.http import require_GET, require_POST
-from rest_framework import status
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from backend.apps.carts.api import _cookie_name, _json_body, _store_or_404
 from backend.apps.carts.models import Cart
 from backend.apps.checkout import config
+from backend.apps.checkout.schemas import (
+    CheckoutOptionsSerializer,
+    CheckoutResultSerializer,
+    PublicOrderSerializer,
+)
 from backend.apps.checkout.serializers import CheckoutSerializer, PaymentSimulationSerializer
 from backend.apps.checkout.services import (
     CheckoutError,
@@ -23,10 +28,12 @@ from backend.apps.checkout.services import (
     place_order,
     quote,
 )
+from backend.apps.openapi import errors
 from backend.apps.orders.models import Order
 from backend.apps.orders.serializers import OrderSerializer
 from backend.apps.orders.services import OrderRuleError
 from backend.apps.security.ratelimit import rate_limit
+from backend.apps.security.storefront import storefront_api
 from backend.apps.tenancy.capabilities import Capability
 from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember, allows
@@ -88,7 +95,12 @@ def _load_order(order_id):
     )
 
 
-@require_GET
+@extend_schema(
+    responses={200: CheckoutOptionsSerializer, **errors(404)},
+    summary="Shipping and payment options and totals for the current cart",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def checkout_options(request, store_id):
     store = _store_or_404(store_id)
     if store is None:
@@ -100,7 +112,26 @@ def checkout_options(request, store_id):
 
 
 @rate_limit("checkout")
-@require_POST
+@extend_schema(
+    request=CheckoutSerializer,
+    parameters=[
+        OpenApiParameter(
+            "Idempotency-Key",
+            str,
+            OpenApiParameter.HEADER,
+            required=True,
+            description="UUID; repeating it returns the same order (200) instead of a new one",
+        )
+    ],
+    responses={
+        201: CheckoutResultSerializer,
+        200: CheckoutResultSerializer,
+        **errors(400, 403, 404, 409, 429),
+    },
+    summary="Place a guest order from the cart",
+    tags=["storefront"],
+)
+@storefront_api(["POST"])
 def checkout(request, store_id):
     store = _store_or_404(store_id)
     if store is None:
@@ -154,7 +185,13 @@ def _guest_order(request, store_id, order_id):
     return order
 
 
-@require_GET
+@extend_schema(
+    parameters=[OpenApiParameter("X-Order-Token", str, OpenApiParameter.HEADER, required=True)],
+    responses={200: PublicOrderSerializer, **errors(404)},
+    summary="Guest order status",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def guest_order_detail(request, store_id, order_id):
     order = _guest_order(request, store_id, order_id)
     if order is None:
@@ -163,7 +200,14 @@ def guest_order_detail(request, store_id, order_id):
 
 
 @rate_limit("sensitive")
-@require_POST
+@extend_schema(
+    request=PaymentSimulationSerializer,
+    parameters=[OpenApiParameter("X-Order-Token", str, OpenApiParameter.HEADER, required=True)],
+    responses={200: PublicOrderSerializer, **errors(400, 403, 404, 409, 429)},
+    summary="Simulate an online payment (development only, CHECKOUT_FAKE_PAYMENTS)",
+    tags=["storefront"],
+)
+@storefront_api(["POST"])
 def simulate_payment(request, store_id, order_id):
     """Development stand-in for a payment provider's return URL and webhook."""
     if not settings.CHECKOUT_FAKE_PAYMENTS:
@@ -189,6 +233,13 @@ def simulate_payment(request, store_id, order_id):
     return JsonResponse(public_order_data(_load_order(order.pk)))
 
 
+@extend_schema(
+    request=inline_serializer(
+        name="MarkPaid", fields={"reference": serializers.CharField(required=False)}
+    ),
+    responses={200: OrderSerializer, **errors(403, 404, 409)},
+    summary="Record a received bank transfer",
+)
 @api_view(["POST"])
 @permission_classes([TenantMember, allows(Capability.RECORD_PAYMENTS)])
 def mark_order_paid(request, order_id):

@@ -5,12 +5,14 @@ from decimal import Decimal
 
 from django.db import IntegrityError, transaction
 from django.utils.text import slugify
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from backend.apps.checkout.models import CheckoutSettings, ShippingMethod
 from backend.apps.checkout.store_settings import checkout_settings
+from backend.apps.openapi import errors
 from backend.apps.stores.api import STORE_PERMISSIONS, tenant_store_or_none
 
 COUNTRY = re.compile(r"^[A-Z]{2}$")
@@ -86,6 +88,11 @@ def _store_for_writer(request, store_id):
     return store, None
 
 
+@extend_schema(
+    request=CheckoutSettingsSerializer,
+    responses={200: CheckoutSettingsSerializer, **errors(400, 403, 404)},
+    summary="Get or update a store's checkout settings",
+)
 @api_view(["GET", "PATCH"])
 @permission_classes(STORE_PERMISSIONS)
 def store_checkout_settings(request, store_id):
@@ -101,6 +108,17 @@ def store_checkout_settings(request, store_id):
     return Response(serializer.data)
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: ShippingMethodSerializer(many=True), **errors(404)},
+    summary="List a store's shipping methods",
+)
+@extend_schema(
+    methods=["POST"],
+    request=ShippingMethodSerializer,
+    responses={201: ShippingMethodSerializer, **errors(400, 403, 404, 409)},
+    summary="Add a shipping method",
+)
 @api_view(["GET", "POST"])
 @permission_classes(STORE_PERMISSIONS)
 def store_shipping_methods(request, store_id):
@@ -121,6 +139,17 @@ def store_shipping_methods(request, store_id):
     return Response(ShippingMethodSerializer(method).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    methods=["PATCH"],
+    request=ShippingMethodSerializer,
+    responses={200: ShippingMethodSerializer, **errors(400, 403, 404, 409)},
+    summary="Update a shipping method",
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={204: None, **errors(403, 404)},
+    summary="Delete a shipping method",
+)
 @api_view(["PATCH", "DELETE"])
 @permission_classes(STORE_PERMISSIONS)
 def store_shipping_method_detail(request, store_id, method_id):

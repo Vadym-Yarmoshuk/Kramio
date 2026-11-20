@@ -11,13 +11,20 @@ from django.db.models import F, Prefetch
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_http_methods
+from drf_spectacular.utils import extend_schema
 
 from backend.apps.carts.models import Cart, CartItem
+from backend.apps.carts.schemas import (
+    CartItemAddSerializer,
+    CartItemUpdateSerializer,
+    CartSerializer,
+)
 from backend.apps.carts.storefront_api import storefront_image_url
 from backend.apps.catalog.availability import is_available, variants_in_stock
 from backend.apps.catalog.models import Price, Product, ProductImage, ProductVariant
+from backend.apps.openapi import errors
 from backend.apps.security.ratelimit import rate_limit
+from backend.apps.security.storefront import storefront_api
 from backend.apps.stores.models import Store
 
 TOKEN_COOKIE_AGE = 60 * 60 * 24 * 30
@@ -161,7 +168,19 @@ def _refresh(cart):
 
 @rate_limit("storefront_write")
 @ensure_csrf_cookie
-@require_http_methods(["GET", "DELETE"])
+@extend_schema(
+    methods=["GET"],
+    responses={200: CartSerializer, **errors(404)},
+    summary="The guest cart (created on first visit; sets the cart and CSRF cookies)",
+    tags=["storefront"],
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={200: CartSerializer, **errors(403, 404, 429)},
+    summary="Empty the guest cart",
+    tags=["storefront"],
+)
+@storefront_api(["GET", "DELETE"])
 def cart_detail(request, store_id):
     store = _store_or_404(store_id)
     if store is None:
@@ -180,7 +199,13 @@ def cart_detail(request, store_id):
 
 
 @rate_limit("storefront_write")
-@require_http_methods(["POST"])
+@extend_schema(
+    request=CartItemAddSerializer,
+    responses={200: CartSerializer, 201: CartSerializer, **errors(400, 403, 404, 409, 429)},
+    summary="Add a variant to the cart (quantities merge; sold-out items are rejected)",
+    tags=["storefront"],
+)
+@storefront_api(["POST"])
 def cart_items(request, store_id):
     store = _store_or_404(store_id)
     if store is None:
@@ -252,7 +277,20 @@ def cart_items(request, store_id):
 
 
 @rate_limit("storefront_write")
-@require_http_methods(["PATCH", "DELETE"])
+@extend_schema(
+    methods=["PATCH"],
+    request=CartItemUpdateSerializer,
+    responses={200: CartSerializer, **errors(400, 403, 404, 409, 429)},
+    summary="Change a cart item's quantity",
+    tags=["storefront"],
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={200: CartSerializer, **errors(403, 404, 429)},
+    summary="Remove a cart item",
+    tags=["storefront"],
+)
+@storefront_api(["PATCH", "DELETE"])
 def cart_item_detail(request, store_id, item_id):
     store = _store_or_404(store_id)
     if store is None:

@@ -7,9 +7,12 @@ from uuid import UUID
 from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from backend.apps.openapi import errors
 from backend.apps.orders.models import Order, OrderItem
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.context import current_tenant
@@ -37,6 +40,44 @@ def _totals(orders):
     }
 
 
+class PeriodTotalsSerializer(serializers.Serializer):
+    orders = serializers.IntegerField()
+    revenue = serializers.DecimalField(max_digits=14, decimal_places=2)
+    average_order_value = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class DailySalesSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    orders = serializers.IntegerField()
+    revenue = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class TopProductSerializer(serializers.Serializer):
+    product_name = serializers.CharField()
+    quantity = serializers.IntegerField()
+    revenue = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class OrderStatsSerializer(serializers.Serializer):
+    store_id = serializers.UUIDField()
+    currency = serializers.CharField()
+    days = serializers.IntegerField()
+    current = PeriodTotalsSerializer()
+    previous = PeriodTotalsSerializer()
+    awaiting_payment = serializers.IntegerField()
+    by_status = serializers.DictField(child=serializers.IntegerField())
+    series = DailySalesSerializer(many=True)
+    top_products = TopProductSerializer(many=True)
+
+
+@extend_schema(
+    parameters=[
+        OpenApiParameter("store_id", str, required=True),
+        OpenApiParameter("days", int, description="7–365, default 30"),
+    ],
+    responses={200: OrderStatsSerializer, **errors(400, 404)},
+    summary="Dashboard sales statistics",
+)
 @api_view(["GET"])
 @permission_classes([TenantMember])
 def order_stats(request):

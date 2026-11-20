@@ -3,6 +3,8 @@ from urllib.parse import quote
 from uuid import uuid4
 
 from django.db import IntegrityError, transaction
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -18,10 +20,22 @@ from backend.apps.catalog.image_serializers import (
 from backend.apps.catalog.media import IMAGE_FORMATS, STORAGE_ERRORS, image_response
 from backend.apps.catalog.models import Product, ProductImage
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
+from backend.apps.openapi import errors
 from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: ProductImageSerializer(many=True), **errors(404)},
+    summary="List a product's images",
+)
+@extend_schema(
+    methods=["POST"],
+    request={"multipart/form-data": ProductImageUploadSerializer},
+    responses={201: ProductImageSerializer, **errors(400, 403, 404, 409, 503)},
+    summary="Upload a product image (PNG, JPEG, WebP; 10 MB max)",
+)
 @api_view(["GET", "POST"])
 @permission_classes(CATALOG_PERMISSIONS)
 @parser_classes([MultiPartParser, FormParser])
@@ -97,6 +111,13 @@ def product_images(request, product_id):
     )
 
 
+@extend_schema(
+    responses={
+        (200, "image/*"): OpenApiResponse(OpenApiTypes.BINARY, description="The image file"),
+        **errors(404, 503),
+    },
+    summary="Download a product image (members only)",
+)
 @api_view(["GET"])
 @permission_classes([TenantMember])
 def product_image_content(request, image_id):
@@ -118,6 +139,15 @@ def product_image_content(request, image_id):
     return response
 
 
+@extend_schema(
+    methods=["PATCH"],
+    request=ProductImageUpdateSerializer,
+    responses={200: ProductImageSerializer, **errors(400, 403, 404)},
+    summary="Update an image's alt text or position",
+)
+@extend_schema(
+    methods=["DELETE"], responses={204: None, **errors(403, 404, 503)}, summary="Delete an image"
+)
 @api_view(["PATCH", "DELETE"])
 @permission_classes(CATALOG_PERMISSIONS)
 def product_image_detail(request, image_id):

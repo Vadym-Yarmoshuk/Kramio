@@ -8,6 +8,7 @@ dependencies = [
     "celery>=5.7,<6",
     "django>=6.1,<6.2",
     "djangorestframework>=3.18,<4",
+    "drf-spectacular>=0.30,<1",
     "gunicorn>=27,<28",
     "mozilla-django-oidc>=5.0.2,<6",
     "pillow>=13,<14",

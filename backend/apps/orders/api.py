@@ -3,13 +3,15 @@ from uuid import UUID
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from rest_framework import status
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from backend.apps.catalog.models import Price, ProductVariant
 from backend.apps.events.services import record_event
+from backend.apps.openapi import errors, paginated
 from backend.apps.orders.models import (
     Customer,
     CustomerAddress,
@@ -37,6 +39,18 @@ class OrderPagination(PageNumberPagination):
     max_page_size = 100
 
 
+@extend_schema(
+    methods=["GET"],
+    parameters=[OpenApiParameter("search", str, description="Email, name or phone")],
+    responses=CustomerSerializer(many=True),
+    summary="List customers (first 100)",
+)
+@extend_schema(
+    methods=["POST"],
+    request=CustomerSerializer,
+    responses={201: CustomerSerializer, **errors(400, 403, 409)},
+    summary="Add a customer",
+)
 @api_view(["GET", "POST"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customers(request):
@@ -62,6 +76,11 @@ def customers(request):
     return Response(CustomerSerializer(customer).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=CustomerSerializer,
+    responses={200: CustomerSerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update a customer",
+)
 @api_view(["GET", "PATCH"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customer_detail(request, customer_id):
@@ -80,6 +99,17 @@ def customer_detail(request, customer_id):
     return Response(CustomerSerializer(customer).data)
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: CustomerAddressSerializer(many=True), **errors(404)},
+    summary="List a customer's addresses",
+)
+@extend_schema(
+    methods=["POST"],
+    request=CustomerAddressSerializer,
+    responses={201: CustomerAddressSerializer, **errors(400, 403, 404, 409)},
+    summary="Add an address",
+)
 @api_view(["GET", "POST"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customer_addresses(request, customer_id):
@@ -110,6 +140,15 @@ def customer_addresses(request, customer_id):
     return Response(CustomerAddressSerializer(address).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    methods=["GET", "PATCH"],
+    request=CustomerAddressSerializer,
+    responses={200: CustomerAddressSerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update an address",
+)
+@extend_schema(
+    methods=["DELETE"], responses={204: None, **errors(403, 404)}, summary="Delete an address"
+)
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customer_address_detail(request, customer_id, address_id):
@@ -149,6 +188,29 @@ def customer_address_detail(request, customer_id, address_id):
     return Response(CustomerAddressSerializer(address).data)
 
 
+@extend_schema(
+    methods=["GET"],
+    parameters=[
+        OpenApiParameter("store_id", str),
+        OpenApiParameter("customer_id", str),
+        OpenApiParameter("status", str, enum=Order.Status.values),
+        OpenApiParameter("payment_status", str, enum=Order.PaymentStatus.values),
+        OpenApiParameter("source", str, enum=Order.Source.values),
+        OpenApiParameter("search", str, description="Order number, customer email or name"),
+        OpenApiParameter("ordering", str, enum=["created_at", "-created_at"]),
+        OpenApiParameter("page", int),
+        OpenApiParameter("page_size", int, description="Up to 100"),
+    ],
+    responses={200: paginated("PaginatedOrderList", OrderSerializer), **errors(400)},
+    summary="List orders",
+    operation_id="orders_list",
+)
+@extend_schema(
+    methods=["POST"],
+    request=OrderCreateSerializer,
+    responses={201: OrderSerializer, **errors(400, 403, 409)},
+    summary="Create a draft order",
+)
 @api_view(["GET", "POST"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_ORDERS)])
 def orders(request):
@@ -344,6 +406,15 @@ def orders(request):
     return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=inline_serializer(
+        name="OrderStatusChange",
+        fields={"status": serializers.ChoiceField(choices=Order.Status.choices)},
+    ),
+    responses={200: OrderSerializer, **errors(400, 403, 404, 409)},
+    summary="Get an order or move it to another status",
+    description="Confirming reserves stock, cancelling releases it, shipping deducts it.",
+)
 @api_view(["GET", "PATCH"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_ORDERS)])
 def order_detail(request, order_id):

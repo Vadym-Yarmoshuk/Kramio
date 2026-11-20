@@ -136,7 +136,7 @@ class Order(models.Model):
         ]
 
     @property
-    def number(self):
+    def number(self) -> str:
         """Short reference for customers and bank transfer titles."""
         return self.id.hex[:10].upper()
 

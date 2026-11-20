@@ -40,9 +40,10 @@ format:
     {{ruff}} format .
     {{ruff}} check --fix .
 
-# Type-check the backend (mypy) and the frontend (tsc).
+# Type-check the backend (mypy), validate the OpenAPI schema, type-check the frontend.
 typecheck:
     {{backend}} mypy backend
+    {{backend}} python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.yaml
     {{frontend}} npm run typecheck
 
 # Run backend (pytest on PostgreSQL) and frontend (Vitest) tests. Extra args go to pytest.

@@ -3,12 +3,14 @@ import uuid
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.text import slugify
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from backend.apps.catalog.inventory_models import StockItem, StockMovement, Warehouse
 from backend.apps.catalog.models import Product, ProductVariant
+from backend.apps.openapi import errors
 from backend.apps.tenancy.capabilities import Capability
 from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember, allows
@@ -21,6 +23,44 @@ class WarehouseSerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "slug", "created_at")
 
 
+class StockItemSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    warehouse_id = serializers.UUIDField()
+    warehouse = serializers.CharField()
+    variant_id = serializers.UUIDField()
+    sku = serializers.CharField()
+    product = serializers.CharField()
+    quantity = serializers.IntegerField()
+    reserved_quantity = serializers.IntegerField()
+
+
+class StockMovementSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    warehouse = serializers.CharField()
+    sku = serializers.CharField()
+    product = serializers.CharField()
+    delta = serializers.IntegerField()
+    reason = serializers.CharField()
+    created_by = serializers.EmailField()
+    created_at = serializers.DateTimeField()
+
+
+class AdjustmentResultSerializer(serializers.Serializer):
+    movement_id = serializers.UUIDField()
+    quantity = serializers.IntegerField()
+
+
+class StockableVariantSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    sku = serializers.CharField()
+    product = serializers.CharField()
+    product_type = serializers.ChoiceField(choices=Product.Type.choices)
+
+
+class WarehouseCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=255)
+
+
 class AdjustmentSerializer(serializers.Serializer):
     warehouse_id = serializers.UUIDField()
     variant_id = serializers.UUIDField()
@@ -28,6 +68,13 @@ class AdjustmentSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255)
 
 
+@extend_schema(methods=["GET"], responses=WarehouseSerializer(many=True), summary="List warehouses")
+@extend_schema(
+    methods=["POST"],
+    request=WarehouseCreateSerializer,
+    responses={201: WarehouseSerializer, **errors(400, 403, 409)},
+    summary="Create a warehouse",
+)
 @api_view(["GET", "POST"])
 @permission_classes([TenantMember, allows(Capability.MANAGE_WAREHOUSES)])
 def warehouses(request):
@@ -48,6 +95,7 @@ def warehouses(request):
     return Response(WarehouseSerializer(warehouse).data, status=201)
 
 
+@extend_schema(responses=StockItemSerializer(many=True), summary="Stock per warehouse and SKU")
 @api_view(["GET"])
 @permission_classes([TenantMember])
 def inventory(request):
@@ -72,6 +120,7 @@ def inventory(request):
     )
 
 
+@extend_schema(responses=StockMovementSerializer(many=True), summary="Latest 100 stock adjustments")
 @api_view(["GET"])
 @permission_classes([TenantMember])
 def inventory_movements(request):
@@ -96,6 +145,11 @@ def inventory_movements(request):
     )
 
 
+@extend_schema(
+    request=AdjustmentSerializer,
+    responses={201: AdjustmentResultSerializer, **errors(400, 403, 404, 409)},
+    summary="Adjust stock with a reason (audited)",
+)
 @api_view(["POST"])
 @permission_classes([TenantMember, allows(Capability.ADJUST_STOCK)])
 def adjust_stock(request):
@@ -137,6 +191,14 @@ def adjust_stock(request):
     return Response({"movement_id": str(movement.id), "quantity": item.quantity}, status=201)
 
 
+@extend_schema(
+    parameters=[
+        OpenApiParameter("store_id", str, description="Limit to one store (UUID)"),
+        OpenApiParameter("search", str, description="SKU or product name"),
+    ],
+    responses={200: StockableVariantSerializer(many=True), **errors(400)},
+    summary="Variants that can hold stock (first 100)",
+)
 @api_view(["GET"])
 @permission_classes([TenantMember])
 def inventory_variants(request):

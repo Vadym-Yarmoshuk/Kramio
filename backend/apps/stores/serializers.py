@@ -44,7 +44,7 @@ class StoreSerializer(serializers.ModelSerializer):
         # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
         validators: list[Any] = []
 
-    def get_logo_url(self, store):
+    def get_logo_url(self, store) -> str | None:
         return store_logo_url(store)
 
     def validate_primary_color(self, value):

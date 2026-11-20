@@ -2,11 +2,19 @@ from decimal import Decimal
 
 from django.db.models import Prefetch
 from django.http import HttpResponseNotModified, JsonResponse
-from django.views.decorators.http import require_GET
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
+from backend.apps.carts.schemas import (
+    StorefrontProductPageSerializer,
+    StorefrontProductSerializer,
+    StorefrontStoreSerializer,
+)
 from backend.apps.catalog.availability import is_available, variants_in_stock
 from backend.apps.catalog.media import STORAGE_ERRORS, image_response, stream_object
 from backend.apps.catalog.models import Price, Product, ProductImage, ProductVariant
+from backend.apps.openapi import errors
+from backend.apps.security.storefront import storefront_api
 from backend.apps.stores.models import Store
 from backend.apps.stores.serializers import store_logo_url
 
@@ -95,7 +103,17 @@ def _product_data(product, store, in_stock_ids):
     }
 
 
-@require_GET
+@extend_schema(
+    parameters=[
+        OpenApiParameter("page", int),
+        OpenApiParameter("page_size", int, description="1–100, default 20"),
+    ],
+    responses={200: StorefrontProductPageSerializer, **errors(400, 404)},
+    summary="Public products of an active store",
+    operation_id="storefront_products_list",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def storefront_products(request, store_id):
     store = _active_store(store_id)
     if store is None:
@@ -124,7 +142,12 @@ def storefront_products(request, store_id):
     )
 
 
-@require_GET
+@extend_schema(
+    responses={200: StorefrontProductSerializer, **errors(404)},
+    summary="Public product by slug",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def storefront_product_detail(request, store_id, product_slug):
     store = _active_store(store_id)
     if store is None:
@@ -135,7 +158,16 @@ def storefront_product_detail(request, store_id, product_slug):
     return JsonResponse(_product_data(product, store, _stock_for(store, [product])))
 
 
-@require_GET
+@extend_schema(
+    responses={
+        (200, "image/*"): OpenApiResponse(OpenApiTypes.BINARY, description="The image"),
+        304: None,
+        **errors(404),
+    },
+    summary="Public product image (short cache with ETag)",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def storefront_image(request, store_id, image_id):
     store = _active_store(store_id)
     if store is None:
@@ -164,7 +196,12 @@ def storefront_image(request, store_id, image_id):
     return response
 
 
-@require_GET
+@extend_schema(
+    responses={200: StorefrontStoreSerializer, **errors(404)},
+    summary="Public facts about an active store",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def storefront_store(request, store_id):
     """Public facts about an active store, for the storefront header."""
     store = _active_store(store_id)
@@ -183,7 +220,16 @@ def storefront_store(request, store_id):
     )
 
 
-@require_GET
+@extend_schema(
+    responses={
+        (200, "image/*"): OpenApiResponse(OpenApiTypes.BINARY, description="The image"),
+        304: None,
+        **errors(404),
+    },
+    summary="Public store logo (long cache, versioned URL)",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
 def storefront_logo(request, store_id):
     store = _active_store(store_id)
     if store is None or not store.logo_storage_key:

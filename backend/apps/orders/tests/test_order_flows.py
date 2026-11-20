@@ -117,7 +117,7 @@ class OrderFlowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data["total"], Decimal("25.00"))
+        self.assertEqual(response.data["total"], "25.00")
         self.assertEqual(response.data["shipping_address"]["line1"], "1 Test Street")
         order_item = OrderItem.objects.get(order_id=response.data["id"])
         self.price.amount = Decimal("99.00")

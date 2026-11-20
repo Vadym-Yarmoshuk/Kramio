@@ -54,6 +54,8 @@ jobs:
         run: uv run ruff format --check .
       - name: mypy
         run: uv run mypy backend
+      - name: OpenAPI schema (no undocumented endpoints or types)
+        run: uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.yaml
       - name: Missing migrations
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Tests
