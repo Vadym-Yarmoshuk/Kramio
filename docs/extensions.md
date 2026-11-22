@@ -85,8 +85,27 @@ KRAMIO_EXTENSIONS=kramio_pro.billing,kramio_pro.payments
 | Role capabilities | `register_capability(name, roles)` in `ready()` |
 | Plan limits | `register_limit_checker(fn)`; raise `LimitExceeded(resource, limit)` → HTTP 403 `{"detail", "code": "plan_limit_reached", "resource", "limit"}` |
 | Domain events | `handlers.py` with `@subscribe("order.paid", ...)` is discovered automatically (see [events-outbox.md](events-outbox.md)) |
+| Payment providers | `register_provider(MyProvider())` in `ready()`; see below |
 
 A complete minimal extension used by the tests: `backend/apps/extensions/tests/example_extension/`.
+
+## Payment providers
+
+A payment gateway (Stripe, Przelewy24, PayU, ...) is an adapter that subclasses
+`backend.apps.payments.providers.PaymentProvider`:
+
+| Method | Responsibility |
+|---|---|
+| `start(payment)` | Create the payment at the provider. Return `PaymentStart(redirect_url=..., provider_reference=...)`; the buyer is sent to `redirect_url`. Use `buyer_return_url(payment)` as the success/cancel URL. |
+| `parse_webhook(request)` | Verify the signature (raise `InvalidWebhook` otherwise) and translate the body into `ProviderEvent`s (`payment.succeeded`, `payment.failed`, `refund.succeeded`, `refund.failed`). |
+| `refund(payment, amount)` | Return money; `RefundResult(succeeded=..., pending=True)` when the provider confirms later by webhook. |
+| `payment_deadline(payment)` | When an unpaid order is cancelled and its stock released. |
+| `is_available(settings_row)` | Whether checkout offers it for a store. |
+
+Webhooks arrive at `POST /api/v1/payments/webhooks/<code>/`. The Core stores each event once
+(unique provider + event ID), checks that amount and currency match the payment, and never
+settles a closed attempt (`needs_review` instead). The adapter only translates. Core examples:
+`providers/bank_transfer.py`, `providers/fake.py` (signed test webhooks).
 
 ## Frontend extension points
 

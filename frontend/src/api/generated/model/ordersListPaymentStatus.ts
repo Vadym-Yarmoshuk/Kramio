@@ -14,6 +14,7 @@ export const OrdersListPaymentStatus = {
   failed: 'failed',
   not_required: 'not_required',
   paid: 'paid',
+  partially_refunded: 'partially_refunded',
   pending: 'pending',
   refunded: 'refunded',
 } as const;

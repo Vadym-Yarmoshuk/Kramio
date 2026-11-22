@@ -36,10 +36,8 @@ def active_shipping_methods(store):
 
 
 def payment_methods(settings_row):
-    """(code, label) pairs available at checkout. Labels are translated by the frontend."""
-    methods = []
-    if settings_row.bank_transfer_available:
-        methods.append((config.BANK_TRANSFER, "Bank transfer"))
-    if config.fake_payments_enabled():
-        methods.append((config.FAKE_ONLINE, "Online payment (test simulator)"))
-    return methods
+    """(code, label) pairs available at checkout, from the payment provider registry.
+    Labels are translated by the frontend."""
+    from backend.apps.payments.providers import available_providers
+
+    return [(provider.code, provider.label) for provider in available_providers(settings_row)]

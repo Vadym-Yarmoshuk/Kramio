@@ -82,7 +82,8 @@
       "paid": "Paid",
       "failed": "Payment failed",
       "cancelled": "Payment cancelled",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "partially_refunded": "Partially refunded"
     },
     "product": {
       "draft": "Draft",
@@ -98,6 +99,11 @@
       "active": "Active",
       "suspended": "Suspended",
       "invited": "Invited"
+    },
+    "refund": {
+      "pending": "Pending",
+      "succeeded": "Refunded",
+      "failed": "Failed"
     }
   },
   "payment": {
@@ -377,7 +383,11 @@
     "simulateFailure": "Simulate failure",
     "paid": "Payment received. We will let you know when the order ships.",
     "failed": "The payment failed. Contact the store.",
-    "bookmark": "Keep this page address to check your order later."
+    "bookmark": "Keep this page address to check your order later.",
+    "payNow": "Pay {{amount}}",
+    "payOnlineHint": "Finish the payment on the payment provider's page.",
+    "retryTitle": "Try another payment",
+    "expired": "We did not receive the payment in time, so this order was cancelled."
   },
   "storeSettings": {
     "title": "Store settings",
@@ -433,5 +443,15 @@
     "freeFromHint": "Order value that makes delivery free. Leave empty to always charge.",
     "active": "Active",
     "deleteConfirm": "Delete {{name}}? Existing orders keep its name."
+  },
+  "refunds": {
+    "title": "Refunds",
+    "refund": "Refund",
+    "amount": "Amount",
+    "reason": "Reason",
+    "refundable": "Can be refunded: {{amount}}",
+    "done": "Refund recorded",
+    "providerFailed": "The payment provider refused the refund: {{reason}}",
+    "manualHint": "For bank transfers, send the money back yourself; this records the refund."
   }
 }

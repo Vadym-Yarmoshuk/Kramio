@@ -308,7 +308,7 @@ The current admin MVP uses `draft`, `confirmed`, `processing`, `shipped`, `compl
 
 ## 3.12 Payments
 
-**Status:** Bank transfer and a development-only simulator are Done. A `PaymentProvider` interface, signed webhooks, `payment_events` and refunds: v1.0 (step 4, Core). A real payment provider adapter: v1.0 (step 4, **Pro**); the provider is not chosen yet.
+**Status:** Done in `backend/apps/payments` (step 4): provider interface and registry, bank transfer and test simulator providers, signed webhooks with `payment_events` (unique per provider event), amount checks, full and partial refunds, payment retry, expiry of unpaid orders. A real gateway adapter: **Pro** (provider not chosen yet, decision D3).
 
 Responsibilities:
 - Payment provider adapters.

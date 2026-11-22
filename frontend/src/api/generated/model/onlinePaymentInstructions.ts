@@ -12,4 +12,9 @@ export interface OnlinePaymentInstructions {
   provider: string;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   amount: string;
+  /**
+     * Provider's hosted payment page, if it has one.
+     * @nullable
+     */
+  redirect_url: string | null;
 }

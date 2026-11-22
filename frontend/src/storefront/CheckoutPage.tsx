@@ -108,6 +108,12 @@ export default function CheckoutPage() {
         },
       });
       resetCart(queryClient, storeId);
+      // Hosted payment page (e.g. a card gateway): the provider sends the buyer back to the order page.
+      const payment = result.order.payment;
+      if (payment?.type === 'online' && payment.redirect_url) {
+        window.location.assign(payment.redirect_url);
+        return;
+      }
       // The access token stays in the URL fragment, which browsers never send to the server.
       void navigate(`/store/${storeId}/order/${result.order.id}#token=${encodeURIComponent(result.access_token)}`);
     } catch (submitError) {

@@ -14,7 +14,7 @@ import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
 import { formatMoney } from '../utils/format';
-import { type GuestOrder, storefrontBase } from './api';
+import { type CheckoutOptions, type GuestOrder, storefrontBase } from './api';
 
 /** Order status page for guests. Access needs the token from the URL fragment (`#token=`). */
 export default function GuestOrderPage() {
@@ -34,10 +34,27 @@ export default function GuestOrderPage() {
     onSuccess: (order) => queryClient.setQueryData(queryKey, order),
   });
   const order = orderQuery.data;
+  const canRetry = order?.payment_status === 'failed' && order.status === 'confirmed';
+  const optionsQuery = useQuery({
+    queryKey: ['storefront', storeId, 'checkout-options'],
+    queryFn: () => api<CheckoutOptions>(`${storefrontBase(storeId)}/checkout/options/`),
+    enabled: canRetry,
+  });
+  const retry = useMutation({
+    mutationFn: (paymentMethod: string) =>
+      api<GuestOrder>(`${url}payment/retry/`, { method: 'POST', headers: { 'X-Order-Token': token }, body: { payment_method: paymentMethod } }),
+    onSuccess: (updated) => {
+      if (updated.payment?.type === 'online' && updated.payment.redirect_url) {
+        window.location.assign(updated.payment.redirect_url);
+        return;
+      }
+      queryClient.setQueryData(queryKey, updated);
+    },
+  });
 
   return (
     <Container maxWidth="sm" sx={{ pb: 8 }}>
-      <QueryError error={orderQuery.error ?? simulate.error} />
+      <QueryError error={orderQuery.error ?? simulate.error ?? retry.error} />
       {orderQuery.isPending && <CircularProgress />}
       {order && (
         <Card variant="outlined" sx={{ p: { xs: 2.5, sm: 4 } }}>
@@ -64,6 +81,14 @@ export default function GuestOrderPage() {
                 <Typography variant="body2">{t('guestOrder.dueDate')}: {order.payment.due_date}</Typography>
               </Alert>
             )}
+            {order.payment?.type === 'online' && order.payment.redirect_url && (
+              <Alert severity="info" icon={false}>
+                <Typography sx={{ mb: 1.5 }}>{t('guestOrder.payOnlineHint')}</Typography>
+                <Button variant="contained" href={order.payment.redirect_url}>
+                  {t('guestOrder.payNow', { amount: formatMoney(order.payment.amount, order.currency) })}
+                </Button>
+              </Alert>
+            )}
             {order.can_simulate_payment && (
               <Alert severity="warning" icon={false}>
                 <Typography sx={{ fontWeight: 700, mb: 1 }}>{t('guestOrder.simulatorTitle')}</Typography>
@@ -82,6 +107,21 @@ export default function GuestOrderPage() {
             )}
             {order.payment_status === 'paid' && <Alert severity="success">{t('guestOrder.paid')}</Alert>}
             {order.payment_status === 'failed' && <Alert severity="error">{t('guestOrder.failed')}</Alert>}
+            {canRetry && optionsQuery.data && (
+              <Stack spacing={1}>
+                <Typography sx={{ fontWeight: 700 }}>{t('guestOrder.retryTitle')}</Typography>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                  {optionsQuery.data.payment_methods.map((method) => (
+                    <Button key={method.code} variant="outlined" disabled={retry.isPending} onClick={() => retry.mutate(method.code)}>
+                      {t(`payment.${method.code}`, { defaultValue: method.name })}
+                    </Button>
+                  ))}
+                </Stack>
+              </Stack>
+            )}
+            {order.payment_status === 'cancelled' && order.status === 'cancelled' && (
+              <Alert severity="warning">{t('guestOrder.expired')}</Alert>
+            )}
 
             <Divider />
             <Stack spacing={1}>

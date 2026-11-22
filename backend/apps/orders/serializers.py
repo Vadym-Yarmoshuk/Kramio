@@ -142,6 +142,7 @@ class OrderSerializer(serializers.ModelSerializer):
     total = serializers.SerializerMethodField()
     store_name = serializers.CharField(source="store.name", read_only=True)
     status_history = serializers.SerializerMethodField()
+    refundable_amount = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -167,9 +168,19 @@ class OrderSerializer(serializers.ModelSerializer):
             "invoice_requested",
             "buyer_tax_id",
             "status_history",
+            "refundable_amount",
             "created_at",
             "updated_at",
         )
+
+    @extend_schema_field(MONEY)
+    def get_refundable_amount(self, order):
+        """Amount of the paid payment not refunded yet (0.00 when nothing is paid)."""
+        from backend.apps.payments.models import Payment  # payments depends on orders
+        from backend.apps.payments.services import refundable_amount
+
+        payment = order.payments.filter(status=Payment.Status.PAID).order_by("-paid_at").first()
+        return str(refundable_amount(payment).quantize(CENT)) if payment else "0.00"
 
     @extend_schema_field(MONEY)
     def get_total(self, order):

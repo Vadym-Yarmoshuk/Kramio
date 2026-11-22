@@ -19,6 +19,7 @@ RESERVED_PREFIXES = frozenset(
         "warehouses",
         "inventory",
         "orders",
+        "payments",
         "storefront",
     }
 )

@@ -70,5 +70,9 @@ class CheckoutSerializer(serializers.Serializer):
         return attrs
 
 
+class PaymentRetrySerializer(serializers.Serializer):
+    payment_method = serializers.CharField(max_length=50)
+
+
 class PaymentSimulationSerializer(serializers.Serializer):
     result = serializers.ChoiceField(choices=("succeeded", "failed"))

@@ -9,7 +9,7 @@ from backend.apps.accounts.models import User
 from backend.apps.carts.models import Cart
 from backend.apps.catalog.inventory_models import StockItem, Warehouse
 from backend.apps.catalog.models import Price, Product, ProductVariant
-from backend.apps.checkout.models import Payment, ShippingMethod
+from backend.apps.checkout.models import ShippingMethod
 from backend.apps.checkout.serializers import valid_nip
 from backend.apps.checkout.services import vat_included
 from backend.apps.checkout.store_settings import checkout_settings
@@ -17,6 +17,7 @@ from backend.apps.events import services as events
 from backend.apps.events.models import OutboxEvent
 from backend.apps.orders.models import Order
 from backend.apps.organizations.models import Membership, Organization
+from backend.apps.payments.models import Payment
 from backend.apps.stores.models import Store
 
 ADDRESS = {

@@ -2,50 +2,6 @@ import uuid
 
 from django.db import models
 
-from backend.apps.orders.models import Order
-from backend.apps.organizations.models import Organization
-from backend.apps.tenancy.querysets import TenantManager
-
-
-class Payment(models.Model):
-    objects = TenantManager()
-
-    class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PAID = "paid", "Paid"
-        FAILED = "failed", "Failed"
-        CANCELLED = "cancelled", "Cancelled"
-        REFUNDED = "refunded", "Refunded"
-
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
-    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="payments")
-    provider = models.CharField(max_length=50)
-    provider_reference = models.CharField(max_length=255, blank=True)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=3)
-    paid_at = models.DateTimeField(null=True, blank=True)
-    marked_paid_by = models.ForeignKey(
-        "accounts.User", on_delete=models.PROTECT, null=True, blank=True
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(amount__gte=0), name="payment_amount_nonnegative"
-            ),
-            # One open payment per order; a new attempt needs the old one closed first.
-            models.UniqueConstraint(
-                fields=("order",),
-                condition=models.Q(status="pending"),
-                name="payment_one_pending_per_order",
-            ),
-        ]
-        indexes = [models.Index(fields=("organization", "status", "created_at"))]
-
 
 class CheckoutSettings(models.Model):
     """Per-store checkout rules. Created with defaults from checkout/config.py on first use."""

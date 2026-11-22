@@ -144,13 +144,27 @@ Błędy znalezione dzięki schematowi i generatorowi (naprawione):
 
 Testy po kroku 3: backend 148, frontend 54, e2e 6.
 
-### Krok 4 — płatności (M9, M6)
+### Krok 4 — płatności (M9, M6) — rdzeń ukończony 22.11.2026
 
-- Rdzeń: interfejs `PaymentProvider` (inicjowanie płatności, webhook, zwrot) i rejestr adapterów. Przelew i symulator jako adaptery rdzenia (`bank_transfer`, `fake`).
-- Rdzeń: wspólny endpoint webhooków, weryfikacja podpisu przez adapter, tabela `payment_events` z unikalnym ID zdarzenia, ponowienie nieudanej płatności, zwroty.
-- Pro: adapter prawdziwego operatora (decyzja D3, odłożona).
-- Zadanie Celery: anulowanie nieopłaconych zamówień po terminie i zwolnienie rezerwacji.
-- E-mail o wysyłce przez outbox.
+Opis dla twórców adapterów: [extensions.md](extensions.md#payment-providers).
+
+Wynik (moduł `backend/apps/payments`):
+
+- **Interfejs `PaymentProvider` i rejestr** (`register_provider()`): `start()` (instrukcje albo `redirect_url` do strony operatora), `instructions()`, `parse_webhook()`, `refund()`, `payment_deadline()`, `is_available()`. Pomocnik `buyer_return_url()` dla adresu powrotu kupującego.
+- **Adaptery rdzenia:** `bank_transfer` (potwierdza pracownik; zwrot zapisywany, pieniądze odsyła sprzedawca) i `fake_online` (symulator z podpisanymi webhookami, ta sama ścieżka co prawdziwy operator).
+- **Model `Payment` przeniesiony** z `checkout` do `payments` bez zmiany tabeli (`SeparateDatabaseAndState`, przeniesiony `ContentType`). Sprawdzone na istniejącej bazie.
+- **Webhooki** `POST /api/v1/payments/webhooks/<kod>/`: `PaymentEvent` z unikalną parą (dostawca, id zdarzenia), więc powtórzona dostawa nie księguje drugi raz; kontrola kwoty i waluty (`rejected`); płatność za zamkniętą próbę → `needs_review` (decyzja człowieka). Sprawdzone mutacyjnie.
+- **Zwroty** `GET/POST /api/v1/orders/{id}/refunds/` (Owner, Admin, Manager, Accountant): pełne i częściowe, status `partially_refunded`, pole `refundable_amount`. Dwie fazy: rezerwacja zwrotu pod blokadą zamówienia, wywołanie operatora poza transakcją.
+- **Ponowienie płatności** przez gościa po nieudanej próbie (`.../orders/{id}/payment/retry/`).
+- **Wygasanie nieopłaconych zamówień:** Celery Beat co godzinę; przelew: termin sklepu + `BANK_TRANSFER_GRACE_DAYS`, online: `ONLINE_PAYMENT_TIMEOUT_HOURS`. Zwalnia rezerwację i anuluje płatność.
+- **E-maile przez outbox:** wysyłka zamówienia, anulowanie z braku płatności, zwrot.
+- **Frontend:** przycisk „Zapłać” dla operatorów ze stroną płatności (też automatyczne przekierowanie po checkoucie), ponowienie płatności z wyborem metody, karta zwrotów w szczegółach zamówienia.
+- **E2E:** zakup w storefroncie → płatność przez symulator → częściowy zwrot w panelu.
+- **Naprawa środowiska:** `celery-worker` i `celery-beat` miały osobne obrazy i po zmianie zależności działały na starym obrazie (worker nie startował od kroku 3, lokalnie bez wpływu na CI). Teraz Django i Celery używają jednego obrazu `kramio-backend:dev`. Zaległe zdarzenia outboxu dotarły po naprawie.
+
+Pozostaje (Pro): adapter prawdziwego operatora — czeka na decyzję D3.
+
+Testy po kroku 4: backend 173, frontend 54, e2e 7.
 
 ### Krok 5 — dostawa cyfrowa (M8)
 
@@ -244,10 +258,10 @@ Te funkcje nie są w zakresie v1.0:
 | M3 — katalog produktów | Częściowo ukończony | Sklepy, produkty, kategorie, warianty, ceny, zdjęcia, publiczny katalog, dostępność. v2: importy i eksporty. |
 | M4 — magazyn | Częściowo ukończony | Magazyny, stany, korekty, historia ruchów, rezerwacja w jednym magazynie. v2: wiele magazynów i wygasanie rezerwacji. |
 | M5 — klienci i koszyki | Częściowo ukończony | Klienci, adresy, koszyk gościa (HttpOnly, hash tokenu, CSRF, wygaśnięcie po 30 dniach). v2: koszyk powiązany z kontem. |
-| M6 — zamówienia i checkout | Częściowo ukończony | Idempotentny checkout gościa, ponowne liczenie cen, rezerwacja, dostawa, VAT w cenie, regulamin, opcjonalny NIP, e-mail. v1.0: wygasanie nieopłaconych zamówień, e-mail o wysyłce (krok 4). |
+| M6 — zamówienia i checkout | Częściowo ukończony | Idempotentny checkout gościa, ponowne liczenie cen, rezerwacja, dostawa, VAT w cenie, regulamin, opcjonalny NIP, e-maile. Krok 4: wygasanie nieopłaconych zamówień, ponowienie płatności, e-mail o wysyłce. v2: realizacja z wielu magazynów, przesyłki. |
 | M7 — zdarzenia RabbitMQ | Częściowo ukończony | Outbox, dyspozytor, idempotentni odbiorcy, ponawianie, dead letter, czyszczenie. v2: `commerce.events` i monitoring kolejek. |
 | M8 — dostawa cyfrowa | Niewdrożony | v1.0: krok 5. |
-| M9 — płatności | Częściowo ukończony | Model `Payment`, przelew, symulator, zdarzenia `order.paid` i `payment.failed`. v1.0: interfejs dostawcy, adapter wzorcowy, webhooki, zwroty (krok 4). |
+| M9 — płatności | Rdzeń ukończony | Krok 4: interfejs i rejestr dostawców, przelew, symulator, webhooki z deduplikacją, zwroty, ponowienie, wygasanie. Pro: adapter prawdziwego operatora (D3). |
 | M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. Testy Vitest i Playwright (krok 1). |
 | M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
 | M12 — produkcja i demo | Częściowo ukończony | Krok 3: rate limiting, logi JSON, request ID, health checki. v1.0: `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
@@ -296,8 +310,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (22 listopada 2026 r.): krok 3 (kontrakt API i operacje) ukończony na gałęzi `step-3-api`, utworzonej na bazie `step-2-tenancy`. Po scaleniu PR kroku 2 trzeba przenieść gałąź: `git rebase --onto origin/main step-2-tenancy step-3-api`. Wcześniej: krok 2 (tenancy), krok 1 (PR #1), decyzje D1 i D2, marka Kramio. Decyzja D3 (dostawca płatności) jest odłożona i blokuje adapter w kroku 4.
+Ostatnia praca (22 listopada 2026 r.): krok 4 (płatności, rdzeń) ukończony na gałęzi `step-4-payments`. Kroki 2 i 3 są na `main` (PR #3, jeden commit), reguła Dependabota dla Pythona 3.14 (PR #4). Decyzja D3 (dostawca płatności) jest odłożona i blokuje adapter Pro.
 
-**Następny krok:** krok 4 — płatności: interfejs `PaymentProvider` i adaptery rdzenia (przelew, symulator), webhooki, `payment_events`, zwroty, wygasanie nieopłaconych zamówień. Adapter prawdziwego operatora (Pro) czeka na decyzję D3.
+**Następny krok:** krok 5 — dostawa cyfrowa (pliki produktów w prywatnym buckecie, krótkotrwałe podpisane linki, limit pobrań, rejestr pobrań, dostawa po `order.paid`).
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

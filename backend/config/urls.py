@@ -7,6 +7,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from backend.apps.checkout import urls as checkout_urls
 from backend.apps.extensions.urls import extension_urlpatterns
 from backend.apps.observability import health
+from backend.apps.payments import urls as payment_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -25,6 +26,8 @@ urlpatterns = [
     path("api/v1/inventory/", include("backend.apps.catalog.inventory_urls")),
     path("api/v1/orders/", include("backend.apps.orders.urls")),
     path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
+    path("api/v1/orders/", include(payment_urls.staff_urlpatterns)),
+    path("api/v1/payments/", include(payment_urls.webhook_urlpatterns)),
     path("api/v1/storefront/", include("backend.apps.carts.urls")),
     path("api/v1/storefront/", include(checkout_urls.storefront_urlpatterns)),
     # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).

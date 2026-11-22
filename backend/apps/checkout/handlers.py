@@ -1,10 +1,12 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.mail import send_mail
 
-from backend.apps.checkout.services import payment_instructions
 from backend.apps.checkout.store_settings import checkout_settings
 from backend.apps.events.registry import NOTIFICATIONS_QUEUE, subscribe
 from backend.apps.orders.models import Order
+from backend.apps.payments.services import payment_instructions
 
 
 def _money(amount, currency):
@@ -87,6 +89,60 @@ def send_payment_received(event):
             f"We have received {_money(order.grand_total, order.currency)} "
             f"for order {order.number}.\n\nWe will let you know when it ships."
         ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[order.customer.email],
+    )
+
+
+def _checkout_order(event):
+    """Customer emails go only to buyers who ordered in the storefront."""
+    order = _load(event)
+    return order if order is not None and order.source == Order.Source.CHECKOUT else None
+
+
+@subscribe("order.status_changed", name="notifications.order_shipped", queue=NOTIFICATIONS_QUEUE)
+def send_order_shipped(event):
+    if event.payload.get("to_status") != Order.Status.SHIPPED:
+        return
+    order = _checkout_order(event)
+    if order is None:
+        return
+    send_mail(
+        subject=f"Order {order.number} has shipped",
+        message=(
+            f"Good news: your order {order.number} from {_single_line(order.store.name)} "
+            f"is on its way ({order.shipping_method_name or 'shipping'})."
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[order.customer.email],
+    )
+
+
+@subscribe("order.expired", name="notifications.order_expired", queue=NOTIFICATIONS_QUEUE)
+def send_order_expired(event):
+    order = _checkout_order(event)
+    if order is None:
+        return
+    send_mail(
+        subject=f"Order {order.number} was cancelled",
+        message=(
+            f"We did not receive the payment for order {order.number} in time, so it was "
+            "cancelled and the items were released. You are welcome to order again."
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[order.customer.email],
+    )
+
+
+@subscribe("payment.refunded", name="notifications.payment_refunded", queue=NOTIFICATIONS_QUEUE)
+def send_payment_refunded(event):
+    order = _checkout_order(event)
+    if order is None:
+        return
+    amount = _money(Decimal(event.payload["amount"]), event.payload["currency"])
+    send_mail(
+        subject=f"Refund for order {order.number}",
+        message=f"We have refunded {amount} for order {order.number}.",
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[order.customer.email],
     )
