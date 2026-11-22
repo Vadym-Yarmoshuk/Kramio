@@ -6,9 +6,11 @@ api.public_order_data()); these serializers document them for /api/schema/.
 
 from typing import Any
 
+from drf_spectacular.utils import PolymorphicProxySerializer
 from rest_framework import serializers
 
 from backend.apps.orders.models import Order
+from backend.apps.orders.serializers import AddressSnapshotSerializer
 
 
 def money(**kwargs: Any) -> serializers.DecimalField:
@@ -56,17 +58,32 @@ class ShippingChoiceSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
-class PaymentInstructionsSerializer(serializers.Serializer):
-    type = serializers.ChoiceField(choices=("bank_transfer", "online"))
+class BankTransferInstructionsSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=("bank_transfer",))
+    recipient = serializers.CharField()
+    account = serializers.CharField()
+    title = serializers.CharField()
     amount = money()
-    # bank_transfer only
-    recipient = serializers.CharField(required=False)
-    account = serializers.CharField(required=False)
-    title = serializers.CharField(required=False)
-    currency = serializers.CharField(required=False)
-    due_date = serializers.DateField(required=False)
-    # online only
-    provider = serializers.CharField(required=False)
+    currency = serializers.CharField()
+    due_date = serializers.DateField()
+
+
+class OnlinePaymentInstructionsSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(choices=("online",))
+    provider = serializers.CharField()
+    amount = money()
+
+
+# One of the two shapes, told apart by `type` (a discriminated union in TypeScript).
+PaymentInstructionsSerializer = PolymorphicProxySerializer(
+    component_name="PaymentInstructions",
+    serializers={
+        "bank_transfer": BankTransferInstructionsSerializer,
+        "online": OnlinePaymentInstructionsSerializer,
+    },
+    resource_type_field_name="type",
+    allow_null=True,
+)
 
 
 class PublicOrderSerializer(serializers.Serializer):
@@ -83,10 +100,10 @@ class PublicOrderSerializer(serializers.Serializer):
     tax_total = money()
     vat_rate_percent = serializers.CharField()
     total = money()
-    shipping_address = serializers.DictField(allow_null=True)
+    shipping_address = AddressSnapshotSerializer()
     invoice_requested = serializers.BooleanField()
     created_at = serializers.DateTimeField()
-    payment = PaymentInstructionsSerializer(allow_null=True)
+    payment = PaymentInstructionsSerializer
     can_simulate_payment = serializers.BooleanField()
 
 

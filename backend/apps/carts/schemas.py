@@ -37,7 +37,7 @@ class StorefrontImageSerializer(serializers.Serializer):
 class StorefrontVariantSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     sku = serializers.CharField()
-    attributes = serializers.DictField()
+    attributes = serializers.DictField(child=serializers.CharField())
     price = money()
     currency = serializers.CharField()
     available = serializers.BooleanField()

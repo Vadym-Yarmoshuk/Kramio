@@ -37,6 +37,26 @@ ERROR_DESCRIPTIONS = {
 }
 
 
+# Response components whose optional fields really can be missing.
+# The order address snapshot is {} when the customer had no address.
+OPTIONAL_RESPONSE_FIELDS = {"AddressSnapshot"}
+
+
+def require_response_fields(result: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+    """drf-spectacular postprocessing hook: every field of a response object is present.
+
+    Serializer fields with `required=False` describe inputs; the API always returns them,
+    so generated TypeScript types should not mark them optional. Request components
+    ("...Request") keep their optional fields.
+    """
+    for name, schema in result.get("components", {}).get("schemas", {}).items():
+        if name.endswith("Request") or name in OPTIONAL_RESPONSE_FIELDS:
+            continue
+        if schema.get("type") == "object" and schema.get("properties"):
+            schema["required"] = sorted(schema["properties"])
+    return result
+
+
 def errors(*codes: int) -> dict[int, OpenApiResponse]:
     """`responses={**errors(400, 404)}` for documented error status codes."""
     return {

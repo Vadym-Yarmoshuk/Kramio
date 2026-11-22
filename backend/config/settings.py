@@ -224,6 +224,10 @@ SPECTACULAR_SETTINGS = {
         "OrderSourceEnum": "backend.apps.orders.models.Order.Source",
         "PaymentStatusEnum": "backend.apps.orders.models.Order.PaymentStatus",
     },
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "backend.apps.openapi.require_response_fields",
+    ],
     "SERVE_PERMISSIONS": [
         "rest_framework.permissions.AllowAny"
         if API_DOCS_PUBLIC

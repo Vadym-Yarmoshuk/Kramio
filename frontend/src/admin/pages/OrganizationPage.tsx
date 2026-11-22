@@ -14,7 +14,7 @@ import { DataGrid, GridActionsCellItem, type GridColDef } from '@mui/x-data-grid
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import type { Invitation, Member, OrganizationRole } from '../../api/types';
+import type { Invitation, InvitationCreated, Member, OrganizationRole } from '../../api/types';
 import PageContainer from '../../layout/dashboard/PageContainer';
 import FormDialog from '../../components/FormDialog';
 import QueryError from '../../components/QueryError';
@@ -174,8 +174,8 @@ export default function OrganizationPage() {
         submitLabel={t('organization.sendInvitation')}
         submitDisabled={!invite.email}
         onSubmit={async () => {
-          const result = await api<Invitation>(`/api/v1/organizations/${organization?.id}/invitations/`, { method: 'POST', body: invite });
-          setLastLink(result.invitation_url ?? '');
+          const result = await api<InvitationCreated>(`/api/v1/organizations/${organization?.id}/invitations/`, { method: 'POST', body: invite });
+          setLastLink(result.invitation_url);
           await queryClient.invalidateQueries({ queryKey: [...base, 'invitations'] });
         }}
       >

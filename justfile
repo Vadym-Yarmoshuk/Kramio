@@ -55,6 +55,11 @@ test *args:
 coverage:
     {{backend}} pytest --cov --cov-report=term
 
+# Regenerate the OpenAPI schema and the frontend API types after an API change.
+api-types:
+    docker compose run --rm --no-deps -v {{quote(justfile_directory() + ":/work")}} backend uv run --no-sync python manage.py spectacular --validate --fail-on-warn --format openapi-json --file /work/frontend/openapi.json
+    {{frontend}} npm run api:generate
+
 # Check that every model change has a migration.
 migrations-check:
     {{backend}} python manage.py makemigrations --check --dry-run

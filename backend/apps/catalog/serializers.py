@@ -257,6 +257,10 @@ class PriceSerializer(serializers.ModelSerializer):
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
+    # Free-form options such as {"color": "red", "size": "M"}; values are text.
+    attributes = serializers.DictField(
+        child=serializers.CharField(max_length=255, allow_blank=True), required=False
+    )
     product_id = serializers.UUIDField(read_only=True)
     prices = PriceSerializer(many=True, read_only=True)
 

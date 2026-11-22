@@ -47,6 +47,7 @@ just up          # build and start the stack
 just check       # lint + type checks + tests (backend and frontend)
 just test        # pytest on PostgreSQL + Vitest; extra args go to pytest, e.g. just test -k checkout
 just e2e         # Playwright against the running stack (Chromium on the host)
+just api-types   # after an API change: regenerate the OpenAPI schema and the frontend types
 ```
 
 | Area | Tools |

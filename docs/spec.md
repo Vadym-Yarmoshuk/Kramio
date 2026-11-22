@@ -70,8 +70,8 @@ The platform operator can:
 | PostgreSQL 18 | Main database | Done |
 | Celery | Background processing | Done |
 | RabbitMQ | Message broker | Done |
-| Valkey (Redis-compatible) | Cache, rate limiting | Runs in Compose, not used by Django yet. v1.0 (step 3) |
-| drf-spectacular | OpenAPI documentation | v1.0 (step 3) |
+| Valkey (Redis-compatible) | Cache, rate limiting | Done (Django cache and rate limits) |
+| drf-spectacular | OpenAPI documentation | Done (`/api/schema/`, `/api/docs/`, validated in CI) |
 | pytest | Testing | Done (pytest-django on PostgreSQL) |
 | Ruff | Linting | Done |
 | mypy | Static type checking | Done (django-stubs, lenient mode for now) |
@@ -91,7 +91,7 @@ Pin exact dependency versions in the lockfile. Review framework compatibility be
 | React Hook Form | Forms | Dropped for v1.0. Forms use controlled MUI components. Reconsider if forms grow. |
 | Zod | Validation | Dropped for v1.0. The backend is the source of validation rules. Reconsider together with React Hook Form. |
 | Material UI (MUI) | UI components and styling system | Done (built on the free MUI templates) |
-| Orval | API client generation | v1.0 (step 3). Types in `frontend/src/api/types.ts` are hand-written now. |
+| Orval | API client generation | Done (`frontend/src/api/generated`, checked for drift in CI) |
 | Oxlint | Linting | Done. Replaces ESLint: typescript-eslint does not support TypeScript 7 yet. |
 | Vitest | Unit tests | Done |
 | Playwright | E2E tests | Done (`frontend/e2e`, full Compose stack) |
@@ -779,7 +779,7 @@ Webhook endpoints must validate provider signatures.
 
 ## 6.10 Standard API response
 
-**Status:** Not implemented. The current API returns resources without a `data` envelope, and errors use the DRF default `{"detail": "..."}`. Decide the final format together with OpenAPI: v1.0 (step 3).
+**Status:** Dropped (decided 2026-11-22). Resources are returned without a `data` envelope; lists use DRF page-number pagination (`count`, `next`, `previous`, `results`); errors use the DRF format (`{"detail": "..."}` or field errors); the request ID is in the `X-Request-ID` header. Reason: DRF standard, simpler generated client types. The examples below are kept for reference only.
 
 Success:
 
@@ -1032,7 +1032,7 @@ Docker Compose is the deployment mechanism, not a substitute for high availabili
 
 # 11. OBSERVABILITY
 
-**Status:** Only `GET /api/health/` exists. JSON logs, request IDs, `/health/live` and `/health/ready`: v1.0 (step 3). Error tracking, queue and task monitoring: v2.
+**Status:** JSON logs, request IDs (`X-Request-ID`), `/api/health/live` and `/api/health/ready`: Done (step 3). Error tracking, queue and task monitoring: v2.
 
 Required:
 - Structured JSON logs.

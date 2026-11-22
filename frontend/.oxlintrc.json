@@ -43,5 +43,5 @@
       "env": { "node": true, "browser": false }
     }
   ],
-  "ignorePatterns": ["dist/**", "coverage/**", "playwright-report/**", "test-results/**"]
+  "ignorePatterns": ["dist/**", "coverage/**", "playwright-report/**", "test-results/**", "src/api/generated/**"]
 }

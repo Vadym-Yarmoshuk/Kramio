@@ -124,13 +124,25 @@ Testy po kroku 2: backend 124, frontend 54, e2e 6.
 
 Pozostaje (opcjonalnie na końcu v1.0): PostgreSQL Row-Level Security jako dodatkowa warstwa obrony.
 
-### Krok 3 — kontrakt API i operacje (M14, M12)
+### Krok 3 — kontrakt API i operacje (M14, M12) — ukończony 22.11.2026
 
-- `drf-spectacular`: schemat OpenAPI i Swagger UI pod `/api/docs/`. Lista endpointów w README zastąpiona linkiem.
-- Typowany klient API generowany z OpenAPI (Orval). Ręczny `frontend/src/api/types.ts` usunięty.
-- Decyzja o kopercie odpowiedzi (`{"data": ...}` ze specyfikacji albo obecny format) i jednolity format błędów z `request_id`.
-- Rate limiting (DRF throttling na Valkey) dla storefrontu, koszyka i checkoutu. Cache Django na Valkey.
-- Logi JSON z `request_id`. Endpointy `/health/live` i `/health/ready`.
+Wynik (4 commity na gałęzi `step-3-api`):
+
+- **Operacje (3a):** identyfikator żądania `X-Request-ID` (Nginx przekazuje swój `$request_id`, więc logi Nginx i Django mają wspólny identyfikator; podrobione wartości są odrzucane), logi JSON z `request_id` (`LOG_FORMAT`, `LOG_LEVEL`), `/api/health/live` i `/api/health/ready` (baza i cache; 503 bez szczegółów błędu), healthcheck kontenera backendu.
+- **Valkey i limity (3b):** cache Django na Valkey (w testach i CI cache w pamięci). Dekorator `rate_limit()` dla zapisu w koszyku (120/min), checkoutu (10/min), symulatora płatności i akceptacji zaproszenia (20/min); odpowiedź 429 z `Retry-After`. IP klienta przez `TRUSTED_PROXY_COUNT` (za Nginx wszyscy klienci mieli wcześniej ten sam adres). Globalne limity DRF: 600/min anonim, 1200/min użytkownik.
+- **OpenAPI (3c):** drf-spectacular, `/api/schema/` i `/api/docs/` (publiczne w trybie debug, dla personelu w produkcji, chyba że `API_DOCS_PUBLIC=1`). Każdy endpoint ma typy żądania i odpowiedzi; test pilnuje, że każda trasa `/api/v1/` jest w schemacie; CI waliduje schemat z `--fail-on-warn`. Storefront przeniesiony na DRF z jawną kontrolą CSRF (sprawdzone mutacyjnie i na żywym stosie).
+- **Typy frontendu (3d):** Orval generuje typy i typowane funkcje endpointów z `frontend/openapi.json`. Ręczne typy w `types.ts` i `storefront/api.ts` zastąpione aliasami. `just api-types` regeneruje całość; CI wykrywa nieaktualny schemat lub typy.
+- **Decyzja — format odpowiedzi (22.11.2026):** bez koperty `{"data": ...}`. Zasoby zwracane bezpośrednio, listy w formacie paginacji DRF, błędy w formacie DRF (`{"detail": ...}` albo błędy pól). Identyfikator żądania w nagłówku `X-Request-ID`, a nie w treści. Powód: standard DRF, prostsze wygenerowane typy, brak dodatkowej warstwy.
+
+Błędy znalezione dzięki schematowi i generatorowi (naprawione):
+
+- `total` i `line_total` zamówienia w panelu były liczbami zmiennoprzecinkowymi JSON; teraz tekst jak wszystkie kwoty.
+- Trasy magazynu były dołączone dwa razy (np. `/api/v1/warehouses/items/` obok `/api/v1/inventory/items/`).
+- Frontend: typ `CheckoutOptions` miał pole `prices_include_vat`, którego API nie zwraca; formularz adresu używał typu odpowiedzi zamiast typu żądania; link zaproszenia był odczytywany z niewłaściwego typu.
+- `.env.example`: `REDIS_URL` wskazywał nieistniejący host `redis`.
+- Atrybuty wariantu: kontrakt to teraz słownik tekst → tekst (wcześniej dowolny JSON, a panel zakładał tekst).
+
+Testy po kroku 3: backend 148, frontend 54, e2e 6.
 
 ### Krok 4 — płatności (M9, M6)
 
@@ -238,9 +250,9 @@ Te funkcje nie są w zakresie v1.0:
 | M9 — płatności | Częściowo ukończony | Model `Payment`, przelew, symulator, zdarzenia `order.paid` i `payment.failed`. v1.0: interfejs dostawcy, adapter wzorcowy, webhooki, zwroty (krok 4). |
 | M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. Testy Vitest i Playwright (krok 1). |
 | M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
-| M12 — produkcja i demo | Niewdrożony | v1.0: rate limiting, logi, health checki (krok 3), `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
+| M12 — produkcja i demo | Częściowo ukończony | Krok 3: rate limiting, logi JSON, request ID, health checki. v1.0: `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
 | M13 — subskrypcje SaaS i panel operatora | Niewdrożony | v1.0: krok 6. |
-| M14 — jakość i pakiet dla kupującego | Częściowo ukończony | Krok 1 ukończony: CI, Dependabot, pytest, mypy, Oxlint, Vitest, Playwright, `justfile`. v1.0: OpenAPI i klient (krok 3), dokumentacja i licencja (krok 8). |
+| M14 — jakość i pakiet dla kupującego | Częściowo ukończony | Krok 1: CI, Dependabot, pytest, mypy, Oxlint, Vitest, Playwright, `justfile`. Krok 3: OpenAPI, Swagger UI, generowane typy. v1.0: dokumentacja i licencja (krok 8). |
 
 ## Uzgodnione decyzje
 
@@ -284,8 +296,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (20 listopada 2026 r.): krok 2 (tenancy i punkty rozszerzeń) ukończony na gałęzi `step-2-tenancy`. Wcześniej: krok 1 (fundament jakości, PR #1), przegląd planu, decyzje D1 (open core) i D2 (git), marka Kramio. Decyzja D3 (dostawca płatności) jest odłożona.
+Ostatnia praca (22 listopada 2026 r.): krok 3 (kontrakt API i operacje) ukończony na gałęzi `step-3-api`, utworzonej na bazie `step-2-tenancy`. Po scaleniu PR kroku 2 trzeba przenieść gałąź: `git rebase --onto origin/main step-2-tenancy step-3-api`. Wcześniej: krok 2 (tenancy), krok 1 (PR #1), decyzje D1 i D2, marka Kramio. Decyzja D3 (dostawca płatności) jest odłożona i blokuje adapter w kroku 4.
 
-**Następny krok:** krok 3 — kontrakt API i operacje (OpenAPI, typowany klient, rate limiting, logi, health checki).
+**Następny krok:** krok 4 — płatności: interfejs `PaymentProvider` i adaptery rdzenia (przelew, symulator), webhooki, `payment_events`, zwroty, wygasanie nieopłaconych zamówień. Adapter prawdziwego operatora (Pro) czeka na decyzję D3.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).
