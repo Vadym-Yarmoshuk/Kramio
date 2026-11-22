@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "backend.apps.events.apps.EventsConfig",
     "backend.apps.checkout.apps.CheckoutConfig",
     "backend.apps.payments.apps.PaymentsConfig",
+    "backend.apps.digital.apps.DigitalConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -224,6 +225,9 @@ SPECTACULAR_SETTINGS = {
         "OrderStatusEnum": "backend.apps.orders.models.Order.Status",
         "OrderSourceEnum": "backend.apps.orders.models.Order.Source",
         "PaymentStatusEnum": "backend.apps.orders.models.Order.PaymentStatus",
+        "DigitalDeliveryStatusEnum": "backend.apps.digital.models.DigitalDelivery.Status",
+        "DigitalDeliveryActionEnum": "backend.apps.digital.serializers.DELIVERY_ACTIONS",
+        "DownloadUnavailableReasonEnum": "backend.apps.digital.serializers.UNAVAILABLE_REASONS",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
@@ -281,6 +285,11 @@ CHECKOUT_FAKE_PAYMENTS = os.getenv("CHECKOUT_FAKE_PAYMENTS", "1" if DEBUG else "
 # bank transfer = the store's due days + this grace; online providers = this timeout.
 BANK_TRANSFER_GRACE_DAYS = int(os.getenv("BANK_TRANSFER_GRACE_DAYS", "2"))
 ONLINE_PAYMENT_TIMEOUT_HOURS = int(os.getenv("ONLINE_PAYMENT_TIMEOUT_HOURS", "24"))
+
+# Digital delivery: largest file a merchant may upload (keep Nginx client_max_body_size
+# for the digital-assets URLs above it) and how long a signed download link works.
+DIGITAL_MAX_FILE_MB = int(os.getenv("DIGITAL_MAX_FILE_MB", "200"))
+DIGITAL_LINK_TTL_SECONDS = int(os.getenv("DIGITAL_LINK_TTL_SECONDS", "300"))
 
 OUTBOX_DISPATCH_ON_COMMIT = os.getenv("OUTBOX_DISPATCH_ON_COMMIT", "1") == "1"
 OUTBOX_RETENTION_DAYS = 30

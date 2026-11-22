@@ -5,6 +5,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from backend.apps.checkout import urls as checkout_urls
+from backend.apps.digital import urls as digital_urls
 from backend.apps.extensions.urls import extension_urlpatterns
 from backend.apps.observability import health
 from backend.apps.payments import urls as payment_urls
@@ -21,15 +22,18 @@ urlpatterns = [
     path("api/v1/organizations/", include("backend.apps.organizations.urls")),
     path("api/v1/stores/", include("backend.apps.stores.urls")),
     path("api/v1/products/", include("backend.apps.catalog.urls")),
+    path("api/v1/products/", include(digital_urls.product_urlpatterns)),
     path("api/v1/categories/", include("backend.apps.catalog.category_urls")),
     path("api/v1/warehouses/", include("backend.apps.catalog.warehouse_urls")),
     path("api/v1/inventory/", include("backend.apps.catalog.inventory_urls")),
     path("api/v1/orders/", include("backend.apps.orders.urls")),
     path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
     path("api/v1/orders/", include(payment_urls.staff_urlpatterns)),
+    path("api/v1/orders/", include(digital_urls.order_urlpatterns)),
     path("api/v1/payments/", include(payment_urls.webhook_urlpatterns)),
     path("api/v1/storefront/", include("backend.apps.carts.urls")),
     path("api/v1/storefront/", include(checkout_urls.storefront_urlpatterns)),
+    path("api/v1/storefront/", include(digital_urls.storefront_urlpatterns)),
     # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).
     *extension_urlpatterns(),
 ]

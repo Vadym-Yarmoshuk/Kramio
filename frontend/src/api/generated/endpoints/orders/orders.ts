@@ -10,6 +10,8 @@ import type {
   CustomerAddress,
   CustomerAddressRequest,
   CustomerRequest,
+  DigitalDelivery,
+  DigitalDeliveryDetail,
   MarkPaidRequest,
   Order,
   OrderCreateRequest,
@@ -20,6 +22,7 @@ import type {
   PaginatedOrderList,
   PatchedCustomerAddressRequest,
   PatchedCustomerRequest,
+  PatchedDeliveryActionRequest,
   PatchedOrderStatusChangeRequest,
   Refund,
   RefundCreateRequest
@@ -145,6 +148,52 @@ export const ordersPartialUpdate = async (orderId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(patchedOrderStatusChangeRequest)
+  }
+);}
+
+
+export const getOrdersDigitalDeliveriesListUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/digital-deliveries/`
+}
+
+/**
+ * @summary Digital deliveries of an order
+ */
+export const ordersDigitalDeliveriesList = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalDelivery[]> => {
+
+  return orvalFetch<DigitalDelivery[]>(getOrdersDigitalDeliveriesListUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrdersDigitalDeliveriesCreateUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/digital-deliveries/`
+}
+
+/**
+ * @summary Grant files that the paid order does not have yet (for example, added later)
+ */
+export const ordersDigitalDeliveriesCreate = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalDelivery[]> => {
+
+  return orvalFetch<DigitalDelivery[]>(getOrdersDigitalDeliveriesCreateUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
   }
 );}
 
@@ -441,6 +490,53 @@ export const ordersCustomersAddressesDestroy = async (customerId: string,
     method: 'DELETE'
 
 
+  }
+);}
+
+
+export const getOrdersDigitalDeliveriesRetrieveUrl = (deliveryId: string,) => {
+
+
+
+
+  return `/api/v1/orders/digital-deliveries/${deliveryId}/`
+}
+
+/**
+ * @summary A delivery with its download history
+ */
+export const ordersDigitalDeliveriesRetrieve = async (deliveryId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalDeliveryDetail> => {
+
+  return orvalFetch<DigitalDeliveryDetail>(getOrdersDigitalDeliveriesRetrieveUrl(deliveryId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrdersDigitalDeliveriesPartialUpdateUrl = (deliveryId: string,) => {
+
+
+
+
+  return `/api/v1/orders/digital-deliveries/${deliveryId}/`
+}
+
+/**
+ * @summary Revoke, restore, or renew a delivery (renew resets the counter and period)
+ */
+export const ordersDigitalDeliveriesPartialUpdate = async (deliveryId: string,
+    patchedDeliveryActionRequest?: PatchedDeliveryActionRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalDeliveryDetail> => {
+
+  return orvalFetch<DigitalDeliveryDetail>(getOrdersDigitalDeliveriesPartialUpdateUrl(deliveryId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedDeliveryActionRequest)
   }
 );}
 

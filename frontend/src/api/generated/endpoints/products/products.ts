@@ -6,7 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  DigitalAsset,
+  DigitalAssetFileRequest,
+  DigitalAssetRemoved,
+  DigitalAssetUploadRequest,
   PaginatedProductList,
+  PatchedDigitalAssetUpdateRequest,
   PatchedPriceRequest,
   PatchedProductImageUpdateRequest,
   PatchedProductRequest,
@@ -167,6 +172,64 @@ export const productsDestroy = async (productId: string, options?: Parameters<ty
 );}
 
 
+export const getProductsDigitalAssetsListUrl = (productId: string,) => {
+
+
+
+
+  return `/api/v1/products/${productId}/digital-assets/`
+}
+
+/**
+ * @summary List a digital product's files
+ */
+export const productsDigitalAssetsList = async (productId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalAsset[]> => {
+
+  return orvalFetch<DigitalAsset[]>(getProductsDigitalAssetsListUrl(productId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getProductsDigitalAssetsCreateUrl = (productId: string,) => {
+
+
+
+
+  return `/api/v1/products/${productId}/digital-assets/`
+}
+
+/**
+ * @summary Upload a file for a digital product
+ */
+export const productsDigitalAssetsCreate = async (productId: string,
+    digitalAssetUploadRequest: DigitalAssetUploadRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalAsset> => {
+    const formData = new FormData();
+if(digitalAssetUploadRequest.download_limit !== undefined && digitalAssetUploadRequest.download_limit !== null) {
+ formData.append(`download_limit`, digitalAssetUploadRequest.download_limit.toString())
+ }
+if(digitalAssetUploadRequest.access_days !== undefined && digitalAssetUploadRequest.access_days !== null) {
+ formData.append(`access_days`, digitalAssetUploadRequest.access_days.toString())
+ }
+formData.append(`file`, digitalAssetUploadRequest.file);
+if(digitalAssetUploadRequest.name !== undefined) {
+ formData.append(`name`, digitalAssetUploadRequest.name);
+ }
+
+  return orvalFetch<DigitalAsset>(getProductsDigitalAssetsCreateUrl(productId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
 export const getProductsImagesListUrl = (productId: string,) => {
 
 
@@ -265,6 +328,102 @@ export const productsVariantsCreate = async (productId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(productVariantRequest)
+  }
+);}
+
+
+export const getProductsDigitalAssetsPartialUpdateUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/v1/products/digital-assets/${assetId}/`
+}
+
+/**
+ * @summary Rename a file, change its delivery policy, or archive it
+ */
+export const productsDigitalAssetsPartialUpdate = async (assetId: string,
+    patchedDigitalAssetUpdateRequest?: PatchedDigitalAssetUpdateRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalAsset> => {
+
+  return orvalFetch<DigitalAsset>(getProductsDigitalAssetsPartialUpdateUrl(assetId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedDigitalAssetUpdateRequest)
+  }
+);}
+
+
+export const getProductsDigitalAssetsDestroyUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/v1/products/digital-assets/${assetId}/`
+}
+
+/**
+ * @summary Delete a file nobody bought, or archive it (buyers keep access)
+ */
+export const productsDigitalAssetsDestroy = async (assetId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalAssetRemoved> => {
+
+  return orvalFetch<DigitalAssetRemoved>(getProductsDigitalAssetsDestroyUrl(assetId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getProductsDigitalAssetsFileRetrieveUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/v1/products/digital-assets/${assetId}/file/`
+}
+
+/**
+ * @summary Download a file (members only)
+ */
+export const productsDigitalAssetsFileRetrieve = async (assetId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+
+  return orvalFetch<Blob>(getProductsDigitalAssetsFileRetrieveUrl(assetId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getProductsDigitalAssetsFileCreateUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/v1/products/digital-assets/${assetId}/file/`
+}
+
+/**
+ * @summary Upload a new version of a file; buyers get the new version
+ */
+export const productsDigitalAssetsFileCreate = async (assetId: string,
+    digitalAssetFileRequest: DigitalAssetFileRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DigitalAsset> => {
+    const formData = new FormData();
+formData.append(`file`, digitalAssetFileRequest.file);
+
+  return orvalFetch<DigitalAsset>(getProductsDigitalAssetsFileCreateUrl(assetId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
   }
 );}
 

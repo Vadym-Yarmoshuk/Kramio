@@ -14,6 +14,8 @@ export type ShippingOption = Api.ShippingOption;
 export type CheckoutOptions = Api.CheckoutOptions;
 export type PaymentInfo = Api.PaymentInstructions | null;
 export type GuestOrder = Api.PublicOrder;
+export type PublicDownload = Api.PublicDownload;
+export type DownloadLink = Api.DownloadLink;
 
 export const storefrontBase = (storeId: string) => `/api/v1/storefront/stores/${storeId}`;
 

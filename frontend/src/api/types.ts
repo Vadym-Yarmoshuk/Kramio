@@ -47,6 +47,12 @@ export type Order = Api.Order;
 export type OrderStats = Api.OrderStats;
 export type Refund = Api.Refund;
 
+export type DigitalAsset = Api.DigitalAsset;
+export type DigitalDelivery = Api.DigitalDelivery;
+export type DigitalDeliveryDetail = Api.DigitalDeliveryDetail;
+export type DeliveryAction = Api.DigitalDeliveryActionEnum;
+export type DownloadUnavailableReason = Api.DownloadUnavailableReasonEnum;
+
 /** DRF page-number pagination (`count`, `next`, `previous`, `results`). */
 export interface Paginated<T> {
   count: number;

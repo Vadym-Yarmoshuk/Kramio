@@ -83,12 +83,14 @@ def send_payment_received(event):
     order = _load(event)
     if order is None or order.source != Order.Source.CHECKOUT:
         return
+    message = (
+        f"We have received {_money(order.grand_total, order.currency)} for order {order.number}."
+    )
+    if any(item.product_type == "physical" for item in order.items.all()):
+        message += "\n\nWe will let you know when it ships."
     send_mail(
         subject=f"Payment received for order {order.number}",
-        message=(
-            f"We have received {_money(order.grand_total, order.currency)} "
-            f"for order {order.number}.\n\nWe will let you know when it ships."
-        ),
+        message=message,
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[order.customer.email],
     )

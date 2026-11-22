@@ -121,15 +121,9 @@ def buyer_return_url(payment: Payment) -> str:
     Includes the guest access token in the URL fragment, which browsers never send to
     servers. Use it as the provider's success and cancel URL.
     """
-    from django.conf import settings
+    from backend.apps.checkout.services import order_page_url
 
-    from backend.apps.checkout.services import order_access_token
-
-    order = payment.order
-    return (
-        f"{settings.APP_BASE_URL}/store/{order.store_id}/order/{order.id}"
-        f"#token={order_access_token(order)}"
-    )
+    return order_page_url(payment.order)
 
 
 _REGISTRY: dict[str, PaymentProvider] = {}

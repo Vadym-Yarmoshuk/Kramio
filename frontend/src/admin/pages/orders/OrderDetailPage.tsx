@@ -25,6 +25,7 @@ import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { formatDateTime, formatMoney } from '../../../utils/format';
 import RefundsCard from './RefundsCard';
+import DigitalDeliveriesCard from './DigitalDeliveriesCard';
 
 /** Mirrors ALLOWED_TRANSITIONS in backend/apps/orders/services.py. */
 const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
@@ -239,6 +240,7 @@ export default function OrderDetailPage() {
                 </CardContent>
               </Card>
               <RefundsCard order={order} onRefunded={() => void queryClient.invalidateQueries({ queryKey })} />
+              <DigitalDeliveriesCard order={order} />
               <Card variant="outlined">
                 <CardContent>
                   <Typography variant="subtitle2" gutterBottom>

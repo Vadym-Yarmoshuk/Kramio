@@ -15,6 +15,7 @@ import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
 import { formatMoney } from '../utils/format';
 import { type CheckoutOptions, type GuestOrder, storefrontBase } from './api';
+import DownloadsSection from './DownloadsSection';
 
 /** Order status page for guests. Access needs the token from the URL fragment (`#token=`). */
 export default function GuestOrderPage() {
@@ -121,6 +122,9 @@ export default function GuestOrderPage() {
             )}
             {order.payment_status === 'cancelled' && order.status === 'cancelled' && (
               <Alert severity="warning">{t('guestOrder.expired')}</Alert>
+            )}
+            {(order.payment_status === 'paid' || order.payment_status === 'partially_refunded') && (
+              <DownloadsSection orderUrl={url} token={token} />
             )}
 
             <Divider />
