@@ -89,6 +89,39 @@ KRAMIO_EXTENSIONS=kramio_pro.billing,kramio_pro.payments
 
 A complete minimal extension used by the tests: `backend/apps/extensions/tests/example_extension/`.
 
+## Developing a module locally
+
+Keep the module's repository next to the Core and mount it with a Compose override:
+
+```text
+Projects/
+  app/            the Core
+  Kramio-pro/     a module repository (for example the private Pro package)
+```
+
+`compose.override.yaml` in the Core root (git-ignored, Compose loads it automatically):
+
+```yaml
+x-module: &module
+  volumes:
+    - ../Kramio-pro:/app/pro:ro
+  environment:
+    PYTHONPATH: /app/backend:/app/pro
+    KRAMIO_EXTENSIONS: kramio_pro.stripe_payments
+    KRAMIO_EXTENSIONS_REQUIREMENTS: /app/pro/requirements.txt
+
+services:
+  backend: *module
+  celery-worker: *module
+  celery-beat: *module
+```
+
+The container entrypoint (`backend/docker-entrypoint.sh`) installs the packages listed in
+`KRAMIO_EXTENSIONS_REQUIREMENTS` before Django or Celery starts. Run the module's tests in
+the Core container: `docker compose run --rm backend uv run --no-sync pytest /app/pro`.
+Frontend module folders (`frontend/src/modules/*/`) are git-ignored in the Core, so module
+code cannot be committed to the open-source repository by mistake.
+
 ## Payment providers
 
 A payment gateway (Stripe, Przelewy24, PayU, ...) is an adapter that subclasses
