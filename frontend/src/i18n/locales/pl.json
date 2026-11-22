@@ -82,7 +82,8 @@
       "paid": "Opłacone",
       "failed": "Płatność nieudana",
       "cancelled": "Płatność anulowana",
-      "refunded": "Zwrócone"
+      "refunded": "Zwrócone",
+      "partially_refunded": "Częściowo zwrócone"
     },
     "product": {
       "draft": "Szkic",
@@ -98,6 +99,11 @@
       "active": "Aktywny",
       "suspended": "Zawieszony",
       "invited": "Zaproszony"
+    },
+    "refund": {
+      "pending": "W toku",
+      "succeeded": "Zwrócone",
+      "failed": "Nieudany"
     }
   },
   "payment": {
@@ -383,7 +389,11 @@
     "simulateFailure": "Symuluj błąd",
     "paid": "Płatność otrzymana. Damy znać, gdy zamówienie zostanie wysłane.",
     "failed": "Płatność nie powiodła się. Skontaktuj się ze sklepem.",
-    "bookmark": "Zachowaj adres tej strony, aby później sprawdzić zamówienie."
+    "bookmark": "Zachowaj adres tej strony, aby później sprawdzić zamówienie.",
+    "payNow": "Zapłać {{amount}}",
+    "payOnlineHint": "Dokończ płatność na stronie operatora płatności.",
+    "retryTitle": "Spróbuj zapłacić ponownie",
+    "expired": "Nie otrzymaliśmy płatności na czas, więc zamówienie zostało anulowane."
   },
   "storeSettings": {
     "title": "Ustawienia sklepu",
@@ -439,5 +449,15 @@
     "freeFromHint": "Wartość zamówienia, od której dostawa jest darmowa. Zostaw puste, aby zawsze pobierać opłatę.",
     "active": "Aktywna",
     "deleteConfirm": "Usunąć {{name}}? Istniejące zamówienia zachowają jej nazwę."
+  },
+  "refunds": {
+    "title": "Zwroty",
+    "refund": "Zwróć",
+    "amount": "Kwota",
+    "reason": "Powód",
+    "refundable": "Można zwrócić: {{amount}}",
+    "done": "Zwrot zapisany",
+    "providerFailed": "Operator płatności odrzucił zwrot: {{reason}}",
+    "manualHint": "Przy przelewie odeślij pieniądze samodzielnie; tu zapisujesz zwrot."
   }
 }

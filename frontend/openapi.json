@@ -746,6 +746,7 @@
                                 "failed",
                                 "not_required",
                                 "paid",
+                                "partially_refunded",
                                 "pending",
                                 "refunded"
                             ]
@@ -1126,6 +1127,152 @@
                             }
                         },
                         "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{order_id}/refunds/": {
+            "get": {
+                "operationId": "orders_refunds_list",
+                "summary": "List an order's refunds",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Refund"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "orders_refunds_create",
+                "description": "The provider is asked to return the money. The refund's status shows the result (`failed` with `failure_reason` if the provider refused). Bank transfers are recorded only: return the money by hand.",
+                "summary": "Refund part or all of a paid order",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefundCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefundCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefundCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Refund"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
                     },
                     "403": {
                         "content": {
@@ -2384,6 +2531,83 @@
                             }
                         },
                         "description": "Too many requests; see Retry-After"
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/webhooks/{provider_code}/": {
+            "post": {
+                "operationId": "payments_webhooks_create",
+                "description": "The provider's adapter verifies the signature. Each event is applied once: repeated deliveries are answered with the outcome `duplicate`.",
+                "summary": "Receive a payment provider webhook",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "provider_code",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "payments"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhookReceived"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
                     }
                 }
             }
@@ -4401,6 +4625,126 @@
                             }
                         },
                         "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/orders/{order_id}/payment/retry/": {
+            "post": {
+                "operationId": "storefront_stores_orders_payment_retry_create",
+                "description": "Starts a new payment; for hosted providers the order's payment has a redirect_url to send the buyer to.",
+                "summary": "Pay again after a failed payment",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Order-Token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentRetryRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentRetryRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentRetryRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicOrder"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
                     }
                 }
             }
@@ -6809,11 +7153,18 @@
                         "type": "string",
                         "format": "decimal",
                         "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "redirect_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "description": "Provider's hosted payment page, if it has one."
                     }
                 },
                 "required": [
                     "amount",
                     "provider",
+                    "redirect_url",
                     "type"
                 ]
             },
@@ -6933,6 +7284,12 @@
                         },
                         "readOnly": true
                     },
+                    "refundable_amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
+                        "readOnly": true
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time",
@@ -6955,6 +7312,7 @@
                     "items",
                     "number",
                     "payment_status",
+                    "refundable_amount",
                     "shipping_address",
                     "shipping_method",
                     "shipping_method_name",
@@ -7745,6 +8103,19 @@
                     "name"
                 ]
             },
+            "PaymentRetryRequest": {
+                "type": "object",
+                "properties": {
+                    "payment_method": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                    }
+                },
+                "required": [
+                    "payment_method"
+                ]
+            },
             "PaymentSimulationRequest": {
                 "type": "object",
                 "properties": {
@@ -7763,10 +8134,11 @@
                     "paid",
                     "failed",
                     "cancelled",
-                    "refunded"
+                    "refunded",
+                    "partially_refunded"
                 ],
                 "type": "string",
-                "description": "* `not_required` - Not tracked\n* `pending` - Awaiting payment\n* `paid` - Paid\n* `failed` - Payment failed\n* `cancelled` - Payment cancelled\n* `refunded` - Refunded"
+                "description": "* `not_required` - Not tracked\n* `pending` - Awaiting payment\n* `paid` - Paid\n* `failed` - Payment failed\n* `cancelled` - Payment cancelled\n* `refunded` - Refunded\n* `partially_refunded` - Partially refunded"
             },
             "PeriodTotals": {
                 "type": "object",
@@ -8290,6 +8662,96 @@
                     "sku",
                     "unit_price"
                 ]
+            },
+            "Refund": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$",
+                        "readOnly": true
+                    },
+                    "currency": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "reason": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RefundStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "provider_reference": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "failure_reason": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_by": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "amount",
+                    "created_at",
+                    "created_by",
+                    "currency",
+                    "failure_reason",
+                    "id",
+                    "provider_reference",
+                    "reason",
+                    "status"
+                ]
+            },
+            "RefundCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "amount",
+                    "reason"
+                ]
+            },
+            "RefundStatusEnum": {
+                "enum": [
+                    "pending",
+                    "succeeded",
+                    "failed"
+                ],
+                "type": "string",
+                "description": "* `pending` - Pending\n* `succeeded` - Succeeded\n* `failed` - Failed"
             },
             "ResultEnum": {
                 "enum": [
@@ -8995,6 +9457,24 @@
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "WebhookReceived": {
+                "type": "object",
+                "properties": {
+                    "received": {
+                        "type": "integer"
+                    },
+                    "outcomes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "outcomes",
+                    "received"
                 ]
             }
         },

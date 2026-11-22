@@ -12,6 +12,7 @@ import type {
   CheckoutRequest,
   CheckoutResult,
   PatchedCartItemUpdateRequest,
+  PaymentRetryRequest,
   PaymentSimulationRequest,
   PublicOrder,
   StorefrontProduct,
@@ -303,6 +304,33 @@ export const storefrontStoresOrdersRetrieve = async (storeId: string,
     method: 'GET'
 
 
+  }
+);}
+
+
+export const getStorefrontStoresOrdersPaymentRetryCreateUrl = (storeId: string,
+    orderId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/orders/${orderId}/payment/retry/`
+}
+
+/**
+ * Starts a new payment; for hosted providers the order's payment has a redirect_url to send the buyer to.
+ * @summary Pay again after a failed payment
+ */
+export const storefrontStoresOrdersPaymentRetryCreate = async (storeId: string,
+    orderId: string,
+    paymentRetryRequest: PaymentRetryRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<PublicOrder> => {
+
+  return orvalFetch<PublicOrder>(getStorefrontStoresOrdersPaymentRetryCreateUrl(storeId,orderId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(paymentRetryRequest)
   }
 );}
 

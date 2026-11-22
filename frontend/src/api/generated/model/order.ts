@@ -44,6 +44,8 @@ export interface Order {
   /** @maxLength 20 */
   buyer_tax_id: string;
   readonly status_history: readonly StatusChange[];
+  /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
+  readonly refundable_amount: string;
   readonly created_at: string;
   readonly updated_at: string;
 }

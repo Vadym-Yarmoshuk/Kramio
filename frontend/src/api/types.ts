@@ -45,6 +45,7 @@ export type PaymentStatus = Api.PaymentStatusEnum;
 export type OrderItem = Api.OrderItem;
 export type Order = Api.Order;
 export type OrderStats = Api.OrderStats;
+export type Refund = Api.Refund;
 
 /** DRF page-number pagination (`count`, `next`, `previous`, `results`). */
 export interface Paginated<T> {

@@ -13,6 +13,7 @@
  * * `failed` - Payment failed
  * * `cancelled` - Payment cancelled
  * * `refunded` - Refunded
+ * * `partially_refunded` - Partially refunded
  */
 export type PaymentStatusEnum = typeof PaymentStatusEnum[keyof typeof PaymentStatusEnum];
 
@@ -24,4 +25,5 @@ export const PaymentStatusEnum = {
   failed: 'failed',
   cancelled: 'cancelled',
   refunded: 'refunded',
+  partially_refunded: 'partially_refunded',
 } as const;

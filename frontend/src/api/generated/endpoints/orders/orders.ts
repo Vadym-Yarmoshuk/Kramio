@@ -20,7 +20,9 @@ import type {
   PaginatedOrderList,
   PatchedCustomerAddressRequest,
   PatchedCustomerRequest,
-  PatchedOrderStatusChangeRequest
+  PatchedOrderStatusChangeRequest,
+  Refund,
+  RefundCreateRequest
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -168,6 +170,54 @@ export const ordersMarkPaidCreate = async (orderId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(markPaidRequest)
+  }
+);}
+
+
+export const getOrdersRefundsListUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/refunds/`
+}
+
+/**
+ * @summary List an order's refunds
+ */
+export const ordersRefundsList = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Refund[]> => {
+
+  return orvalFetch<Refund[]>(getOrdersRefundsListUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrdersRefundsCreateUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/refunds/`
+}
+
+/**
+ * The provider is asked to return the money. The refund's status shows the result (`failed` with `failure_reason` if the provider refused). Bank transfers are recorded only: return the money by hand.
+ * @summary Refund part or all of a paid order
+ */
+export const ordersRefundsCreate = async (orderId: string,
+    refundCreateRequest: RefundCreateRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<Refund> => {
+
+  return orvalFetch<Refund>(getOrdersRefundsCreateUrl(orderId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(refundCreateRequest)
   }
 );}
 

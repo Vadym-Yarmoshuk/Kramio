@@ -115,6 +115,23 @@ class PaymentProvider(ABC):
         raise RefundNotSupported(f"Provider {self.code} cannot refund.")
 
 
+def buyer_return_url(payment: Payment) -> str:
+    """Order status page to send the buyer back to after a hosted payment page.
+
+    Includes the guest access token in the URL fragment, which browsers never send to
+    servers. Use it as the provider's success and cancel URL.
+    """
+    from django.conf import settings
+
+    from backend.apps.checkout.services import order_access_token
+
+    order = payment.order
+    return (
+        f"{settings.APP_BASE_URL}/store/{order.store_id}/order/{order.id}"
+        f"#token={order_access_token(order)}"
+    )
+
+
 _REGISTRY: dict[str, PaymentProvider] = {}
 
 

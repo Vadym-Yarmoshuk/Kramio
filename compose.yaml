@@ -22,6 +22,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
       target: dev
+    # One image for Django, the Celery worker and Celery Beat, so they never drift apart.
+    image: kramio-backend:dev
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-change-me}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
@@ -68,10 +70,8 @@ services:
         condition: service_started
 
   celery-worker:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      target: dev
+    image: kramio-backend:dev
+    pull_policy: never  # built by the backend service
     command: uv run --no-sync celery -A config worker --loglevel=INFO --concurrency=2 -Q commerce.default,commerce.outbox,commerce.notifications
     environment: &celery-environment
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-change-me}
@@ -100,12 +100,10 @@ services:
       mailpit:
         condition: service_started
 
-  # Runs the periodic outbox dispatcher (fallback) and outbox cleanup. Run exactly one.
+  # Periodic jobs: outbox dispatch (fallback), outbox cleanup, unpaid order expiry. Run exactly one.
   celery-beat:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      target: dev
+    image: kramio-backend:dev
+    pull_policy: never  # built by the backend service
     command: uv run --no-sync celery -A config beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
     environment: *celery-environment
     volumes:

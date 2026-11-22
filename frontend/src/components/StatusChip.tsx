@@ -1,11 +1,13 @@
 import Chip, { type ChipProps } from '@mui/material/Chip';
 import { useTranslation } from 'react-i18next';
 
-type Kind = 'order' | 'payment' | 'product' | 'store' | 'member';
+type Kind = 'order' | 'payment' | 'product' | 'store' | 'member' | 'refund';
 
 const COLORS: Record<string, ChipProps['color']> = {
   active: 'success',
   paid: 'success',
+  succeeded: 'success',
+  partially_refunded: 'info',
   completed: 'success',
   shipped: 'info',
   processing: 'info',
