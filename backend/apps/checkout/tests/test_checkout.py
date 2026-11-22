@@ -1,5 +1,6 @@
 import uuid
 from decimal import Decimal
+from unittest import mock
 
 from django.core import mail
 from django.test import Client, TestCase, override_settings
@@ -312,10 +313,13 @@ class CheckoutTests(TestCase):
         settings_row.save()
         self.add(self.variant)
 
-        options = self.client.get(f"{self.base}/checkout/options/").json()
+        # No provider at all, also none from installed modules (e.g. Stripe in Pro).
+        with mock.patch("backend.apps.payments.providers.available_providers", return_value=[]):
+            options = self.client.get(f"{self.base}/checkout/options/").json()
+            status_code = self.place().status_code
         self.assertFalse(options["checkout_available"])
         self.assertEqual(options["payment_methods"], [])
-        self.assertEqual(self.place().status_code, 400)
+        self.assertEqual(status_code, 400)
 
     def test_inactive_shipping_method_and_unlisted_country_are_rejected(self):
         checkout_settings(self.store)  # seeds the default shipping methods

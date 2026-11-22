@@ -35,9 +35,10 @@ class EnvironmentTests(SimpleTestCase):
     def test_empty_means_no_extensions(self):
         self.assertEqual(extension_apps_from_env(""), [])
 
-    def test_the_core_has_no_extensions_by_default(self):
-        self.assertEqual(extension_configs(), [])
-        self.assertEqual(extension_urlpatterns(), [])
+    def test_installed_extensions_are_exactly_those_in_the_environment(self):
+        # Empty in the Core's CI; the Pro modules when they are mounted for development.
+        installed = [config.name for config in extension_configs()]
+        self.assertEqual(installed, extension_apps_from_env())
 
 
 class PrefixTests(SimpleTestCase):

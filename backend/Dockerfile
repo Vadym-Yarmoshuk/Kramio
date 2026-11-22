@@ -9,6 +9,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     PYTHONPATH=/app/backend
 WORKDIR /app
 RUN useradd --create-home --uid 10001 appuser
+COPY --chmod=0755 backend/docker-entrypoint.sh /usr/local/bin/kramio-entrypoint
+ENTRYPOINT ["kramio-entrypoint"]
 COPY pyproject.toml uv.lock ./
 
 # Development image used by compose.yaml: includes the dev dependency group
