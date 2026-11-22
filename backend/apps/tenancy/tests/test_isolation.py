@@ -84,6 +84,7 @@ ENDPOINTS = (
     Endpoint("order-list-create", ("GET", "POST")),
     Endpoint("order-detail", ("GET", "PATCH"), ("order_id",)),
     Endpoint("order-mark-paid", ("POST",), ("order_id",)),
+    Endpoint("order-refunds", ("GET", "POST"), ("order_id",)),
 )
 
 # API URLs that are not merchant-panel data endpoints, with the reason.
@@ -91,7 +92,12 @@ NOT_TENANT_SCOPED = {
     "organization-list-create": "lists or creates the user's own organizations",
     "invitation-accept": "authorized by the invitation token and the verified email",
 }
-NOT_PANEL_PREFIXES = ("api/v1/identity/", "api/v1/storefront/")
+NOT_PANEL_PREFIXES = (
+    "api/v1/identity/",
+    "api/v1/storefront/",
+    # Provider webhooks: public, authenticated by the provider's signature.
+    "api/v1/payments/",
+)
 
 # Models with an `organization` field that are not tenant data reached through panel views.
 ORGANIZATION_MODELS_WITHOUT_TENANT_QUERYSET = {

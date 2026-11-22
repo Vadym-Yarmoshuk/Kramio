@@ -151,7 +151,7 @@ def change_status(order, new_status, *, actor):
         Order.PaymentStatus.PENDING,
         Order.PaymentStatus.FAILED,
     }:
-        from backend.apps.checkout.models import Payment  # checkout depends on orders
+        from backend.apps.payments.models import Payment  # payments depends on orders
 
         Payment.objects.filter(order=order, status=Payment.Status.PENDING).update(
             status=Payment.Status.CANCELLED

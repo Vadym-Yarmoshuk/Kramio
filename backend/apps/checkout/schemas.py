@@ -72,6 +72,9 @@ class OnlinePaymentInstructionsSerializer(serializers.Serializer):
     type = serializers.ChoiceField(choices=("online",))
     provider = serializers.CharField()
     amount = money()
+    redirect_url = serializers.URLField(
+        allow_null=True, help_text="Provider's hosted payment page, if it has one."
+    )
 
 
 # One of the two shapes, told apart by `type` (a discriminated union in TypeScript).

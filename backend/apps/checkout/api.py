@@ -17,21 +17,32 @@ from backend.apps.checkout.schemas import (
     CheckoutResultSerializer,
     PublicOrderSerializer,
 )
-from backend.apps.checkout.serializers import CheckoutSerializer, PaymentSimulationSerializer
+from backend.apps.checkout.serializers import (
+    CheckoutSerializer,
+    PaymentRetrySerializer,
+    PaymentSimulationSerializer,
+)
 from backend.apps.checkout.services import (
     CheckoutError,
     check_order_access,
-    mark_failed,
-    mark_paid,
     order_access_token,
-    payment_instructions,
     place_order,
     quote,
 )
+from backend.apps.checkout.store_settings import checkout_settings, payment_methods
 from backend.apps.openapi import errors
 from backend.apps.orders.models import Order
 from backend.apps.orders.serializers import OrderSerializer
 from backend.apps.orders.services import OrderRuleError
+from backend.apps.payments.models import Payment, PaymentEvent
+from backend.apps.payments.providers import ProviderEvent
+from backend.apps.payments.providers.fake import event_body
+from backend.apps.payments.services import (
+    mark_paid,
+    payment_instructions,
+    process_provider_event,
+    retry_payment,
+)
 from backend.apps.security.ratelimit import rate_limit
 from backend.apps.security.storefront import storefront_api
 from backend.apps.tenancy.capabilities import Capability
@@ -218,18 +229,56 @@ def simulate_payment(request, store_id, order_id):
     serializer = PaymentSimulationSerializer(data=_json_body(request) or {})
     if not serializer.is_valid():
         return JsonResponse(serializer.errors, status=400)
-    with transaction.atomic():
-        order = Order.objects.select_for_update().get(pk=order.pk)
-        if not order.payments.filter(provider=config.FAKE_ONLINE, status="pending").exists():
-            return JsonResponse({"detail": "This order has no simulated payment."}, status=409)
-        try:
-            if serializer.validated_data["result"] == "succeeded":
-                mark_paid(order, reference="simulated")
-            else:
-                mark_failed(order, reason="simulated failure")
-        except OrderRuleError as exc:
-            transaction.set_rollback(True)
-            return JsonResponse({"detail": str(exc)}, status=409)
+    payment = order.payments.filter(
+        provider=config.FAKE_ONLINE, status=Payment.Status.PENDING
+    ).first()
+    if payment is None:
+        return JsonResponse({"detail": "This order has no simulated payment."}, status=409)
+    # The same path as a real provider webhook: deduplication, amount check, settlement.
+    body = event_body(payment, serializer.validated_data["result"])
+    outcome = process_provider_event(
+        config.FAKE_ONLINE,
+        ProviderEvent(
+            event_id=body["id"],
+            event_type=body["type"],
+            payment_id=body["payment_id"],
+            amount=payment.amount,
+            currency=payment.currency,
+            payload=body,
+        ),
+    )
+    if outcome != PaymentEvent.Outcome.APPLIED:
+        return JsonResponse({"detail": "The payment could not be updated."}, status=409)
+    return JsonResponse(public_order_data(_load_order(order.pk)))
+
+
+@rate_limit("sensitive")
+@extend_schema(
+    request=PaymentRetrySerializer,
+    parameters=[OpenApiParameter("X-Order-Token", str, OpenApiParameter.HEADER, required=True)],
+    responses={200: PublicOrderSerializer, **errors(400, 403, 404, 409, 429)},
+    summary="Pay again after a failed payment",
+    description="Starts a new payment; for hosted providers the order's payment has a "
+    "redirect_url to send the buyer to.",
+    tags=["storefront"],
+)
+@storefront_api(["POST"])
+def retry_order_payment(request, store_id, order_id):
+    order = _guest_order(request, store_id, order_id)
+    if order is None:
+        return JsonResponse({"detail": "Order not found."}, status=404)
+    serializer = PaymentRetrySerializer(data=_json_body(request) or {})
+    if not serializer.is_valid():
+        return JsonResponse(serializer.errors, status=400)
+    method = serializer.validated_data["payment_method"]
+    if method not in {code for code, _ in payment_methods(checkout_settings(order.store))}:
+        return JsonResponse({"payment_method": "Choose an available payment method."}, status=400)
+    try:
+        with transaction.atomic():
+            locked = Order.objects.select_for_update().get(pk=order.pk)
+            retry_payment(locked, method)
+    except OrderRuleError as exc:
+        return JsonResponse({"detail": str(exc)}, status=409)
     return JsonResponse(public_order_data(_load_order(order.pk)))
 
 

@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "backend.apps.carts.apps.CartsConfig",
     "backend.apps.events.apps.EventsConfig",
     "backend.apps.checkout.apps.CheckoutConfig",
+    "backend.apps.payments.apps.PaymentsConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -269,10 +270,17 @@ CELERY_BEAT_SCHEDULE = {
     # Fallback for events whose immediate dispatch request was lost.
     "dispatch-outbox": {"task": "events.dispatch_outbox", "schedule": 15.0},
     "purge-outbox": {"task": "events.purge_outbox", "schedule": 60 * 60},
+    # Cancel unpaid checkout orders after their payment deadline and release their stock.
+    "expire-unpaid-orders": {"task": "payments.expire_unpaid_orders", "schedule": 60 * 60},
 }
 
 # Simulated online payment gateway for local development only. Never enable in production.
 CHECKOUT_FAKE_PAYMENTS = os.getenv("CHECKOUT_FAKE_PAYMENTS", "1" if DEBUG else "0") == "1"
+
+# Unpaid checkout orders are cancelled (stock released) after the payment deadline:
+# bank transfer = the store's due days + this grace; online providers = this timeout.
+BANK_TRANSFER_GRACE_DAYS = int(os.getenv("BANK_TRANSFER_GRACE_DAYS", "2"))
+ONLINE_PAYMENT_TIMEOUT_HOURS = int(os.getenv("ONLINE_PAYMENT_TIMEOUT_HOURS", "24"))
 
 OUTBOX_DISPATCH_ON_COMMIT = os.getenv("OUTBOX_DISPATCH_ON_COMMIT", "1") == "1"
 OUTBOX_RETENTION_DAYS = 30

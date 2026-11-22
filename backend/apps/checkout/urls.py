@@ -5,6 +5,7 @@ from backend.apps.checkout.api import (
     checkout_options,
     guest_order_detail,
     mark_order_paid,
+    retry_order_payment,
     simulate_payment,
 )
 
@@ -21,6 +22,11 @@ storefront_urlpatterns = [
         "stores/<uuid:store_id>/orders/<uuid:order_id>/simulate-payment/",
         simulate_payment,
         name="simulate-payment",
+    ),
+    path(
+        "stores/<uuid:store_id>/orders/<uuid:order_id>/payment/retry/",
+        retry_order_payment,
+        name="retry-order-payment",
     ),
 ]
 

@@ -87,6 +87,7 @@ class Order(models.Model):
         FAILED = "failed", "Payment failed"
         CANCELLED = "cancelled", "Payment cancelled"
         REFUNDED = "refunded", "Refunded"
+        PARTIALLY_REFUNDED = "partially_refunded", "Partially refunded"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="orders")

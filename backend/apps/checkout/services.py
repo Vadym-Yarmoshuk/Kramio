@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import IntegrityError, transaction
@@ -8,8 +7,7 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
 from backend.apps.carts.models import Cart
-from backend.apps.checkout import config
-from backend.apps.checkout.models import Payment, ShippingMethod
+from backend.apps.checkout.models import ShippingMethod
 from backend.apps.checkout.store_settings import (
     active_shipping_methods,
     checkout_settings,
@@ -23,6 +21,7 @@ from backend.apps.orders.services import (
     record_status_change,
     reserve_stock,
 )
+from backend.apps.payments.services import start_payment
 
 CENT = Decimal("0.01")
 
@@ -282,13 +281,7 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         ) from None
     order.save(update_fields=("warehouse", "updated_at"))
 
-    Payment.objects.create(
-        organization_id=store.organization_id,
-        order=order,
-        provider=data["payment_method"],
-        amount=items_total + shipping_total,
-        currency=order.currency,
-    )
+    start_payment(order, data["payment_method"])
     locked_cart.status = Cart.Status.CONVERTED
     locked_cart.save(update_fields=("status", "updated_at"))
 
@@ -310,86 +303,3 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         },
     )
     return order, True
-
-
-# --- Payments -----------------------------------------------------------------------
-
-
-def pending_payment(order):
-    return (
-        Payment.objects.select_for_update()
-        .filter(order=order, status=Payment.Status.PENDING)
-        .first()
-    )
-
-
-def payment_instructions(order):
-    payment = order.payments.order_by("-created_at").first()
-    if payment is None or payment.status != Payment.Status.PENDING:
-        return None
-    if payment.provider == config.BANK_TRANSFER:
-        settings_row = checkout_settings(order.store)
-        return {
-            "type": "bank_transfer",
-            "recipient": settings_row.bank_recipient,
-            "account": settings_row.bank_account,
-            "title": f"Order {order.number}",
-            "amount": str(payment.amount),
-            "currency": payment.currency,
-            "due_date": (order.created_at + timedelta(days=settings_row.bank_transfer_due_days))
-            .date()
-            .isoformat(),
-        }
-    return {"type": "online", "provider": payment.provider, "amount": str(payment.amount)}
-
-
-def mark_paid(order, *, actor=None, reference=""):
-    """Record a successful payment. The caller holds a row lock on `order`.
-    Idempotent for an already paid order."""
-    if order.payment_status == Order.PaymentStatus.PAID:
-        return False
-    payment = pending_payment(order)
-    if payment is None or order.status == Order.Status.CANCELLED:
-        raise OrderRuleError("This order has no pending payment.")
-    payment.status = Payment.Status.PAID
-    payment.paid_at = timezone.now()
-    payment.marked_paid_by = actor
-    payment.provider_reference = reference[:255]
-    payment.save(
-        update_fields=("status", "paid_at", "marked_paid_by", "provider_reference", "updated_at")
-    )
-    order.payment_status = Order.PaymentStatus.PAID
-    order.save(update_fields=("payment_status", "updated_at"))
-    record_event(
-        event_type="order.paid",
-        aggregate_type="order",
-        aggregate_id=order.id,
-        organization_id=order.organization_id,
-        store_id=order.store_id,
-        payload={
-            "payment_id": str(payment.id),
-            "provider": payment.provider,
-            "amount": str(payment.amount),
-            "currency": payment.currency,
-        },
-    )
-    return True
-
-
-def mark_failed(order, *, reason=""):
-    payment = pending_payment(order)
-    if payment is None:
-        raise OrderRuleError("This order has no pending payment.")
-    payment.status = Payment.Status.FAILED
-    payment.provider_reference = reason[:255]
-    payment.save(update_fields=("status", "provider_reference", "updated_at"))
-    order.payment_status = Order.PaymentStatus.FAILED
-    order.save(update_fields=("payment_status", "updated_at"))
-    record_event(
-        event_type="payment.failed",
-        aggregate_type="order",
-        aggregate_id=order.id,
-        organization_id=order.organization_id,
-        store_id=order.store_id,
-        payload={"payment_id": str(payment.id), "provider": payment.provider},
-    )
