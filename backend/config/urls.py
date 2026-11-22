@@ -1,30 +1,34 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import JsonResponse
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from backend.apps.checkout import urls as checkout_urls
-
-
-def health(request):
-    return JsonResponse({"status": "ok"})
-
+from backend.apps.extensions.urls import extension_urlpatterns
+from backend.apps.observability import health
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/health/", health, name="health"),
+    # `api/health/` is kept for existing probes; it is the same as `live`.
+    path("api/health/", health.live, name="health"),
+    path("api/health/live/", health.live, name="health-live"),
+    path("api/health/ready/", health.ready, name="health-ready"),
+    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/v1/identity/", include("backend.apps.identity.urls")),
     path("api/v1/organizations/", include("backend.apps.organizations.urls")),
     path("api/v1/stores/", include("backend.apps.stores.urls")),
     path("api/v1/products/", include("backend.apps.catalog.urls")),
     path("api/v1/categories/", include("backend.apps.catalog.category_urls")),
-    path("api/v1/warehouses/", include("backend.apps.catalog.inventory_urls")),
+    path("api/v1/warehouses/", include("backend.apps.catalog.warehouse_urls")),
     path("api/v1/inventory/", include("backend.apps.catalog.inventory_urls")),
     path("api/v1/orders/", include("backend.apps.orders.urls")),
     path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
     path("api/v1/storefront/", include("backend.apps.carts.urls")),
     path("api/v1/storefront/", include(checkout_urls.storefront_urlpatterns)),
+    # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).
+    *extension_urlpatterns(),
 ]
 
 if settings.DEBUG:

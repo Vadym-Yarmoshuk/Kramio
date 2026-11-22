@@ -3,6 +3,8 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from backend.apps.extensions.env import extension_apps_from_env
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
@@ -26,9 +28,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     "backend.apps.accounts.apps.AccountsConfig",
     "backend.apps.identity.apps.IdentityConfig",
     "backend.apps.organizations.apps.OrganizationsConfig",
+    "backend.apps.tenancy.apps.TenancyConfig",
     "backend.apps.stores.apps.StoresConfig",
     "backend.apps.catalog.apps.CatalogConfig",
     "backend.apps.orders.apps.OrdersConfig",
@@ -36,8 +40,13 @@ INSTALLED_APPS = [
     "backend.apps.events.apps.EventsConfig",
     "backend.apps.checkout.apps.CheckoutConfig",
 ]
+# Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
+# See backend/apps/extensions/__init__.py and docs/extensions.md.
+INSTALLED_APPS += extension_apps_from_env()
 
 MIDDLEWARE = [
+    # First, so every later log line carries the request ID.
+    "backend.apps.observability.request_id.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -137,12 +146,92 @@ OBJECT_STORAGE_BUCKET = os.getenv("OBJECT_STORAGE_BUCKET", "commerce-private")
 OBJECT_STORAGE_REGION = os.getenv("OBJECT_STORAGE_REGION", "us-east-1")
 MAX_PRODUCT_IMAGE_SIZE = 10 * 1024 * 1024
 
+# Cache: Valkey when REDIS_URL is set (Docker Compose), otherwise per-process memory
+# (tests and CI). Rate limits and the readiness check use it.
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "kramio",
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# Reverse proxies in front of Django (Nginx = 1). Rate limits read the client IP from
+# X-Forwarded-For through this many proxies. Use 0 if Django is reachable directly.
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
+
+# Per client IP, for endpoints decorated with backend.apps.security.ratelimit.rate_limit.
+RATE_LIMITS = {
+    "storefront_write": os.getenv("RATE_LIMIT_STOREFRONT_WRITE", "120/min"),
+    "checkout": os.getenv("RATE_LIMIT_CHECKOUT", "10/min"),
+    "sensitive": os.getenv("RATE_LIMIT_SENSITIVE", "20/min"),
+}
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
+    ],
+    # Global limits for every DRF endpoint; stricter limits use rate_limit().
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.getenv("THROTTLE_ANON", "600/min"),
+        "user": os.getenv("THROTTLE_USER", "1200/min"),
+    },
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# OpenAPI schema (/api/schema/) and Swagger UI (/api/docs/). Public in debug; staff-only
+# otherwise, unless API_DOCS_PUBLIC=1 (for example for a public demo).
+API_DOCS_PUBLIC = os.getenv("API_DOCS_PUBLIC", "1" if DEBUG else "0") == "1"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Kramio API",
+    "DESCRIPTION": (
+        "Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie "
+        "and the organization selected on the server; storefront endpoints are public."
+    ),
+    "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Separate request and response components: read-only fields stay out of inputs.
+    "COMPONENT_SPLIT_REQUEST": True,
+    # Readable names for choice sets that share a field name ("status", "role", "type").
+    "ENUM_NAME_OVERRIDES": {
+        "OrganizationStatusEnum": "backend.apps.organizations.models.Organization.Status",
+        "MembershipRoleEnum": "backend.apps.organizations.models.Membership.Role",
+        "MembershipStatusEnum": "backend.apps.organizations.models.Membership.Status",
+        "InvitableRoleEnum": "backend.apps.organizations.serializers.INVITABLE_ROLES",
+        "ManageableMemberStatusEnum": (
+            "backend.apps.organizations.serializers.MANAGEABLE_MEMBER_STATUSES"
+        ),
+        "StoreStatusEnum": "backend.apps.stores.models.Store.Status",
+        "ProductTypeEnum": "backend.apps.catalog.models.Product.Type",
+        "ProductStatusEnum": "backend.apps.catalog.models.Product.Status",
+        # Variants and categories share the same values: active, archived.
+        "ActiveArchivedStatusEnum": "backend.apps.catalog.models.Category.Status",
+        "AddressTypeEnum": "backend.apps.orders.models.CustomerAddress.Type",
+        "OrderStatusEnum": "backend.apps.orders.models.Order.Status",
+        "OrderSourceEnum": "backend.apps.orders.models.Order.Source",
+        "PaymentStatusEnum": "backend.apps.orders.models.Order.PaymentStatus",
+    },
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "backend.apps.openapi.require_response_fields",
+    ],
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.AllowAny"
+        if API_DOCS_PUBLIC
+        else "rest_framework.permissions.IsAdminUser"
     ],
 }
 
@@ -189,3 +278,30 @@ OUTBOX_DISPATCH_ON_COMMIT = os.getenv("OUTBOX_DISPATCH_ON_COMMIT", "1") == "1"
 OUTBOX_RETENTION_DAYS = 30
 # Invitations expire after 7 days, so their tokens are never needed after that.
 OUTBOX_SENSITIVE_RETENTION_DAYS = 8
+
+# Logging: one JSON object per line (LOG_FORMAT=json, default outside DEBUG) or readable
+# text (LOG_FORMAT=text, default with DEBUG=1). Every line carries the request ID.
+LOG_FORMAT = os.getenv("LOG_FORMAT", "text" if DEBUG else "json")
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"request_id": {"()": "backend.apps.observability.request_id.RequestIDLogFilter"}},
+    "formatters": {
+        "json": {"()": "backend.apps.observability.logging.JsonFormatter"},
+        "text": {"format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request_id"],
+            "formatter": "json" if LOG_FORMAT == "json" else "text",
+        }
+    },
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        # Health probes and static files would flood the request log.
+        "django.server": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
+}

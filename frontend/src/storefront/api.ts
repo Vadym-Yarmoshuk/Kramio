@@ -1,123 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, withQuery } from '../api/client';
-import type { Money } from '../api/types';
+import type * as Api from '../api/generated/model';
 
-export interface StorefrontStore {
-  id: string;
-  name: string;
-  currency: string;
-  locale: string;
-  tagline: string;
-  primary_color: string | null;
-  logo_url: string | null;
-}
-
-export interface CatalogVariant {
-  id: string;
-  sku: string;
-  attributes: Record<string, string>;
-  price: Money;
-  currency: string;
-  available: boolean;
-}
-
-export interface CatalogImage {
-  id: string;
-  url: string;
-  alt_text: string;
-  width: number;
-  height: number;
-}
-
-export interface CatalogProduct {
-  id: string;
-  slug: string;
-  name: string;
-  description: string;
-  product_type: 'physical' | 'digital';
-  currency: string;
-  available: boolean;
-  images: CatalogImage[];
-  variants: CatalogVariant[];
-}
-
-export interface CatalogPage {
-  count: number;
-  page: number;
-  page_size: number;
-  results: CatalogProduct[];
-}
-
-export interface CartLine {
-  id: string;
-  variant_id: string;
-  product_name: string;
-  sku: string;
-  quantity: number;
-  unit_price: Money | null;
-  line_total: Money | null;
-  currency: string;
-  available: boolean;
-  image_url: string | null;
-}
-
-export interface Cart {
-  id: string;
-  store_id: string;
-  currency: string;
-  items: CartLine[];
-  subtotal: Money | null;
-  expires_at: string;
-}
-
-export interface ShippingOption {
-  code: string;
-  name: string;
-  price: Money;
-  free_from: Money | null;
-  cost: Money;
-}
-
-export interface CheckoutOptions {
-  currency: string;
-  checkout_available: boolean;
-  items_total: Money;
-  requires_shipping: boolean;
-  shipping_countries: string[];
-  shipping_methods: ShippingOption[];
-  payment_methods: { code: string; name: string }[];
-  vat_rate_percent: string;
-  prices_include_vat: boolean;
-  terms_version: string;
-  terms_url: string;
-  withdrawal_days: number;
-}
-
-export type PaymentInfo =
-  | { type: 'bank_transfer'; recipient: string; account: string; title: string; amount: Money; currency: string; due_date: string }
-  | { type: 'online'; provider: string; amount: Money }
-  | null;
-
-export interface GuestOrder {
-  id: string;
-  number: string;
-  status: string;
-  payment_status: string;
-  currency: string;
-  email: string;
-  items: { product_name: string; sku: string; quantity: number; unit_price: Money; line_total: Money }[];
-  items_total: Money;
-  shipping_method: { code: string; name: string } | null;
-  shipping_total: Money;
-  tax_total: Money;
-  vat_rate_percent: string;
-  total: Money;
-  shipping_address: Record<string, string>;
-  invoice_requested: boolean;
-  created_at: string;
-  payment: PaymentInfo;
-  can_simulate_payment: boolean;
-}
+// Response types of the public storefront API, generated from the OpenAPI schema.
+export type StorefrontStore = Api.StorefrontStore;
+export type CatalogVariant = Api.StorefrontVariant;
+export type CatalogImage = Api.StorefrontImage;
+export type CatalogProduct = Api.StorefrontProduct;
+export type CatalogPage = Api.StorefrontProductPage;
+export type CartLine = Api.CartLine;
+export type Cart = Api.Cart;
+export type ShippingOption = Api.ShippingOption;
+export type CheckoutOptions = Api.CheckoutOptions;
+export type PaymentInfo = Api.PaymentInstructions | null;
+export type GuestOrder = Api.PublicOrder;
 
 export const storefrontBase = (storeId: string) => `/api/v1/storefront/stores/${storeId}`;
 

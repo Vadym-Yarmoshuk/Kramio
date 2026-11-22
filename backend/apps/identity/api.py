@@ -2,16 +2,39 @@ from django.contrib.auth import logout
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from backend.apps.openapi import errors
 from backend.apps.organizations.models import Membership, Organization
+from backend.apps.tenancy import context as tenancy
 
 
 class SelectOrganizationSerializer(serializers.Serializer):
     organization_id = serializers.UUIDField()
+
+
+class CurrentUserSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    email = serializers.EmailField()
+    display_name = serializers.CharField()
+    is_superuser = serializers.BooleanField()
+    groups = serializers.ListField(child=serializers.CharField())
+
+
+class OrganizationChoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    slug = serializers.SlugField()
+    role = serializers.ChoiceField(choices=Membership.Role.choices)
+
+
+class OrganizationsResponseSerializer(serializers.Serializer):
+    organizations = OrganizationChoiceSerializer(many=True)
+    selected_organization_id = serializers.UUIDField(allow_null=True)
 
 
 def active_memberships_for(user):
@@ -22,6 +45,7 @@ def active_memberships_for(user):
     ).select_related("organization")
 
 
+@extend_schema(responses=CurrentUserSerializer, summary="The signed-in user")
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def current_user(request):
@@ -37,6 +61,11 @@ def current_user(request):
     )
 
 
+@extend_schema(
+    responses=OrganizationsResponseSerializer,
+    summary="My organizations and the one selected for this session",
+    description="Selects the first organization when the session has none.",
+)
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def available_organizations(request):
@@ -51,10 +80,15 @@ def available_organizations(request):
         for membership in memberships
     ]
     available_ids = {organization["id"] for organization in organizations}
-    selected_id = request.session.get("active_organization_id")
+    selected_id = request.session.get(tenancy.SESSION_KEY)
     if selected_id not in available_ids:
-        request.session.pop("active_organization_id", None)
+        tenancy.clear_organization(request)
         selected_id = None
+        # A returning user (new session) continues in an organization they belong to,
+        # instead of seeing the "create your organization" onboarding again.
+        if organizations:
+            selected_id = organizations[0]["id"]
+            tenancy.select_organization(request, selected_id)
     return Response(
         {
             "organizations": organizations,
@@ -63,6 +97,11 @@ def available_organizations(request):
     )
 
 
+@extend_schema(
+    request=SelectOrganizationSerializer,
+    responses={200: OrganizationChoiceSerializer, **errors(400, 403)},
+    summary="Select the organization for this session",
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def select_organization(request):
@@ -78,7 +117,7 @@ def select_organization(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    request.session["active_organization_id"] = str(membership.organization_id)
+    tenancy.select_organization(request, membership.organization_id)
     return Response(
         {
             "id": str(membership.organization_id),
@@ -94,6 +133,7 @@ def csrf_token(request):
     return JsonResponse({"csrfToken": get_token(request)})
 
 
+@extend_schema(request=None, responses={204: None}, summary="End the application session")
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def logout_view(request):

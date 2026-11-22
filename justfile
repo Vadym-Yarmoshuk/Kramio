@@ -40,9 +40,10 @@ format:
     {{ruff}} format .
     {{ruff}} check --fix .
 
-# Type-check the backend (mypy) and the frontend (tsc).
+# Type-check the backend (mypy), validate the OpenAPI schema, type-check the frontend.
 typecheck:
     {{backend}} mypy backend
+    {{backend}} python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.yaml
     {{frontend}} npm run typecheck
 
 # Run backend (pytest on PostgreSQL) and frontend (Vitest) tests. Extra args go to pytest.
@@ -53,6 +54,11 @@ test *args:
 # Backend tests with a coverage report.
 coverage:
     {{backend}} pytest --cov --cov-report=term
+
+# Regenerate the OpenAPI schema and the frontend API types after an API change.
+api-types:
+    docker compose run --rm --no-deps -v {{quote(justfile_directory() + ":/work")}} backend uv run --no-sync python manage.py spectacular --validate --fail-on-warn --format openapi-json --file /work/frontend/openapi.json
+    {{frontend}} npm run api:generate
 
 # Check that every model change has a migration.
 migrations-check:

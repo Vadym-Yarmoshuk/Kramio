@@ -17,7 +17,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, withQuery } from '../../../api/client';
-import type { Address, Customer, Order, Paginated } from '../../../api/types';
+import type { Address, AddressInput, Customer, Order, Paginated } from '../../../api/types';
+
+/** Form state: a new address, or an existing one being edited (has an id). */
+type AddressForm = AddressInput & { id?: string };
 import PageContainer from '../../../layout/dashboard/PageContainer';
 import FormDialog from '../../../components/FormDialog';
 import QueryError from '../../../components/QueryError';
@@ -27,7 +30,7 @@ import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import { formatDateTime, formatMoney } from '../../../utils/format';
 import { CustomerFields, emptyCustomer } from './CustomersPage';
 
-const emptyAddress: Address = {
+const emptyAddress: AddressForm = {
   address_type: 'shipping',
   first_name: '',
   last_name: '',
@@ -60,7 +63,7 @@ export default function CustomerDetailPage() {
   });
   const [editingCustomer, setEditingCustomer] = React.useState(false);
   const [customerForm, setCustomerForm] = React.useState(emptyCustomer);
-  const [address, setAddress] = React.useState<Address | null>(null);
+  const [address, setAddress] = React.useState<AddressForm | null>(null);
 
   const orderColumns = React.useMemo<GridColDef<Order>[]>(
     () => [

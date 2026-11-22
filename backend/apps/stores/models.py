@@ -3,9 +3,12 @@ import uuid
 from django.db import models
 
 from backend.apps.organizations.models import Organization
+from backend.apps.tenancy.querysets import TenantManager
 
 
 class Store(models.Model):
+    objects = TenantManager()
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         ACTIVE = "active", "Active"

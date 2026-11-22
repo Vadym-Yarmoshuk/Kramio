@@ -4,23 +4,48 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.events.services import record_event
+from backend.apps.openapi import errors
 from backend.apps.organizations.handlers import INVITATION_CREATED, invitation_url
 from backend.apps.organizations.models import Invitation, Membership, Organization
 from backend.apps.organizations.serializers import (
+    InvitationAcceptedSerializer,
     InvitationAcceptSerializer,
+    InvitationCreatedSerializer,
     InvitationCreateSerializer,
+    InvitationSerializer,
+    MemberSerializer,
     MembershipUpdateSerializer,
     OrganizationCreateSerializer,
     OrganizationSerializer,
 )
+from backend.apps.security.ratelimit import rate_limit
+from backend.apps.tenancy.capabilities import Capability
+from backend.apps.tenancy.context import TenantContext, select_organization, tenant_for_organization
+from backend.apps.tenancy.limits import Resource, enforce_limit
 
 
+def member_manager(request, organization_id) -> TenantContext | None:
+    """Tenant for the organization in the URL, if the user may manage its members."""
+    tenant = tenant_for_organization(request.user, organization_id)
+    return tenant if tenant and tenant.can(Capability.MANAGE_MEMBERS) else None
+
+
+@extend_schema(
+    methods=["GET"], responses=OrganizationSerializer(many=True), summary="List my organizations"
+)
+@extend_schema(
+    methods=["POST"],
+    request=OrganizationCreateSerializer,
+    responses={201: OrganizationSerializer, **errors(400, 409)},
+    summary="Create an organization (the caller becomes its owner)",
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def organizations(request):
@@ -54,23 +79,28 @@ def organizations(request):
             status=status.HTTP_409_CONFLICT,
         )
 
-    request.session["active_organization_id"] = str(organization.pk)
+    select_organization(request, organization.pk)
     return Response(
         OrganizationSerializer(organization).data,
         status=status.HTTP_201_CREATED,
     )
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: InvitationSerializer(many=True), **errors(403)},
+    summary="List pending invitations",
+)
+@extend_schema(
+    methods=["POST"],
+    request=InvitationCreateSerializer,
+    responses={201: InvitationCreatedSerializer, **errors(400, 403, 409)},
+    summary="Invite a member by email",
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def organization_invitations(request, organization_id):
-    membership = Membership.objects.filter(
-        organization_id=organization_id,
-        organization__status=Organization.Status.ACTIVE,
-        user=request.user,
-        status=Membership.Status.ACTIVE,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
-    ).first()
+    membership = member_manager(request, organization_id)
     if membership is None:
         return Response(
             {"detail": "Only an organization owner or admin can manage invitations."},
@@ -117,6 +147,7 @@ def organization_invitations(request, organization_id):
             status=status.HTTP_409_CONFLICT,
         )
 
+    enforce_limit(membership.organization, Resource.MEMBERS)
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     now = timezone.now()
@@ -161,16 +192,11 @@ def organization_invitations(request, organization_id):
     )
 
 
+@extend_schema(responses={200: MemberSerializer(many=True), **errors(403)}, summary="List members")
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def organization_members(request, organization_id):
-    actor_membership = Membership.objects.filter(
-        organization_id=organization_id,
-        organization__status=Organization.Status.ACTIVE,
-        user=request.user,
-        status=Membership.Status.ACTIVE,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
-    ).first()
+    actor_membership = member_manager(request, organization_id)
     if actor_membership is None:
         return Response(
             {"detail": "Only an organization owner or admin can view its member list."},
@@ -209,16 +235,15 @@ def organization_members(request, organization_id):
     )
 
 
+@extend_schema(
+    request=MembershipUpdateSerializer,
+    responses={200: MemberSerializer, **errors(400, 403, 404, 409)},
+    summary="Change a member's role or suspend/restore access",
+)
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_organization_member(request, organization_id, membership_id):
-    actor_membership = Membership.objects.filter(
-        organization_id=organization_id,
-        organization__status=Organization.Status.ACTIVE,
-        user=request.user,
-        status=Membership.Status.ACTIVE,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN),
-    ).first()
+    actor_membership = member_manager(request, organization_id)
     if actor_membership is None:
         return Response(
             {"detail": "Only an organization owner or admin can manage members."},
@@ -277,6 +302,12 @@ def update_organization_member(request, organization_id, membership_id):
     )
 
 
+@rate_limit("sensitive")
+@extend_schema(
+    request=InvitationAcceptSerializer,
+    responses={200: InvitationAcceptedSerializer, **errors(400, 403, 404, 409, 410, 429)},
+    summary="Accept an invitation with its token",
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def accept_invitation(request):
@@ -362,7 +393,7 @@ def accept_invitation(request):
             status=status.HTTP_409_CONFLICT,
         )
 
-    request.session["active_organization_id"] = str(invitation.organization_id)
+    select_organization(request, invitation.organization_id)
     return Response(
         {
             "organization_id": str(invitation.organization_id),

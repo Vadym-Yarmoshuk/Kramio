@@ -47,6 +47,7 @@ just up          # build and start the stack
 just check       # lint + type checks + tests (backend and frontend)
 just test        # pytest on PostgreSQL + Vitest; extra args go to pytest, e.g. just test -k checkout
 just e2e         # Playwright against the running stack (Chromium on the host)
+just api-types   # after an API change: regenerate the OpenAPI schema and the frontend types
 ```
 
 | Area | Tools |
@@ -72,70 +73,28 @@ uv run python manage.py runserver
 
 Set `POSTGRES_HOST=localhost` and the other database variables from `.env` when running Django outside Docker. `uv.lock` pins the resolved Python dependencies.
 
-## Current endpoints
+## API
 
-- `GET /api/health/` - basic application health response
-- `GET /api/v1/identity/auth/login/` - start Keycloak login; optional `?provider=google` or `?provider=microsoft` when that provider is configured in Keycloak
-- `GET /api/v1/identity/auth/oidc/callback/` - OIDC callback
-- `GET /api/v1/identity/auth/me/` - current Django user (requires a session)
-- `GET /api/v1/identity/auth/organizations/` - organizations with an active membership for the signed-in user
-- `POST /api/v1/identity/auth/organizations/select/` - select an organization for the current session; the backend rechecks active membership
-- `GET /api/v1/organizations/` - list organizations where the current user has an active membership
-- `POST /api/v1/organizations/` - create an active organization and assign the creator the `OWNER` membership role
-- `GET /api/v1/organizations/{organization_id}/members/` - list active and suspended members (owner/admin only)
-- `PATCH /api/v1/organizations/{organization_id}/members/{membership_id}/` - change a member role or suspend/restore access; only the owner can manage administrator roles
-- `GET /api/v1/organizations/{organization_id}/invitations/` - list pending invitations (owner/admin only)
-- `POST /api/v1/organizations/{organization_id}/invitations/` - invite an email with a tenant role; emails a one-time link through the outbox and also returns the link as a manual fallback
-- `POST /api/v1/organizations/invitations/accept/` - accept a valid invitation after signing in with the matching verified email
-- `GET /api/v1/stores/` - list stores in the server-selected active organization
-- `POST /api/v1/stores/` - create a store in the server-selected active organization (owner/admin/manager)
-- `GET /api/v1/stores/{store_id}/` - get store details, scoped to the selected organization
-- `PATCH /api/v1/stores/{store_id}/` - update store settings, scoped to the selected organization (owner/admin/manager)
-- `GET /api/v1/products/?store_id={store_id}` - list products in a store belonging to the selected organization; supports `search`, `page`, and `page_size`
-- `POST /api/v1/products/` - create a draft physical or digital product in a store belonging to the selected organization (owner/admin/manager)
-- `GET /api/v1/products/{product_id}/` - get product details, scoped to the selected organization
-- `PATCH /api/v1/products/{product_id}/` - update product fields, scoped to the selected organization (owner/admin/manager)
-- `DELETE /api/v1/products/{product_id}/` - archive a product without deleting its record
-- `GET/POST /api/v1/products/{product_id}/variants/` - list or create organization-scoped SKUs and JSON attributes
-- `PATCH/DELETE /api/v1/products/variants/{variant_id}/` - update or archive a SKU
-- `GET/POST /api/v1/products/variants/{variant_id}/prices/` - list or add a variant price per currency
-- `PATCH /api/v1/products/variants/{variant_id}/prices/{price_id}/` - update a price without using floating-point amounts
-- `GET/POST /api/v1/products/{product_id}/images/` - list or upload private product images (PNG, JPEG, WebP; 10 MB max)
-- `GET /api/v1/products/images/{image_id}/content/` - stream an image after checking the signed-in user's active organization membership
-- `PATCH/DELETE /api/v1/products/images/{image_id}/` - update image alt text/order or remove it from RustFS
-- `GET /api/v1/categories/?store_id={store_id}` - list active categories for a store in the selected organization
-- `POST /api/v1/categories/` - create a category in a store, optionally under a parent category
-- `GET/PATCH/DELETE /api/v1/categories/{category_id}/` - get, update, or archive an organization-scoped category
-- `GET/POST /api/v1/warehouses/` - list organization warehouses or create one (owner/admin/manager)
-- `GET /api/v1/inventory/items/` - list organization stock by warehouse and product SKU
-- `GET /api/v1/inventory/movements/` - list the latest 100 organization-scoped stock adjustments
-- `GET/POST /api/v1/orders/customers/` - list or add customers in the active organization (email is normalized)
-- `GET/PATCH /api/v1/orders/customers/{customer_id}/` - retrieve or update an organization-scoped customer profile
-- `GET/POST /api/v1/orders/customers/{customer_id}/addresses/` - list or add billing/shipping addresses for a customer
-- `GET/PATCH/DELETE /api/v1/orders/customers/{customer_id}/addresses/{address_id}/` - view, update or delete an address
-- `GET/POST /api/v1/orders/` - list orders (paginated: `page`, `page_size`; filters: `store_id`, `status`, `payment_status`, `source`, `customer_id`, `search` by number, email or name) or create a draft order with a customer and priced variant lines
-- `GET/PATCH /api/v1/orders/{order_id}/` - read an order or advance it through allowed lifecycle transitions; confirmation reserves a single warehouse's available stock, cancellation releases it, shipping deducts it
-- `GET /api/v1/orders/stats/?store_id=&days=` - dashboard statistics: revenue, orders, average order value, comparison with the previous period, daily series, top products
-- `GET /api/v1/inventory/variants/` - active variants of draft or active products for stock pickers (`store_id`, `search`)
-- `GET /api/v1/storefront/stores/{store_uuid}/` - public name, currency and locale of an active store
-- `GET /api/v1/storefront/stores/{store_uuid}/products/` - list active public products and priced variants with image URLs and an `available` flag (no stock counts; 20 per page by default, maximum 100)
-- `GET /api/v1/storefront/stores/{store_uuid}/images/{image_id}/` - stream a public image of an active product in that store (the bucket stays private; short public cache with ETag)
-- `GET /api/v1/storefront/stores/{store_uuid}/products/{product_slug}/` - get an active product in the selected public store
-- `GET/DELETE /api/v1/storefront/stores/{store_uuid}/cart/` - read or empty a guest cart; GET creates an anonymous cart when needed
-- `POST /api/v1/storefront/stores/{store_uuid}/cart/items/` - add a priced active variant; quantities merge, prices are always read from the server, and sold-out physical variants return 409
-- `PATCH/DELETE /api/v1/storefront/stores/{store_uuid}/cart/items/{item_id}/` - update or remove an item owned by the guest cart cookie
-- `GET /api/v1/storefront/stores/{store_uuid}/checkout/options/` - shipping methods with cost for the current cart, payment methods and VAT (placeholder values, see `backend/apps/checkout/config.py`)
-- `POST /api/v1/storefront/stores/{store_uuid}/checkout/` - place a guest order from the cart; requires CSRF and an `Idempotency-Key` UUID header; returns the order and an access token
-- `GET /api/v1/storefront/stores/{store_uuid}/orders/{order_id}/` - guest order status (requires the `X-Order-Token` header)
-- `POST /api/v1/storefront/stores/{store_uuid}/orders/{order_id}/simulate-payment/` - development-only payment simulator (`CHECKOUT_FAKE_PAYMENTS`)
-- `GET/PATCH /api/v1/stores/{store_id}/checkout-settings/` - per-store VAT rate, delivery countries, bank transfer details, terms and withdrawal period (seeded from `backend/apps/checkout/config.py`)
-- `GET/POST /api/v1/stores/{store_id}/shipping-methods/`, `PATCH/DELETE .../{method_id}/` - per-store delivery methods priced in the store currency
-- `POST/DELETE /api/v1/stores/{store_id}/logo/` - upload (PNG, JPEG, WebP) or remove the storefront logo; `PATCH /api/v1/stores/{store_id}/` also accepts `tagline` and `primary_color`
-- `GET /api/v1/storefront/stores/{store_uuid}/logo/` - public store logo (long cache, versioned URL)
-- `POST /api/v1/orders/{order_id}/mark-paid/` - record a received bank transfer (owner/admin/manager/accountant)
-- `POST /api/v1/inventory/adjustments/` - adjust a variant's quantity with a required reason (owner/admin/manager/warehouse); records a stock movement for audit
-- `GET /api/v1/identity/auth/csrf/` and `POST /api/v1/identity/auth/logout/` - CSRF token and local session logout
-- `/admin/` - Django administration
+The API is documented with OpenAPI. With the stack running, open:
+
+- Swagger UI: <http://localhost:8080/api/docs/>
+- Schema (YAML/JSON): <http://localhost:8080/api/schema/>
+
+Every endpoint declares its request and response types; CI fails when an endpoint or a
+type is undocumented. In production the docs are visible to staff only, unless
+`API_DOCS_PUBLIC=1`.
+
+| Area | Base path | Auth |
+|---|---|---|
+| Identity and session | `/api/v1/identity/` | Keycloak OIDC, session cookie |
+| Organizations, members, invitations | `/api/v1/organizations/` | session |
+| Stores, checkout settings, shipping | `/api/v1/stores/` | session + selected organization |
+| Products, variants, prices, images | `/api/v1/products/` | session + selected organization |
+| Categories | `/api/v1/categories/` | session + selected organization |
+| Warehouses and inventory | `/api/v1/inventory/` | session + selected organization |
+| Customers, orders, statistics | `/api/v1/orders/` | session + selected organization |
+| Public storefront, guest cart, checkout | `/api/v1/storefront/` | none (CSRF on writes) |
+| Health | `/api/health/live/`, `/api/health/ready/` | none |
 
 Open a store's public preview at `/store/{store_uuid}/`. Active stores can be previewed from the dashboard; the storefront currently provides product browsing with images and availability, a guest cart that rejects sold-out physical variants, and a guest checkout with placeholder Polish values (PLN, 23% VAT, sample shipping prices, bank transfer and a development payment simulator).
 
@@ -145,4 +104,4 @@ The local Keycloak OIDC login flow, core Organization/Membership/Invitation/Stor
 
 Third-party code and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-See [docs/implementation-status.md](docs/implementation-status.md) for completed and remaining work, [docs/architecture.md](docs/architecture.md), [docs/spec.md](docs/spec.md), [docs/cart-checkout-design.md](docs/cart-checkout-design.md), and [docs/example_sso.md](docs/example_sso.md).
+See [docs/implementation-status.md](docs/implementation-status.md) for completed and remaining work, [docs/extensions.md](docs/extensions.md) for tenancy and extension points, [docs/architecture.md](docs/architecture.md), [docs/spec.md](docs/spec.md), [docs/cart-checkout-design.md](docs/cart-checkout-design.md), and [docs/example_sso.md](docs/example_sso.md).

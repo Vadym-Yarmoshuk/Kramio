@@ -33,10 +33,11 @@ Modules in the code today (`backend/apps/`):
 - `checkout`: guest checkout, per-store checkout settings, shipping methods, payment state.
 - `orders`: customers, addresses, orders, status history, dashboard statistics.
 - `events`: transactional outbox, event registry, and idempotent consumers. Email notifications are delivered through it.
+- `tenancy`: tenant context from the session, DRF permission classes, role capabilities, scoped querysets (`for_tenant()`), and the plan-limit hook. Every panel view uses it.
+- `extensions`: extension points for modules outside the Core (`KRAMIO_EXTENSIONS`, `ExtensionConfig`). See [extensions.md](extensions.md).
 
 Planned modules (see [implementation-status.md](implementation-status.md)):
 
-- `tenancy` (Core): shared tenant-context resolution, permission classes, scoped querysets, and extension points for Pro modules (v1.0, step 2).
 - `payments` (Core): payment provider interface, adapter registry, bank transfer and fake adapters (v1.0, step 4). Real provider adapters are Pro.
 - `subscriptions` (Pro): SaaS plans, entitlements, usage limits, and billing integration (v1.0, step 6).
 - `platform_admin` (Pro): operator-only organization and platform administration with an audit trail (v1.0, step 6).

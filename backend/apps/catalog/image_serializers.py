@@ -56,7 +56,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_image_url(self, instance):
+    def get_image_url(self, instance) -> str:
         path = reverse("product-image-content", kwargs={"image_id": instance.id})
         request = self.context.get("request")
         return request.build_absolute_uri(path) if request else path

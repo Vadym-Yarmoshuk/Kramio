@@ -1,10 +1,17 @@
 from typing import Any
 
 from django.utils.text import slugify
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from backend.apps.catalog.models import Category, Price, Product, ProductCategory, ProductVariant
 from backend.apps.stores.models import Store
+
+
+class CategorySummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ("id", "name", "slug", "status")
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -57,6 +64,7 @@ class ProductSerializer(serializers.ModelSerializer):
             )
         return fields
 
+    @extend_schema_field(CategorySummarySerializer(many=True))
     def get_categories(self, instance):
         return CategorySummarySerializer(instance.categories.all(), many=True).data
 
@@ -133,12 +141,6 @@ class ProductSerializer(serializers.ModelSerializer):
                 ]
             )
         return instance
-
-
-class CategorySummarySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ("id", "name", "slug", "status")
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -255,6 +257,10 @@ class PriceSerializer(serializers.ModelSerializer):
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
+    # Free-form options such as {"color": "red", "size": "M"}; values are text.
+    attributes = serializers.DictField(
+        child=serializers.CharField(max_length=255, allow_blank=True), required=False
+    )
     product_id = serializers.UUIDField(read_only=True)
     prices = PriceSerializer(many=True, read_only=True)
 

@@ -5,9 +5,12 @@ from django.db import models
 
 from backend.apps.organizations.models import Organization
 from backend.apps.stores.models import Store
+from backend.apps.tenancy.querysets import TenantManager
 
 
 class Customer(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="customers"
@@ -62,6 +65,8 @@ class CustomerAddress(models.Model):
 
 
 class Order(models.Model):
+    objects = TenantManager()
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         CONFIRMED = "confirmed", "Confirmed"
@@ -131,7 +136,7 @@ class Order(models.Model):
         ]
 
     @property
-    def number(self):
+    def number(self) -> str:
         """Short reference for customers and bank transfer titles."""
         return self.id.hex[:10].upper()
 

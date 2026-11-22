@@ -1,5 +1,8 @@
 import type * as React from 'react';
 import { createBrowserRouter } from 'react-router';
+// Discovers src/modules/*/ before the routes below are built.
+import '../modules';
+import { moduleRoutes } from '../modules/registry';
 
 /** Loads a page module on demand, so the storefront never downloads panel code. */
 const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
@@ -39,6 +42,8 @@ export const router = createBrowserRouter([
       { path: 'stores/:storeId', lazy: page(() => import('../admin/pages/stores/StoreSettingsPage')) },
       { path: 'organization', lazy: page(() => import('../admin/pages/OrganizationPage')) },
       { path: 'invite', lazy: page(() => import('../admin/pages/AcceptInvitationPage')) },
+      // Pages added by modules (src/modules/<name>/index.ts).
+      ...moduleRoutes().map((route) => ({ path: route.path, lazy: page(route.load) })),
       { path: '*', lazy: page(() => import('./NotFoundPage')) },
     ],
   },

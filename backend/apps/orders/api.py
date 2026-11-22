@@ -3,15 +3,15 @@ from uuid import UUID
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from rest_framework import status
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from backend.apps.catalog.api import membership_required
 from backend.apps.catalog.models import Price, ProductVariant
 from backend.apps.events.services import record_event
+from backend.apps.openapi import errors, paginated
 from backend.apps.orders.models import (
     Customer,
     CustomerAddress,
@@ -25,11 +25,11 @@ from backend.apps.orders.serializers import (
     OrderSerializer,
 )
 from backend.apps.orders.services import OrderRuleError, change_status
-from backend.apps.organizations.models import Membership
-from backend.apps.stores.api import WRITE_ROLES
 from backend.apps.stores.models import Store
+from backend.apps.tenancy.capabilities import Capability
+from backend.apps.tenancy.context import current_tenant
+from backend.apps.tenancy.permissions import TenantMember, allows
 
-ORDER_WRITE_ROLES = (*WRITE_ROLES, Membership.Role.SALES)
 ORDER_NUMBER = re.compile(r"[0-9a-fA-F]{4,10}")
 
 
@@ -39,14 +39,24 @@ class OrderPagination(PageNumberPagination):
     max_page_size = 100
 
 
+@extend_schema(
+    methods=["GET"],
+    parameters=[OpenApiParameter("search", str, description="Email, name or phone")],
+    responses=CustomerSerializer(many=True),
+    summary="List customers (first 100)",
+)
+@extend_schema(
+    methods=["POST"],
+    request=CustomerSerializer,
+    responses={201: CustomerSerializer, **errors(400, 403, 409)},
+    summary="Add a customer",
+)
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customers(request):
-    membership, error = membership_required(request)
-    if error:
-        return error
+    tenant = current_tenant(request)
     if request.method == "GET":
-        queryset = Customer.objects.filter(organization=membership.organization)
+        queryset = Customer.objects.for_tenant(tenant)
         search = request.query_params.get("search", "").strip()
         if search:
             queryset = queryset.filter(
@@ -57,33 +67,29 @@ def customers(request):
             )
         queryset = queryset.order_by("last_name", "first_name", "email")[:100]
         return Response(CustomerSerializer(queryset, many=True).data)
-    if membership.role not in ORDER_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
     serializer = CustomerSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     try:
-        customer = serializer.save(organization=membership.organization)
+        customer = serializer.save(organization=tenant.organization)
     except IntegrityError:
         return Response({"email": "A customer with this email already exists."}, status=409)
     return Response(CustomerSerializer(customer).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=CustomerSerializer,
+    responses={200: CustomerSerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update a customer",
+)
 @api_view(["GET", "PATCH"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customer_detail(request, customer_id):
-    membership, error = membership_required(request)
-    if error:
-        return error
-    customer = Customer.objects.filter(
-        id=customer_id,
-        organization=membership.organization,
-    ).first()
+    tenant = current_tenant(request)
+    customer = Customer.objects.for_tenant(tenant).filter(id=customer_id).first()
     if customer is None:
         return Response({"detail": "Customer not found."}, status=status.HTTP_404_NOT_FOUND)
     if request.method == "GET":
         return Response(CustomerSerializer(customer).data)
-    if membership.role not in ORDER_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
     serializer = CustomerSerializer(customer, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)
     try:
@@ -93,16 +99,22 @@ def customer_detail(request, customer_id):
     return Response(CustomerSerializer(customer).data)
 
 
+@extend_schema(
+    methods=["GET"],
+    responses={200: CustomerAddressSerializer(many=True), **errors(404)},
+    summary="List a customer's addresses",
+)
+@extend_schema(
+    methods=["POST"],
+    request=CustomerAddressSerializer,
+    responses={201: CustomerAddressSerializer, **errors(400, 403, 404, 409)},
+    summary="Add an address",
+)
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customer_addresses(request, customer_id):
-    membership, error = membership_required(request)
-    if error:
-        return error
-    customer = Customer.objects.filter(
-        id=customer_id,
-        organization=membership.organization,
-    ).first()
+    tenant = current_tenant(request)
+    customer = Customer.objects.for_tenant(tenant).filter(id=customer_id).first()
     if customer is None:
         return Response({"detail": "Customer not found."}, status=status.HTTP_404_NOT_FOUND)
     addresses = CustomerAddress.objects.filter(customer=customer).order_by(
@@ -110,8 +122,6 @@ def customer_addresses(request, customer_id):
     )
     if request.method == "GET":
         return Response(CustomerAddressSerializer(addresses, many=True).data)
-    if membership.role not in ORDER_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
     serializer = CustomerAddressSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     try:
@@ -130,23 +140,28 @@ def customer_addresses(request, customer_id):
     return Response(CustomerAddressSerializer(address).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    methods=["GET", "PATCH"],
+    request=CustomerAddressSerializer,
+    responses={200: CustomerAddressSerializer, **errors(400, 403, 404, 409)},
+    summary="Get or update an address",
+)
+@extend_schema(
+    methods=["DELETE"], responses={204: None, **errors(403, 404)}, summary="Delete an address"
+)
 @api_view(["GET", "PATCH", "DELETE"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_CUSTOMERS)])
 def customer_address_detail(request, customer_id, address_id):
-    membership, error = membership_required(request)
-    if error:
-        return error
+    tenant = current_tenant(request)
     address = CustomerAddress.objects.filter(
         id=address_id,
         customer_id=customer_id,
-        customer__organization=membership.organization,
+        customer__organization=tenant.organization,
     ).first()
     if address is None:
         return Response({"detail": "Customer address not found."}, status=404)
     if request.method == "GET":
         return Response(CustomerAddressSerializer(address).data)
-    if membership.role not in ORDER_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
     if request.method == "DELETE":
         with transaction.atomic():
             Customer.objects.select_for_update().get(pk=address.customer_id)
@@ -173,14 +188,35 @@ def customer_address_detail(request, customer_id, address_id):
     return Response(CustomerAddressSerializer(address).data)
 
 
+@extend_schema(
+    methods=["GET"],
+    parameters=[
+        OpenApiParameter("store_id", str),
+        OpenApiParameter("customer_id", str),
+        OpenApiParameter("status", str, enum=Order.Status.values),
+        OpenApiParameter("payment_status", str, enum=Order.PaymentStatus.values),
+        OpenApiParameter("source", str, enum=Order.Source.values),
+        OpenApiParameter("search", str, description="Order number, customer email or name"),
+        OpenApiParameter("ordering", str, enum=["created_at", "-created_at"]),
+        OpenApiParameter("page", int),
+        OpenApiParameter("page_size", int, description="Up to 100"),
+    ],
+    responses={200: paginated("PaginatedOrderList", OrderSerializer), **errors(400)},
+    summary="List orders",
+    operation_id="orders_list",
+)
+@extend_schema(
+    methods=["POST"],
+    request=OrderCreateSerializer,
+    responses={201: OrderSerializer, **errors(400, 403, 409)},
+    summary="Create a draft order",
+)
 @api_view(["GET", "POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_ORDERS)])
 def orders(request):
-    membership, error = membership_required(request)
-    if error:
-        return error
+    tenant = current_tenant(request)
     queryset = (
-        Order.objects.filter(organization=membership.organization)
+        Order.objects.for_tenant(tenant)
         .select_related("store", "customer")
         .prefetch_related("items", "status_history__changed_by")
     )
@@ -228,14 +264,14 @@ def orders(request):
         paginator = OrderPagination()
         page = paginator.paginate_queryset(queryset.order_by(ordering, "id"), request)
         return paginator.get_paginated_response(OrderSerializer(page, many=True).data)
-    if membership.role not in ORDER_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
     serializer = OrderCreateSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
-    store = Store.objects.filter(
-        id=data["store_id"], organization=membership.organization, status=Store.Status.ACTIVE
-    ).first()
+    store = (
+        Store.objects.for_tenant(tenant)
+        .filter(id=data["store_id"], status=Store.Status.ACTIVE)
+        .first()
+    )
     if store is None:
         return Response(
             {"store_id": "An active store in this organization is required."}, status=400
@@ -245,7 +281,7 @@ def orders(request):
         with transaction.atomic():
             customer_data = data["customer"]
             customer, _ = Customer.objects.get_or_create(
-                organization=membership.organization,
+                organization=tenant.organization,
                 email=customer_data["email"],
                 defaults={
                     key: customer_data.get(key, "") for key in ("first_name", "last_name", "phone")
@@ -286,7 +322,7 @@ def orders(request):
                 }
 
             order = Order.objects.create(
-                organization=membership.organization,
+                organization=tenant.organization,
                 store=store,
                 customer=customer,
                 shipping_address=address_snapshot(
@@ -303,7 +339,7 @@ def orders(request):
                     ProductVariant.objects.select_related("product")
                     .filter(
                         id=line["variant_id"],
-                        organization=membership.organization,
+                        organization=tenant.organization,
                         product__store=store,
                         product__status="active",
                         status=ProductVariant.Status.ACTIVE,
@@ -312,11 +348,11 @@ def orders(request):
                 )
                 if variant is None:
                     raise ValueError("Every item must be an active variant in the selected store.")
-                price = Price.objects.filter(
-                    organization=membership.organization,
-                    variant=variant,
-                    currency=store.default_currency,
-                ).first()
+                price = (
+                    Price.objects.for_tenant(tenant)
+                    .filter(variant=variant, currency=store.default_currency)
+                    .first()
+                )
                 if price is None:
                     raise ValueError(
                         f"Variant {variant.sku} has no price in {store.default_currency}."
@@ -370,15 +406,23 @@ def orders(request):
     return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=inline_serializer(
+        name="OrderStatusChange",
+        fields={"status": serializers.ChoiceField(choices=Order.Status.choices)},
+    ),
+    responses={200: OrderSerializer, **errors(400, 403, 404, 409)},
+    summary="Get an order or move it to another status",
+    description="Confirming reserves stock, cancelling releases it, shipping deducts it.",
+)
 @api_view(["GET", "PATCH"])
-@permission_classes([IsAuthenticated])
+@permission_classes([TenantMember, allows(Capability.MANAGE_ORDERS)])
 def order_detail(request, order_id):
-    membership, error = membership_required(request)
-    if error:
-        return error
+    tenant = current_tenant(request)
     if request.method == "GET":
         order = (
-            Order.objects.filter(id=order_id, organization=membership.organization)
+            Order.objects.for_tenant(tenant)
+            .filter(id=order_id)
             .select_related("store", "customer", "warehouse")
             .prefetch_related("items", "status_history__changed_by")
             .first()
@@ -386,15 +430,13 @@ def order_detail(request, order_id):
         if order is None:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
         return Response(OrderSerializer(order).data)
-    if membership.role not in ORDER_WRITE_ROLES:
-        return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
     new_status = request.data.get("status")
     if new_status not in Order.Status.values:
         return Response({"status": "Choose a valid order status."}, status=400)
     with transaction.atomic():
         order = (
             Order.objects.select_for_update()
-            .filter(id=order_id, organization=membership.organization)
+            .filter(id=order_id, organization=tenant.organization)
             .first()
         )
         if order is None:

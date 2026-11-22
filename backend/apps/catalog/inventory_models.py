@@ -4,9 +4,12 @@ from django.db import models
 
 from backend.apps.catalog.models import ProductVariant
 from backend.apps.organizations.models import Organization
+from backend.apps.tenancy.querysets import TenantManager
 
 
 class Warehouse(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="warehouses"
@@ -24,6 +27,8 @@ class Warehouse(models.Model):
 
 
 class StockItem(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
     warehouse = models.ForeignKey(Warehouse, on_delete=models.CASCADE, related_name="stock_items")
@@ -49,6 +54,8 @@ class StockItem(models.Model):
 
 
 class StockMovement(models.Model):
+    objects = TenantManager()
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
     stock_item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="movements")

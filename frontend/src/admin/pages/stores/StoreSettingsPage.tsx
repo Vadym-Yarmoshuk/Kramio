@@ -27,10 +27,10 @@ import StatusChip from '../../../components/StatusChip';
 import { useSession } from '../../../session/SessionProvider';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { isHexColor } from '../../../storefront/branding';
+import { moduleStoreSettingsTabs } from '../../../modules/registry';
 import ShippingMethodsPanel from './ShippingMethodsPanel';
 
-const TABS = ['general', 'branding', 'checkout', 'shipping'] as const;
-type TabKey = (typeof TABS)[number];
+const CORE_TABS = ['general', 'branding', 'checkout', 'shipping'] as const;
 
 type StoreChange = { kind: 'patch'; body: Partial<Store> } | { kind: 'logo'; file: File } | { kind: 'removeLogo' };
 
@@ -305,7 +305,11 @@ export default function StoreSettingsPage() {
   const { storeId } = useParams();
   const { stores, can } = useSession();
   const [params, setParams] = useSearchParams();
-  const tab = (TABS as readonly string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as TabKey) : 'general';
+  const extraTabs = moduleStoreSettingsTabs();
+  const tabKeys: string[] = [...CORE_TABS, ...extraTabs.map((extra) => extra.key)];
+  const requested = params.get('tab') ?? '';
+  const tab = tabKeys.includes(requested) ? requested : 'general';
+  const extraTab = extraTabs.find((extra) => extra.key === tab);
   const store = stores.find((item) => item.id === storeId);
   const editable = can('manageStores');
 
@@ -330,15 +334,19 @@ export default function StoreSettingsPage() {
         <CircularProgress />
       ) : (
         <Stack spacing={2}>
-          <Tabs value={tab} onChange={(_, value: TabKey) => setParams({ tab: value }, { replace: true })} variant="scrollable">
-            {TABS.map((key) => (
+          <Tabs value={tab} onChange={(_, value: string) => setParams({ tab: value }, { replace: true })} variant="scrollable">
+            {CORE_TABS.map((key) => (
               <Tab key={key} value={key} label={t(`storeSettings.tabs.${key}`)} />
+            ))}
+            {extraTabs.map((extra) => (
+              <Tab key={extra.key} value={extra.key} label={t(extra.labelKey)} />
             ))}
           </Tabs>
           {tab === 'general' && <GeneralPanel key={store.updated_at} store={store} editable={editable} />}
           {tab === 'branding' && <BrandingPanel key={store.updated_at} store={store} editable={editable} />}
           {tab === 'checkout' && <CheckoutPanel store={store} editable={editable} />}
           {tab === 'shipping' && <ShippingMethodsPanel store={store} editable={editable} />}
+          {extraTab && <extraTab.component store={store} editable={editable} />}
         </Stack>
       )}
     </PageContainer>

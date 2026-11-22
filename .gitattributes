@@ -7,6 +7,10 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
+# Generated from the OpenAPI schema (`just api-types`); collapsed in GitHub diffs.
+frontend/openapi.json linguist-generated=true
+frontend/src/api/generated/** linguist-generated=true
+
 # Binary files.
 *.png binary
 *.jpg binary

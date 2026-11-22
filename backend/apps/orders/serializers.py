@@ -1,6 +1,40 @@
+from decimal import Decimal
+
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
+
+CENT = Decimal("0.01")
+MONEY = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class AddressSnapshotSerializer(serializers.Serializer):
+    """Address copied onto an order; empty ({}) when the customer had none."""
+
+    source_address_id = serializers.UUIDField(required=False, help_text="Panel orders only.")
+    first_name = serializers.CharField(required=False)
+    last_name = serializers.CharField(required=False)
+    company = serializers.CharField(required=False)
+    line1 = serializers.CharField(required=False)
+    line2 = serializers.CharField(required=False)
+    city = serializers.CharField(required=False)
+    region = serializers.CharField(required=False)
+    postal_code = serializers.CharField(required=False)
+    country_code = serializers.CharField(required=False)
+    phone = serializers.CharField(required=False)
+
+
+@extend_schema_field(AddressSnapshotSerializer)
+class AddressSnapshotField(serializers.JSONField):
+    """JSON stored on the order, documented with its real shape."""
+
+
+class StatusChangeSerializer(serializers.Serializer):
+    from_status = serializers.CharField(allow_blank=True)
+    to_status = serializers.CharField()
+    changed_by = serializers.CharField(help_text="Staff email, or 'customer'.")
+    created_at = serializers.DateTimeField()
 
 
 class CustomerSerializer(serializers.ModelSerializer):
@@ -92,11 +126,15 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "line_total",
         )
 
+    @extend_schema_field(MONEY)
     def get_line_total(self, item):
-        return item.unit_price * item.quantity
+        # A string like every other amount in the API (never a JSON float).
+        return str((item.unit_price * item.quantity).quantize(CENT))
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    shipping_address = AddressSnapshotField(read_only=True)
+    billing_address = AddressSnapshotField(read_only=True)
     store_id = serializers.UUIDField(read_only=True)
     warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, allow_null=True)
     customer = CustomerSerializer(read_only=True)
@@ -133,9 +171,11 @@ class OrderSerializer(serializers.ModelSerializer):
             "updated_at",
         )
 
+    @extend_schema_field(MONEY)
     def get_total(self, order):
-        return order.grand_total
+        return str(order.grand_total.quantize(CENT))
 
+    @extend_schema_field(StatusChangeSerializer(many=True))
     def get_status_history(self, order):
         return [
             {
