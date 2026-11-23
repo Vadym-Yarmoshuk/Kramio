@@ -138,6 +138,7 @@ export * from './stockableVariant.ts';
 export * from './stockItem.ts';
 export * from './stockMovement.ts';
 export * from './store.ts';
+export * from './storefrontCategory.ts';
 export * from './storefrontImage.ts';
 export * from './storefrontProduct.ts';
 export * from './storefrontProductPage.ts';

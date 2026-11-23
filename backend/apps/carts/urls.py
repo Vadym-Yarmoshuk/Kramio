@@ -2,6 +2,7 @@ from django.urls import path
 
 from backend.apps.carts.api import cart_detail, cart_item_detail, cart_items
 from backend.apps.carts.storefront_api import (
+    storefront_categories,
     storefront_image,
     storefront_logo,
     storefront_product_detail,
@@ -18,6 +19,11 @@ urlpatterns = [
         name="storefront-image",
     ),
     path("stores/<uuid:store_id>/products/", storefront_products, name="storefront-products"),
+    path(
+        "stores/<uuid:store_id>/categories/",
+        storefront_categories,
+        name="storefront-categories",
+    ),
     path(
         "stores/<uuid:store_id>/products/<slug:product_slug>/",
         storefront_product_detail,

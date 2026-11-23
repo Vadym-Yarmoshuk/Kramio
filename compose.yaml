@@ -45,6 +45,12 @@ services:
       OBJECT_STORAGE_SECRET_KEY: ${RUSTFS_SECRET_KEY:-local-storage-secret-change}
       OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-commerce-private}
       OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
+      # Online demo (seed_demo, nightly reset). Keycloak admin is used only to reset the demo account.
+      DEMO_MODE: ${DEMO_MODE:-0}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@example.com}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-kramio-demo}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin-local-only}
     command: sh -c "uv run --no-sync python manage.py migrate --noinput && uv run --no-sync python manage.py sync_default_groups && uv run --no-sync python manage.py runserver 0.0.0.0:8000"
     healthcheck:
       # Readiness: Django answers and its database and cache work.
@@ -90,6 +96,14 @@ services:
       OBJECT_STORAGE_SECRET_KEY: ${RUSTFS_SECRET_KEY:-local-storage-secret-change}
       OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-commerce-private}
       OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:8081/realms/commerce-platform}
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      # Online demo (seed_demo, nightly reset). Keycloak admin is used only to reset the demo account.
+      DEMO_MODE: ${DEMO_MODE:-0}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@example.com}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-kramio-demo}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin-local-only}
     volumes:
       - ./manage.py:/app/manage.py
       - ./backend:/app/backend
@@ -123,6 +137,10 @@ services:
     build: ./frontend
     environment:
       VITE_BACKEND_URL: http://backend:8000
+      # The same DEMO_MODE switch as the backend: demo notice and sign-in hint.
+      VITE_DEMO_MODE: ${DEMO_MODE:-0}
+      VITE_DEMO_EMAIL: ${DEMO_EMAIL:-demo@example.com}
+      VITE_DEMO_PASSWORD: ${DEMO_PASSWORD:-kramio-demo}
       VITE_USE_POLLING: ${VITE_USE_POLLING:-1}
       VITE_APP_NAME: ${VITE_APP_NAME:-Commerce Platform}
     volumes:

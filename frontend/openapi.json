@@ -5036,6 +5036,51 @@
                 }
             }
         },
+        "/api/v1/storefront/stores/{store_id}/categories/": {
+            "get": {
+                "operationId": "storefront_stores_categories_list",
+                "summary": "Active categories of an active store, with product counts",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/StorefrontCategory"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/storefront/stores/{store_id}/checkout/": {
             "post": {
                 "operationId": "storefront_stores_checkout_create",
@@ -5756,6 +5801,14 @@
                 "parameters": [
                     {
                         "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Category slug; subcategories included"
+                    },
+                    {
+                        "in": "query",
                         "name": "page",
                         "schema": {
                             "type": "integer"
@@ -5768,6 +5821,14 @@
                             "type": "integer"
                         },
                         "description": "1–100, default 20"
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Search in name, description and exact SKU"
                     },
                     {
                         "in": "path",
@@ -10629,6 +10690,37 @@
                 ],
                 "type": "string",
                 "description": "* `draft` - Draft\n* `active` - Active\n* `suspended` - Suspended"
+            },
+            "StorefrontCategory": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "parent_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "product_count": {
+                        "type": "integer",
+                        "description": "Active products, subcategories included"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "parent_id",
+                    "product_count",
+                    "slug"
+                ]
             },
             "StorefrontImage": {
                 "type": "object",

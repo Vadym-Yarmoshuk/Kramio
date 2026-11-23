@@ -18,6 +18,7 @@ import QueryError from '../components/QueryError';
 import { useCart, useStorefrontStore } from './api';
 import CartDrawer from './CartDrawer';
 import { brandColorVars } from './branding';
+import { DemoNotice } from '../demo';
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   display: 'flex',
@@ -114,6 +115,7 @@ export default function StorefrontLayout() {
           storeQuery.data && <Outlet context={context} />
         )}
       </Box>
+      <DemoNotice />
       <Divider />
       <Container maxWidth="lg" sx={{ py: 4, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>

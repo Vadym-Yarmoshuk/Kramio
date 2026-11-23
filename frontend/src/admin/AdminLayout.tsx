@@ -20,6 +20,7 @@ import type { Permission } from '../session/permissions';
 import { SessionProvider, useSession } from '../session/SessionProvider';
 import HeaderControls from './components/HeaderControls';
 import OnboardingPage from './pages/OnboardingPage';
+import { DemoNotice } from '../demo';
 
 function useNavigation(can: (permission: Permission) => boolean, platformOperator: boolean): SidebarNavigationItem[] {
   const { t } = useTranslation();
@@ -94,6 +95,7 @@ function AdminShell() {
       >
         {needsOnboarding ? <OnboardingPage /> : undefined}
       </DashboardLayout>
+      <DemoNotice />
     </Box>
   );
 }

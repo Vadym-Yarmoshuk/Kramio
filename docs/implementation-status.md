@@ -211,12 +211,23 @@ Testy po kroku 6: backend 198, frontend 56, e2e 8; Pro 39.
 
 ### Krok 7 — demo online (M12, M11)
 
+Plan (do zrobienia: 7b i 7c):
+
 - Polecenie `seed_demo`: organizacja, sklep, produkty ze zdjęciami, zamówienia, użytkownik demo w Keycloak.
 - Storefront: wyszukiwanie i filtr kategorii.
 - Pro: `compose.prod.yaml`: kontenery bez roota, sekrety z otoczenia, TLS, health checki, limity zasobów, zamknięte porty administracyjne.
 - Pro: kontener `db-backup`: `pg_dump` codziennie o 0:00, 7 ostatnich kopii, opcjonalnie kopia do S3.
 - Reset danych demo co noc. Konto demo nie może zmienić hasła ani zaprosić prawdziwych adresów e-mail.
 - Wdrożenie na serwer (decyzja D4).
+
+**7a (rdzeń) — ukończony 23.11.2026**, gałąź `step-7-demo`:
+
+- **Storefront:** wyszukiwanie (`q`: nazwa, opis, dokładny SKU) i filtr kategorii (`category`, z podkategoriami); publiczna lista kategorii z liczbą produktów. Filtry są w adresie URL, więc link można udostępnić.
+- **`seed_demo`** (`just seed-demo`): palarnia kawy „Kramio Coffee Roasters”: 6 kategorii, 14 produktów (warianty, zdjęcia generowane przez Pillow, 2 e-booki PDF), stany magazynowe, 16 klientów, 45 zamówień z 30 dni (różne statusy, płatności, rezerwacje stanów, dostawy cyfrowe). Konto demo w Keycloak (`demo@example.com` / `kramio-demo`) połączone z użytkownikiem Django. `--owner` daje organizację demo istniejącemu kontu. Ponowne uruchomienie zastępuje dane (usuwa też pliki w RustFS).
+- **Tryb demo (`DEMO_MODE=1`):** reset danych i hasła demo codziennie o 3:00 UTC (Celery Beat); e-maile tylko na adresy przykładowe (RFC 2606), sprawdzone przez Mailpit; zaproszenia tylko na takie adresy; komunikat demo w panelu i sklepie oraz dane logowania na stronie logowania. Reset usuwa organizację demo i organizacje założone przez konto demo, ale nie organizacje z innymi członkami.
+- Zmiana hasła w Keycloak przez konto demo jest możliwa, ale reset co noc przywraca hasło.
+
+Testy po 7a: backend 210, frontend 56, e2e 9.
 
 ### Krok 8 — pakiet dla kupującego i portfolio (M14)
 
@@ -339,8 +350,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony. Rdzeń na gałęzi `step-6-saas-hooks`, Pro na gałęzi `step-6-billing` w `Kramio-pro`.
+Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`. Kroki 1–6 są na `main` (rdzeń i Pro).
 
-**Następny krok:** krok 7 — demo online (`seed_demo`, wyszukiwanie w storefroncie, `compose.prod.yaml`, kopie bazy, wdrożenie; decyzja D4).
+**Następny krok:** krok 7b (Pro: `compose.prod.yaml`, kopie bazy) i 7c (wdrożenie demo; decyzja D4).
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).
