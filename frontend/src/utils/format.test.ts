@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { formatDate, formatMoney, formatNumber } from './format';
+import { formatBytes, formatDate, formatMoney, formatNumber } from './format';
 
 // Intl output contains non-breaking spaces; normalise them so assertions stay readable.
 const plain = (value: string) => value.replace(/[  ]/g, ' ');
@@ -34,5 +34,18 @@ describe('formatNumber', () => {
   it('groups thousands in Polish', async () => {
     await i18n.changeLanguage('pl');
     expect(plain(formatNumber(1234567))).toBe('1 234 567');
+  });
+});
+
+describe('formatBytes', () => {
+  it('uses binary units and the current language', async () => {
+    await i18n.changeLanguage('en');
+    expect(formatBytes(512)).toBe('512 B');
+    expect(formatBytes(1536)).toBe('1.5 KB');
+    expect(formatBytes(200 * 1024 * 1024)).toBe('200 MB');
+
+    await i18n.changeLanguage('pl');
+    expect(formatBytes(1536)).toBe('1,5 KB');
+    await i18n.changeLanguage('en');
   });
 });

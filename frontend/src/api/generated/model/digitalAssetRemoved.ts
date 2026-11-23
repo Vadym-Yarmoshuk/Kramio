@@ -5,15 +5,8 @@
  * Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie and the organization selected on the server; storefront endpoints are public.
  * OpenAPI spec version: 1.0.0
  */
+import type { DigitalAssetRemovedResultEnum } from './digitalAssetRemovedResultEnum.ts';
 
-/**
- * * `succeeded` - succeeded
- * * `failed` - failed
- */
-export type ResultEnum = typeof ResultEnum[keyof typeof ResultEnum];
-
-
-export const ResultEnum = {
-  succeeded: 'succeeded',
-  failed: 'failed',
-} as const;
+export interface DigitalAssetRemoved {
+  result: DigitalAssetRemovedResultEnum;
+}

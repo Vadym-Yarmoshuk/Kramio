@@ -33,7 +33,8 @@ from backend.apps.catalog.models import (
     ProductVariant,
 )
 from backend.apps.checkout.models import ShippingMethod
-from backend.apps.orders.models import Customer, CustomerAddress, Order
+from backend.apps.digital.models import DigitalAsset, DigitalDelivery
+from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.querysets import TenantQuerySet
@@ -85,6 +86,11 @@ ENDPOINTS = (
     Endpoint("order-detail", ("GET", "PATCH"), ("order_id",)),
     Endpoint("order-mark-paid", ("POST",), ("order_id",)),
     Endpoint("order-refunds", ("GET", "POST"), ("order_id",)),
+    Endpoint("product-digital-assets", ("GET", "POST"), ("product_id",)),
+    Endpoint("digital-asset-detail", ("PATCH", "DELETE"), ("asset_id",)),
+    Endpoint("digital-asset-file", ("GET", "POST"), ("asset_id",)),
+    Endpoint("order-digital-deliveries", ("GET", "POST"), ("order_id",)),
+    Endpoint("digital-delivery-detail", ("GET", "PATCH"), ("delivery_id",)),
 )
 
 # API URLs that are not merchant-panel data endpoints, with the reason.
@@ -163,6 +169,29 @@ def build_graph(organization, owner, prefix):
     method = ShippingMethod.objects.create(
         store=store, code=f"{prefix}-courier", name="Courier", price=Decimal("15.00")
     )
+    item = OrderItem.objects.create(
+        order=order,
+        variant=variant,
+        product_name="E-book",
+        sku="EB",
+        product_type="digital",
+        quantity=1,
+        unit_price=Decimal("10.00"),
+    )
+    asset = DigitalAsset.objects.create(
+        organization=organization,
+        product=product,
+        name=f"{prefix} file",
+        storage_key=f"test/{prefix}.pdf",
+        original_filename=f"{prefix}.pdf",
+        content_type="application/pdf",
+        size_bytes=4,
+        sha256="0" * 64,
+        created_by=owner,
+    )
+    delivery = DigitalDelivery.objects.create(
+        organization=organization, order=order, order_item=item, asset=asset, download_limit=5
+    )
     return {
         "organization_id": organization.id,
         "store_id": store.id,
@@ -176,6 +205,8 @@ def build_graph(organization, owner, prefix):
         "address_id": address.id,
         "order_id": order.id,
         "method_id": method.id,
+        "asset_id": asset.id,
+        "delivery_id": delivery.id,
     }
 
 
@@ -263,6 +294,8 @@ class TenantIsolationTests(TestCase):
             "currency": "EUR",
             "items": [{"variant_id": str(b["variant_id"]), "quantity": 1}],
             "lines": [{"variant_id": str(b["variant_id"]), "quantity": 1}],
+            "action": "renew",
+            "download_limit": 1,
         }
 
     def foreign_query(self):

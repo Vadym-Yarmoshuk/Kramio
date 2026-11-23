@@ -323,7 +323,7 @@ Keep SaaS subscription billing separate from store customer payments.
 
 ## 3.13 Digital Delivery
 
-**Status:** v1.0 (step 5).
+**Status:** Done (step 5): versioned files in the private bucket, delivery on `order.paid`, signed links that expire after 5 minutes, download limits, access periods, download history, revocation. Delivery queue `commerce.digital_delivery`: v2 (handlers use `commerce.default`).
 
 Responsibilities:
 - Digital asset management.

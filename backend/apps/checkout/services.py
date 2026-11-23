@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
@@ -61,6 +62,15 @@ def shipping_method(store, code):
 def order_access_token(order):
     """Secret that lets the guest who placed an order view it. Derived, never stored."""
     return salted_hmac("checkout.order_access", str(order.id), algorithm="sha256").hexdigest()
+
+
+def order_page_url(order):
+    """The buyer's order status page. The access token is in the URL fragment, which
+    browsers never send to servers."""
+    return (
+        f"{settings.APP_BASE_URL}/store/{order.store_id}/order/{order.id}"
+        f"#token={order_access_token(order)}"
+    )
 
 
 def check_order_access(order, token):

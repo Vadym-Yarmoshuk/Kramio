@@ -24,5 +24,14 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // Runs first: it needs the test user's very first sign-in (no organization yet).
+    { name: 'onboarding', testMatch: /onboarding\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      testIgnore: /onboarding\.spec\.ts/,
+      dependencies: ['onboarding'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 });

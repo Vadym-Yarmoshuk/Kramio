@@ -11,9 +11,11 @@ import type {
   CheckoutOptions,
   CheckoutRequest,
   CheckoutResult,
+  DownloadLink,
   PatchedCartItemUpdateRequest,
   PaymentRetryRequest,
   PaymentSimulationRequest,
+  PublicDownload,
   PublicOrder,
   StorefrontProduct,
   StorefrontProductPage,
@@ -42,6 +44,29 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   }
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
+
+export const getStorefrontDownloadsRetrieveUrl = (token: string,) => {
+
+
+
+
+  return `/api/v1/storefront/downloads/${token}/`
+}
+
+/**
+ * @summary Download a file with a signed link
+ */
+export const storefrontDownloadsRetrieve = async (token: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+
+  return orvalFetch<Blob>(getStorefrontDownloadsRetrieveUrl(token),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getStorefrontStoresRetrieveUrl = (storeId: string,) => {
 
@@ -302,6 +327,58 @@ export const storefrontStoresOrdersRetrieve = async (storeId: string,
   {
     ...options,
     method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresOrdersDownloadsListUrl = (storeId: string,
+    orderId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/orders/${orderId}/downloads/`
+}
+
+/**
+ * @summary Files the buyer can download for an order
+ */
+export const storefrontStoresOrdersDownloadsList = async (storeId: string,
+    orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PublicDownload[]> => {
+
+  return orvalFetch<PublicDownload[]>(getStorefrontStoresOrdersDownloadsListUrl(storeId,orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresOrdersDownloadsLinkCreateUrl = (storeId: string,
+    orderId: string,
+    deliveryId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/orders/${orderId}/downloads/${deliveryId}/link/`
+}
+
+/**
+ * @summary A short-lived download link (each use counts as one download)
+ */
+export const storefrontStoresOrdersDownloadsLinkCreate = async (storeId: string,
+    orderId: string,
+    deliveryId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DownloadLink> => {
+
+  return orvalFetch<DownloadLink>(getStorefrontStoresOrdersDownloadsLinkCreateUrl(storeId,orderId,deliveryId),
+  {
+    ...options,
+    method: 'POST'
 
 
   }

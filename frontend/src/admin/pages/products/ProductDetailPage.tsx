@@ -21,6 +21,7 @@ import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import VariantsPanel from './VariantsPanel';
 import ImagesPanel from './ImagesPanel';
+import DigitalFilesPanel from './DigitalFilesPanel';
 
 function DetailsPanel({ product }: { product: Product }) {
   const { t } = useTranslation();
@@ -188,10 +189,12 @@ export default function ProductDetailPage() {
             <Tab label={t('products.tabs.details')} />
             <Tab label={t('products.tabs.variants')} />
             <Tab label={t('products.tabs.images')} />
+            {product.product_type === 'digital' && <Tab label={t('products.tabs.files')} />}
           </Tabs>
           {tab === 0 && <DetailsPanel key={product.updated_at} product={product} />}
           {tab === 1 && <VariantsPanel product={product} />}
           {tab === 2 && <ImagesPanel product={product} />}
+          {tab === 3 && product.product_type === 'digital' && <DigitalFilesPanel product={product} />}
         </Stack>
       )}
     </PageContainer>

@@ -20,6 +20,13 @@ STORAGE_ERRORS = (BotoCoreError, ClientError, OSError)
 def stream_object(*, storage_key, content_type, size_bytes, cache_control):
     """Stream a stored object. Raises one of STORAGE_ERRORS when storage fails."""
     body = get_private_object(storage_key)["Body"]
+    return stream_body(
+        body, content_type=content_type, size_bytes=size_bytes, cache_control=cache_control
+    )
+
+
+def stream_body(body, *, content_type, size_bytes, cache_control):
+    """Stream an object body that is already open; the body is closed at the end."""
 
     def chunks():
         try:

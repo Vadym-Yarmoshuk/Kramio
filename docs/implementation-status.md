@@ -162,15 +162,28 @@ Wynik (moduł `backend/apps/payments`):
 - **E2E:** zakup w storefroncie → płatność przez symulator → częściowy zwrot w panelu.
 - **Naprawa środowiska:** `celery-worker` i `celery-beat` miały osobne obrazy i po zmianie zależności działały na starym obrazie (worker nie startował od kroku 3, lokalnie bez wpływu na CI). Teraz Django i Celery używają jednego obrazu `kramio-backend:dev`. Zaległe zdarzenia outboxu dotarły po naprawie.
 
-Pozostaje (Pro): adapter prawdziwego operatora — czeka na decyzję D3.
+Pro (repozytorium `Kramio-pro`, 22.11.2026): adapter Stripe (Checkout Sessions: karta, BLIK, Przelewy24; weryfikacja podpisu webhooków; zwroty). Test na żywo w sandboxie Stripe: płatność kartą testową → webhook → zamówienie opłacone → częściowy zwrot. Rdzeń uruchamia moduł z innego repozytorium przez `compose.override.yaml` (PR #9).
 
 Testy po kroku 4: backend 173, frontend 54, e2e 7.
 
-### Krok 5 — dostawa cyfrowa (M8)
+### Krok 5 — dostawa cyfrowa (M8) — ukończony 22.11.2026
 
-- Pliki produktów cyfrowych w prywatnym buckecie.
-- Krótkotrwałe podpisane linki, limit pobrań, rejestr pobrań.
-- Dostawa po zdarzeniu `order.paid`.
+Wynik (moduł `backend/apps/digital`):
+
+- **Pliki produktu** (`DigitalAsset`) w prywatnym buckecie RustFS, z sumą SHA-256. Produkt może mieć kilka plików. Nowa wersja pliku zwiększa `version`, a kupujący pobierają odtąd nową wersję. Plik, który ktoś kupił, jest archiwizowany zamiast usunięcia: kupujący zachowują dostęp, nowi go nie dostają. Limit rozmiaru: `DIGITAL_MAX_FILE_MB` (200 MB, Nginx 210 MB tylko dla tych adresów).
+- **Zasady dostawy na plik:** limit pobrań (domyślnie 5) i okres dostępu w dniach (domyślnie 30). Puste pole oznacza brak limitu. Dostawa zapisuje kopię zasad, więc późniejsza zmiana nie zmienia tego, co sprzedano.
+- **Dostawa po `order.paid`** przez outbox (`digital.grant_deliveries`). Unikalna para (pozycja zamówienia, plik), więc powtórzone zdarzenie nic nie tworzy. Zdarzenie `digital.delivery.created` wysyła e-mail z linkiem do strony zamówienia.
+- **Pobieranie:** strona zamówienia kupującego (token w `#token=`) prosi o link podpisany przez `TimestampSigner`, ważny `DIGITAL_LINK_TTL_SECONDS` (300 s). Backend sprawdza link, opłacenie zamówienia, status, okres i limit pod blokadą wiersza, a potem przesyła plik strumieniowo (`attachment`, `no-store`). Awaria magazynu plików nie zużywa pobrania. Każde użycie linku liczy się jako pobranie.
+- **Rejestr pobrań** (`DownloadRecord`): data, wersja pliku, sieć klienta skrócona do /24 (IPv4) lub /48 (IPv6) i User-Agent.
+- **Odebranie dostępu:** pełny zwrot, anulowanie zamówienia albo decyzja sprzedawcy. Częściowy zwrot zachowuje dostęp. Sprzedawca może przywrócić dostęp albo odnowić dostawę (zeruje licznik i liczy okres od nowa).
+- **Panel:** zakładka „Pliki” produktu cyfrowego; karta „Dostawa cyfrowa” w zamówieniu z historią pobrań i przyciskiem „Wydaj brakujące pliki” (dla pliku dodanego po zakupie).
+- **Storefront:** sekcja „Twoje pliki” na stronie zamówienia.
+- **Bezpieczeństwo, sprawdzone mutacyjnie:** zakres tenanta, limit pobrań, wymóg opłacenia, ważność linku i okres dostępu. Nowe endpointy panelu są w teście izolacji.
+- **E2E:** sprzedawca dodaje plik → kupujący płaci przez symulator → pobiera plik → licznik w panelu. Test onboardingu jest teraz osobnym projektem Playwrighta, od którego zależą pozostałe testy (wcześniej zależał od kolejności plików).
+
+Ograniczenia v1.0: dostawa tylko dla zamówień ze storefrontu (zamówienie z panelu nie ma strony kupującego). Brak pobierania częściami (`Range`). Prawo odstąpienia od umowy dla treści cyfrowych (zgoda kupującego na natychmiastową dostawę) opisuje krok 8 i musi je sprawdzić prawnik.
+
+Testy po kroku 5: backend 195, frontend 55, e2e 8.
 
 ### Krok 6 — subskrypcje SaaS i panel operatora (M13, Pro)
 
@@ -197,6 +210,7 @@ Cały krok to moduł Pro. Rdzeń dostarcza tylko haki sprawdzania limitów z kro
 - README dla rekrutera: zrzuty ekranu lub GIF, diagram, link do demo, sekcja „kluczowe decyzje inżynierskie” (outbox, idempotencja, współbieżność, BFF, izolacja tenantów).
 - `CLAUDE.md` / `AGENTS.md` z konwencjami projektu dla agentów AI.
 - Wartości domyślne checkoutu opisane z zastrzeżeniem, że nie są poradą podatkową ani prawną.
+- Treści cyfrowe: zgoda kupującego na natychmiastową dostawę i utrata prawa odstąpienia od umowy (checkbox w checkoucie, tekst w e-mailu). Sprawdza prawnik.
 - Rdzeń: plik `LICENSE` (MIT). Pro: licencja komercyjna (EULA). Warunki licencji Pro i sprzedaży sprawdza prawnik.
 - Sprawdzenie zgodności licencji zależności z MIT i z dystrybucją komercyjną. Aktualizacja `THIRD_PARTY_NOTICES.md`.
 - Strona porównania Community / Pro w README z cenami obu wariantów licencji Pro i przyciskiem kontaktu Enterprise. `CHANGELOG.md` w obu repozytoriach.
@@ -246,7 +260,7 @@ Te funkcje nie są w zakresie v1.0:
 |---|---|---|---|
 | D1 | Licencja i widoczność kodu | Open core: publiczny rdzeń na MIT, płatne moduły „Pro” w prywatnym repozytorium. | **Podjęta 20.11.2026** (sekcja [Model dystrybucji](#model-dystrybucji-open-core-decyzja-20112026)) |
 | D2 | Moment założenia repozytorium git | Git od teraz, prywatnie. Publikacja rdzenia w kroku 10. | **Podjęta 20.11.2026** |
-| D3 | Dostawca płatności dla adaptera Pro | Stripe w trybie testowym. Obsługuje płatności sklepu i subskrypcje SaaS. | Odłożona. Musi zapaść przed adapterem Pro w kroku 4 i przed krokiem 6. |
+| D3 | Dostawca płatności dla adaptera Pro | Stripe w trybie testowym. Obsługuje płatności sklepu i subskrypcje SaaS. | **Podjęta 22.11.2026** (Stripe, sandbox) |
 | D4 | Serwer dla demo online | VPS z Docker Compose. Wymaganą pamięć RAM trzeba zmierzyć (Keycloak i RabbitMQ zużywają najwięcej). | Otwarta |
 
 ## Postęp według etapów
@@ -260,8 +274,8 @@ Te funkcje nie są w zakresie v1.0:
 | M5 — klienci i koszyki | Częściowo ukończony | Klienci, adresy, koszyk gościa (HttpOnly, hash tokenu, CSRF, wygaśnięcie po 30 dniach). v2: koszyk powiązany z kontem. |
 | M6 — zamówienia i checkout | Częściowo ukończony | Idempotentny checkout gościa, ponowne liczenie cen, rezerwacja, dostawa, VAT w cenie, regulamin, opcjonalny NIP, e-maile. Krok 4: wygasanie nieopłaconych zamówień, ponowienie płatności, e-mail o wysyłce. v2: realizacja z wielu magazynów, przesyłki. |
 | M7 — zdarzenia RabbitMQ | Częściowo ukończony | Outbox, dyspozytor, idempotentni odbiorcy, ponawianie, dead letter, czyszczenie. v2: `commerce.events` i monitoring kolejek. |
-| M8 — dostawa cyfrowa | Niewdrożony | v1.0: krok 5. |
-| M9 — płatności | Rdzeń ukończony | Krok 4: interfejs i rejestr dostawców, przelew, symulator, webhooki z deduplikacją, zwroty, ponowienie, wygasanie. Pro: adapter prawdziwego operatora (D3). |
+| M8 — dostawa cyfrowa | Ukończony | Krok 5: pliki w prywatnym buckecie z wersjami, dostawa po `order.paid`, podpisane linki, limity, okres dostępu, rejestr pobrań, odebranie dostępu. |
+| M9 — płatności | Rdzeń ukończony | Krok 4: interfejs i rejestr dostawców, przelew, symulator, webhooki z deduplikacją, zwroty, ponowienie, wygasanie. Pro: adapter Stripe. |
 | M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. Testy Vitest i Playwright (krok 1). |
 | M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
 | M12 — produkcja i demo | Częściowo ukończony | Krok 3: rate limiting, logi JSON, request ID, health checki. v1.0: `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
@@ -310,8 +324,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (22 listopada 2026 r.): krok 4 (płatności, rdzeń) ukończony na gałęzi `step-4-payments`. Kroki 2 i 3 są na `main` (PR #3, jeden commit), reguła Dependabota dla Pythona 3.14 (PR #4). Decyzja D3 (dostawca płatności) jest odłożona i blokuje adapter Pro.
+Ostatnia praca (22 listopada 2026 r.): krok 5 (dostawa cyfrowa) ukończony na gałęzi `step-5-digital-delivery`. Krok 4 i adapter Stripe w Pro są ukończone (test na żywo w sandboxie).
 
-**Następny krok:** krok 5 — dostawa cyfrowa (pliki produktów w prywatnym buckecie, krótkotrwałe podpisane linki, limit pobrań, rejestr pobrań, dostawa po `order.paid`).
+**Następny krok:** krok 6 — subskrypcje SaaS i panel operatora (moduł Pro, Stripe Billing).
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

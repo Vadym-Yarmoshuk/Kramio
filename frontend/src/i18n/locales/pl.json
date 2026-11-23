@@ -227,7 +227,8 @@
     "tabs": {
       "details": "Dane",
       "variants": "Warianty i ceny",
-      "images": "Zdjęcia"
+      "images": "Zdjęcia",
+      "files": "Pliki"
     }
   },
   "variants": {
@@ -459,5 +460,71 @@
     "done": "Zwrot zapisany",
     "providerFailed": "Operator płatności odrzucił zwrot: {{reason}}",
     "manualHint": "Przy przelewie odeślij pieniądze samodzielnie; tu zapisujesz zwrot."
+  },
+  "digitalFiles": {
+    "hint": "Kupujący dostają te pliki po opłaceniu zamówienia. Do 200 MB na plik.",
+    "upload": "Dodaj plik",
+    "uploading": "Wysyłanie…",
+    "uploaded": "Plik dodany.",
+    "replaced": "Nowa wersja dodana. Kupujący dostają teraz tę wersję.",
+    "empty": "Brak plików. Dopóki nie dodasz pliku, kupujący tego produktu nic nie dostaną.",
+    "noActiveFile": "Produkt jest w sprzedaży, ale nie ma aktywnego pliku.",
+    "file": "Plik",
+    "policy": "Zasady dostawy",
+    "buyers": "Kupujący",
+    "archived": "Zarchiwizowany",
+    "download": "Pobierz",
+    "newVersion": "Dodaj nową wersję",
+    "downloads_one": "{{count}} pobranie",
+    "downloads_few": "{{count}} pobrania",
+    "downloads_many": "{{count}} pobrań",
+    "downloads_other": "{{count}} pobrania",
+    "unlimitedDownloads": "Bez limitu pobrań",
+    "days_one": "Dostęp przez {{count}} dzień",
+    "days_few": "Dostęp przez {{count}} dni",
+    "days_many": "Dostęp przez {{count}} dni",
+    "days_other": "Dostęp przez {{count}} dnia",
+    "noExpiry": "Bez terminu",
+    "deleteConfirm": "Usunąć ten plik?",
+    "archiveConfirm": "Kupujący mają już ten plik. Plik zostanie zarchiwizowany: kupujący zachowają dostęp, nowi kupujący go nie dostaną.",
+    "editTitle": "Edytuj plik",
+    "name": "Nazwa",
+    "downloadLimit": "Limit pobrań",
+    "accessDays": "Okres dostępu (dni)",
+    "emptyMeansUnlimited": "Zostaw puste, aby nie ustawiać limitu.",
+    "policyHint": "Zmiany dotyczą nowych zamówień. Dotychczasowi kupujący zachowują kupione zasady."
+  },
+  "deliveries": {
+    "title": "Dostawa cyfrowa",
+    "grantMissing": "Wydaj brakujące pliki",
+    "noneYet": "Nie wydano plików. Dodaj plik do produktu, a potem wydaj brakujące pliki.",
+    "afterPayment": "Pliki są wydawane po opłaceniu zamówienia.",
+    "panelOrder": "Pliki są wydawane tylko dla zamówień ze sklepu.",
+    "available": "Dostępny",
+    "used": "Wykorzystano {{used}} z {{limit}} pobrań",
+    "usedUnlimited": "Pobrania: {{used}}",
+    "until": "do {{date}}",
+    "last": "ostatnio {{date}}",
+    "history": "Historia",
+    "historyTitle": "Pobrania: {{name}}",
+    "noDownloads": "Brak pobrań.",
+    "renew": "Odnów",
+    "revoke": "Odbierz dostęp",
+    "restore": "Przywróć",
+    "reasons": {
+      "not_paid": "Zamówienie nieopłacone",
+      "revoked": "Dostęp odebrany",
+      "expired": "Wygasł",
+      "limit_reached": "Limit wykorzystany"
+    }
+  },
+  "downloads": {
+    "title": "Twoje pliki",
+    "download": "Pobierz",
+    "left_one": "Pozostało {{count}} pobranie",
+    "left_few": "Pozostały {{count}} pobrania",
+    "left_many": "Pozostało {{count}} pobrań",
+    "left_other": "Pozostało {{count}} pobrania",
+    "until": "dostępne do {{date}}"
   }
 }

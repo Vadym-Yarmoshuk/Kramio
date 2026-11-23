@@ -1074,6 +1074,124 @@
                 }
             }
         },
+        "/api/v1/orders/{order_id}/digital-deliveries/": {
+            "get": {
+                "operationId": "orders_digital_deliveries_list",
+                "summary": "Digital deliveries of an order",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/DigitalDelivery"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "orders_digital_deliveries_create",
+                "summary": "Grant files that the paid order does not have yet (for example, added later)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/DigitalDelivery"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/{order_id}/mark-paid/": {
             "post": {
                 "operationId": "orders_mark_paid_create",
@@ -1958,6 +2076,137 @@
                 "responses": {
                     "204": {
                         "description": "No response body"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/digital-deliveries/{delivery_id}/": {
+            "get": {
+                "operationId": "orders_digital_deliveries_retrieve",
+                "summary": "A delivery with its download history",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "delivery_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DigitalDeliveryDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "orders_digital_deliveries_partial_update",
+                "summary": "Revoke, restore, or renew a delivery (renew resets the counter and period)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "delivery_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDeliveryActionRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDeliveryActionRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDeliveryActionRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DigitalDeliveryDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
                     },
                     "403": {
                         "content": {
@@ -2984,6 +3233,141 @@
                 }
             }
         },
+        "/api/v1/products/{product_id}/digital-assets/": {
+            "get": {
+                "operationId": "products_digital_assets_list",
+                "summary": "List a digital product's files",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "product_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "products"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/DigitalAsset"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "products_digital_assets_create",
+                "summary": "Upload a file for a digital product",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "product_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "products"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DigitalAssetUploadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DigitalAsset"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "A dependency (object storage) is unavailable"
+                    }
+                }
+            }
+        },
         "/api/v1/products/{product_id}/images/": {
             "get": {
                 "operationId": "products_images_list",
@@ -3270,6 +3654,280 @@
                             }
                         },
                         "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/products/digital-assets/{asset_id}/": {
+            "patch": {
+                "operationId": "products_digital_assets_partial_update",
+                "summary": "Rename a file, change its delivery policy, or archive it",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "asset_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "products"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDigitalAssetUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DigitalAsset"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "products_digital_assets_destroy",
+                "summary": "Delete a file nobody bought, or archive it (buyers keep access)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "asset_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "products"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DigitalAssetRemoved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/products/digital-assets/{asset_id}/file/": {
+            "get": {
+                "operationId": "products_digital_assets_file_retrieve",
+                "summary": "Download a file (members only)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "asset_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "products"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "The current version of the file"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "A dependency (object storage) is unavailable"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "products_digital_assets_file_create",
+                "summary": "Upload a new version of a file; buyers get the new version",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "asset_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "products"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DigitalAssetFileRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DigitalAsset"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "A dependency (object storage) is unavailable"
                     }
                 }
             }
@@ -3866,6 +4524,78 @@
                             }
                         },
                         "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/downloads/{token}/": {
+            "get": {
+                "operationId": "storefront_downloads_retrieve",
+                "summary": "Download a file with a signed link",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "The file"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "A dependency (object storage) is unavailable"
                     }
                 }
             }
@@ -4625,6 +5355,156 @@
                             }
                         },
                         "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/orders/{order_id}/downloads/": {
+            "get": {
+                "operationId": "storefront_stores_orders_downloads_list",
+                "summary": "Files the buyer can download for an order",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Order-Token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PublicDownload"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/orders/{order_id}/downloads/{delivery_id}/link/": {
+            "post": {
+                "operationId": "storefront_stores_orders_downloads_link_create",
+                "summary": "A short-lived download link (each use counts as one download)",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Order-Token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "delivery_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DownloadLink"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
                     }
                 }
             }
@@ -6916,6 +7796,441 @@
                     "revenue"
                 ]
             },
+            "DigitalAsset": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "product_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "original_filename": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "content_type": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "size_bytes": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "sha256": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "download_limit": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "access_days": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "delivery_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "access_days",
+                    "content_type",
+                    "created_at",
+                    "delivery_count",
+                    "download_limit",
+                    "id",
+                    "is_active",
+                    "name",
+                    "original_filename",
+                    "product_id",
+                    "sha256",
+                    "size_bytes",
+                    "updated_at",
+                    "version"
+                ]
+            },
+            "DigitalAssetFileRequest": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    }
+                },
+                "required": [
+                    "file"
+                ]
+            },
+            "DigitalAssetRemoved": {
+                "type": "object",
+                "properties": {
+                    "result": {
+                        "$ref": "#/components/schemas/DigitalAssetRemovedResultEnum"
+                    }
+                },
+                "required": [
+                    "result"
+                ]
+            },
+            "DigitalAssetRemovedResultEnum": {
+                "enum": [
+                    "deleted",
+                    "archived"
+                ],
+                "type": "string",
+                "description": "* `deleted` - deleted\n* `archived` - archived"
+            },
+            "DigitalAssetUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "download_limit": {
+                        "type": "integer",
+                        "maximum": 10000,
+                        "minimum": 1,
+                        "nullable": true
+                    },
+                    "access_days": {
+                        "type": "integer",
+                        "maximum": 3650,
+                        "minimum": 1,
+                        "nullable": true
+                    },
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "file"
+                ]
+            },
+            "DigitalDelivery": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "order_item_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "product_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "asset_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "asset_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "asset_version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DigitalDeliveryStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "revoked_reason": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "download_limit": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "downloads_used": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "downloads_left": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "unavailable_reason": {
+                        "nullable": true,
+                        "readOnly": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DownloadUnavailableReasonEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "last_download_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "asset_id",
+                    "asset_name",
+                    "asset_version",
+                    "created_at",
+                    "download_limit",
+                    "downloads_left",
+                    "downloads_used",
+                    "expires_at",
+                    "id",
+                    "last_download_at",
+                    "order_item_id",
+                    "product_name",
+                    "revoked_reason",
+                    "status",
+                    "unavailable_reason"
+                ]
+            },
+            "DigitalDeliveryActionEnum": {
+                "enum": [
+                    "revoke",
+                    "restore",
+                    "renew"
+                ],
+                "type": "string",
+                "description": "* `revoke` - revoke\n* `restore` - restore\n* `renew` - renew"
+            },
+            "DigitalDeliveryDetail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "order_item_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "product_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "asset_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "asset_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "asset_version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DigitalDeliveryStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "revoked_reason": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "download_limit": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "downloads_used": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "downloads_left": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "unavailable_reason": {
+                        "nullable": true,
+                        "readOnly": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DownloadUnavailableReasonEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "last_download_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "downloads": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DownloadRecord"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "asset_id",
+                    "asset_name",
+                    "asset_version",
+                    "created_at",
+                    "download_limit",
+                    "downloads",
+                    "downloads_left",
+                    "downloads_used",
+                    "expires_at",
+                    "id",
+                    "last_download_at",
+                    "order_item_id",
+                    "product_name",
+                    "revoked_reason",
+                    "status",
+                    "unavailable_reason"
+                ]
+            },
+            "DigitalDeliveryStatusEnum": {
+                "enum": [
+                    "active",
+                    "revoked"
+                ],
+                "type": "string",
+                "description": "* `active` - Active\n* `revoked` - Revoked"
+            },
+            "DownloadLink": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "expires_at",
+                    "url"
+                ]
+            },
+            "DownloadRecord": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "asset_version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "ip_network": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "user_agent": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "asset_version",
+                    "created_at",
+                    "id",
+                    "ip_network",
+                    "user_agent"
+                ]
+            },
+            "DownloadUnavailableReasonEnum": {
+                "enum": [
+                    "expired",
+                    "limit_reached",
+                    "not_paid",
+                    "revoked"
+                ],
+                "type": "string",
+                "description": "* `expired` - expired\n* `limit_reached` - limit_reached\n* `not_paid` - not_paid\n* `revoked` - revoked"
+            },
             "Error": {
                 "type": "object",
                 "description": "Error body for 4xx responses without field errors.",
@@ -7139,6 +8454,11 @@
                 ],
                 "type": "string",
                 "description": "* `invited` - Invited\n* `active` - Active\n* `suspended` - Suspended"
+            },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
             },
             "OnlinePaymentInstructions": {
                 "type": "object",
@@ -7867,6 +9187,39 @@
                     }
                 }
             },
+            "PatchedDeliveryActionRequest": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "$ref": "#/components/schemas/DigitalDeliveryActionEnum"
+                    }
+                }
+            },
+            "PatchedDigitalAssetUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "download_limit": {
+                        "type": "integer",
+                        "maximum": 10000,
+                        "minimum": 1,
+                        "nullable": true
+                    },
+                    "access_days": {
+                        "type": "integer",
+                        "maximum": 3650,
+                        "minimum": 1,
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "PatchedMembershipUpdateRequest": {
                 "type": "object",
                 "properties": {
@@ -8120,12 +9473,20 @@
                 "type": "object",
                 "properties": {
                     "result": {
-                        "$ref": "#/components/schemas/ResultEnum"
+                        "$ref": "#/components/schemas/PaymentSimulationResultEnum"
                     }
                 },
                 "required": [
                     "result"
                 ]
+            },
+            "PaymentSimulationResultEnum": {
+                "enum": [
+                    "succeeded",
+                    "failed"
+                ],
+                "type": "string",
+                "description": "* `succeeded` - succeeded\n* `failed` - failed"
             },
             "PaymentStatusEnum": {
                 "enum": [
@@ -8529,6 +9890,64 @@
                     "sku"
                 ]
             },
+            "PublicDownload": {
+                "type": "object",
+                "description": "What the buyer sees on the order page. No storage keys or internal IDs of assets.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "filename": {
+                        "type": "string"
+                    },
+                    "size_bytes": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "download_limit": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "downloads_left": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "unavailable_reason": {
+                        "nullable": true,
+                        "readOnly": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DownloadUnavailableReasonEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "download_limit",
+                    "downloads_left",
+                    "expires_at",
+                    "filename",
+                    "id",
+                    "name",
+                    "size_bytes",
+                    "unavailable_reason",
+                    "version"
+                ]
+            },
             "PublicOrder": {
                 "type": "object",
                 "properties": {
@@ -8752,14 +10171,6 @@
                 ],
                 "type": "string",
                 "description": "* `pending` - Pending\n* `succeeded` - Succeeded\n* `failed` - Failed"
-            },
-            "ResultEnum": {
-                "enum": [
-                    "succeeded",
-                    "failed"
-                ],
-                "type": "string",
-                "description": "* `succeeded` - succeeded\n* `failed` - failed"
             },
             "SelectOrganizationRequest": {
                 "type": "object",

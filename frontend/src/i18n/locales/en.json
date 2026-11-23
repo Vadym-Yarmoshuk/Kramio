@@ -221,7 +221,8 @@
     "tabs": {
       "details": "Details",
       "variants": "Variants and prices",
-      "images": "Images"
+      "images": "Images",
+      "files": "Files"
     }
   },
   "variants": {
@@ -453,5 +454,65 @@
     "done": "Refund recorded",
     "providerFailed": "The payment provider refused the refund: {{reason}}",
     "manualHint": "For bank transfers, send the money back yourself; this records the refund."
+  },
+  "digitalFiles": {
+    "hint": "Buyers get these files after payment. Up to 200 MB per file.",
+    "upload": "Upload file",
+    "uploading": "Uploading…",
+    "uploaded": "File uploaded.",
+    "replaced": "New version uploaded. Buyers now get this version.",
+    "empty": "No files yet. Buyers of this product will get nothing until you upload a file.",
+    "noActiveFile": "This product is on sale but has no active file.",
+    "file": "File",
+    "policy": "Delivery policy",
+    "buyers": "Buyers",
+    "archived": "Archived",
+    "download": "Download",
+    "newVersion": "Upload new version",
+    "downloads_one": "{{count}} download",
+    "downloads_other": "{{count}} downloads",
+    "unlimitedDownloads": "Unlimited downloads",
+    "days_one": "Access for {{count}} day",
+    "days_other": "Access for {{count}} days",
+    "noExpiry": "No expiry",
+    "deleteConfirm": "Delete this file?",
+    "archiveConfirm": "Buyers already have this file. It will be archived: they keep access, new buyers will not get it.",
+    "editTitle": "Edit file",
+    "name": "Name",
+    "downloadLimit": "Download limit",
+    "accessDays": "Access period (days)",
+    "emptyMeansUnlimited": "Leave empty for no limit.",
+    "policyHint": "Changes apply to new orders. Existing buyers keep the policy they bought."
+  },
+  "deliveries": {
+    "title": "Digital delivery",
+    "grantMissing": "Grant missing files",
+    "noneYet": "No files were delivered. Add a file to the product, then grant missing files.",
+    "afterPayment": "Files are delivered after payment.",
+    "panelOrder": "Files are delivered for storefront orders only.",
+    "available": "Available",
+    "used": "{{used}} of {{limit}} downloads used",
+    "usedUnlimited": "{{used}} downloads",
+    "until": "until {{date}}",
+    "last": "last {{date}}",
+    "history": "History",
+    "historyTitle": "Downloads: {{name}}",
+    "noDownloads": "No downloads yet.",
+    "renew": "Renew",
+    "revoke": "Revoke",
+    "restore": "Restore",
+    "reasons": {
+      "not_paid": "Order not paid",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "limit_reached": "Limit reached"
+    }
+  },
+  "downloads": {
+    "title": "Your downloads",
+    "download": "Download",
+    "left_one": "{{count}} download left",
+    "left_other": "{{count}} downloads left",
+    "until": "available until {{date}}"
   }
 }
