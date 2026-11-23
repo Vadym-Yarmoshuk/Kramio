@@ -229,6 +229,15 @@ Plan (do zrobienia: 7b i 7c):
 
 Testy po 7a: backend 210, frontend 56, e2e 9.
 
+**7b (Pro) — ukończony 23.11.2026**, gałąź `step-7-production` w `Kramio-pro`, folder `deploy/`:
+
+- **`compose.prod.yaml`:** jedna domena za Caddy (automatyczny TLS Let's Encrypt, przekierowanie HTTPS, HSTS); frontend zbudowany z modułami Pro jako pliki statyczne; gunicorn; Keycloak w trybie produkcyjnym pod `/auth` (realm z sekretami ze zmiennych środowiskowych, rejestracja i reset hasła wyłączone). Konsola Keycloak i realm `master` zwracają 404 publicznie; panele administracyjne (Keycloak, Django, Mailpit) tylko przez tunel SSH na `127.0.0.1`. Backend i Celery bez roota z `no-new-privileges`, limity pamięci, health checki, wymagane sekrety (`${VAR:?}`).
+- **`db-backup`:** `pg_dump` obu baz codziennie o 0:00 UTC, 7 ostatnich kopii, opcjonalnie kopia do S3; instrukcja odtwarzania.
+- **Rdzeń:** `DJANGO_SECURE_PROXY` (HTTPS za proxy) i `DJANGO_CSRF_TRUSTED_ORIGINS`.
+- **Sprawdzone lokalnie** (`DOMAIN=localhost`): logowanie kontem demo przez Keycloak, panel, zakup i pobranie e-booka, blokada ścieżek administracyjnych, nagłówki, kopie zapasowe. Zużycie pamięci całego stosu: ok. 2,3 GB, więc wystarczy VPS z 4 GB RAM.
+
+7c (wdrożenie demo) czeka na decyzję D4 (serwer i domena).
+
 ### Krok 8 — pakiet dla kupującego i portfolio (M14)
 
 - Dokumentacja głównie po angielsku, z polską wersją: Getting started, architektura, rozszerzanie.
@@ -287,7 +296,7 @@ Te funkcje nie są w zakresie v1.0:
 | D1 | Licencja i widoczność kodu | Open core: publiczny rdzeń na MIT, płatne moduły „Pro” w prywatnym repozytorium. | **Podjęta 20.11.2026** (sekcja [Model dystrybucji](#model-dystrybucji-open-core-decyzja-20112026)) |
 | D2 | Moment założenia repozytorium git | Git od teraz, prywatnie. Publikacja rdzenia w kroku 10. | **Podjęta 20.11.2026** |
 | D3 | Dostawca płatności dla adaptera Pro | Stripe w trybie testowym. Obsługuje płatności sklepu i subskrypcje SaaS. | **Podjęta 22.11.2026** (Stripe, sandbox) |
-| D4 | Serwer dla demo online | VPS z Docker Compose. Wymaganą pamięć RAM trzeba zmierzyć (Keycloak i RabbitMQ zużywają najwięcej). | Otwarta |
+| D4 | Serwer dla demo online | VPS z Docker Compose i 4 GB RAM (zmierzone zużycie stosu: ok. 2,3 GB), np. Hetzner CX22, oraz domena. | Odłożona 23.11.2026 (najpierw pakiet produkcyjny 7b) |
 
 ## Postęp według etapów
 
@@ -350,8 +359,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`. Kroki 1–6 są na `main` (rdzeń i Pro).
+Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`, krok 7b (pakiet produkcyjny) na gałęzi `step-7-production` w `Kramio-pro`. Kroki 1–6 są na `main` (rdzeń i Pro).
 
-**Następny krok:** krok 7b (Pro: `compose.prod.yaml`, kopie bazy) i 7c (wdrożenie demo; decyzja D4).
+**Następny krok:** krok 8 — pakiet dla kupującego i portfolio (dokumentacja, zmiana marki, licencje). Krok 7c (wdrożenie demo) po decyzji D4.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

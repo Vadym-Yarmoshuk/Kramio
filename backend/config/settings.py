@@ -19,6 +19,16 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 USE_X_FORWARDED_HOST = True
+# Behind a TLS-terminating proxy (Caddy, a load balancer): trust its X-Forwarded-Proto, so
+# Django sees HTTPS requests as secure (CSRF origin checks, secure cookies, redirects).
+# Enable only when the proxy always sets the header; clients cannot reach Django directly.
+if os.getenv("DJANGO_SECURE_PROXY", "0") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
