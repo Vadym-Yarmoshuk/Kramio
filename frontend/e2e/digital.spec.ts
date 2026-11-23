@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { apiPost, csrfToken, signIn } from './merchant';
+import { apiPost, csrfToken, newOrganization, signIn } from './merchant';
 
 const FILE_CONTENT = 'Kramio e2e guide: digital delivery works.';
 
@@ -9,6 +9,7 @@ test('a buyer pays for a digital product and downloads the file', async ({ page,
   await signIn(page);
   const csrf = await csrfToken(page);
   const suffix = Date.now().toString(36);
+  await newOrganization(page.request, csrf, suffix);
   const store = await apiPost<{ id: string }>(page.request, csrf, '/api/v1/stores/', {
     name: `E2E books ${suffix}`,
     status: 'active',

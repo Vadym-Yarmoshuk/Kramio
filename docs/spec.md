@@ -358,7 +358,7 @@ Responsibilities:
 
 ## 3.16 Subscriptions
 
-**Status:** v1.0 (step 6, milestone M13, **Pro**), together with a platform operator panel. The Core provides only the limit-check hooks. This module is what makes the project a SaaS template rather than a single store.
+**Status:** Done in **Pro** (step 6, milestone M13): plans and limits in the database, operator limit overrides, Stripe Billing (Checkout, customer portal, webhooks) and a platform operator panel with suspension and an audit log. The Core provides only the limit-check hooks and the platform operator role. This module is what makes the project a SaaS template rather than a single store.
 
 Responsibilities:
 - SaaS subscription plans.

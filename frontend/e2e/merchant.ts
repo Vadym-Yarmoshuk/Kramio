@@ -32,3 +32,15 @@ export async function csrfToken(page: Page): Promise<string> {
   const response = await page.request.get('/api/v1/identity/auth/csrf/');
   return ((await response.json()) as { csrfToken: string }).csrfToken;
 }
+
+/**
+ * A fresh organization for one test, selected in the merchant's session. Tests do not
+ * share stores or products, and plan limits (Pro) apply per organization.
+ */
+export async function newOrganization(request: APIRequestContext, csrf: string, suffix: string): Promise<string> {
+  const organization = await apiPost<{ id: string }>(request, csrf, '/api/v1/organizations/', {
+    name: `E2E ${suffix}`,
+    slug: `e2e-${suffix}`,
+  });
+  return organization.id;
+}

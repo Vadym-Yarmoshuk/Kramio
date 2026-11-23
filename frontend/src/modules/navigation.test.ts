@@ -45,6 +45,15 @@ describe('buildNavigation', () => {
     expect(summary(buildNavigation(sections, items, () => false, t))).toEqual(['# Sales', 'orders', '---', '# Settings', 'stores']);
   });
 
+  it('shows platform-only pages to platform operators only', () => {
+    const items: ModuleNavigationItem[] = [
+      { id: 'operator', titleKey: 'operator.nav', href: '/operator', section: 'operator.section', platformOnly: true },
+    ];
+
+    expect(summary(buildNavigation(sections, items, allowAll, t))).not.toContain('operator');
+    expect(summary(buildNavigation(sections, items, allowAll, t, true))).toContain('operator');
+  });
+
   it('translates module labels', () => {
     const items: ModuleNavigationItem[] = [{ id: 'billing', titleKey: 'billing.nav', href: '/billing', section: 'sales' }];
     const page = buildNavigation(sections, items, allowAll, t).find((item) => item.kind === 'page' && item.id === 'billing');

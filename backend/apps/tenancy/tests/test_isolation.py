@@ -34,6 +34,7 @@ from backend.apps.catalog.models import (
 )
 from backend.apps.checkout.models import ShippingMethod
 from backend.apps.digital.models import DigitalAsset, DigitalDelivery
+from backend.apps.extensions.base import extension_configs
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.stores.models import Store
@@ -322,10 +323,17 @@ class TenantIsolationTests(TestCase):
                 elif isinstance(pattern, URLPattern):
                     yield prefix + str(pattern.pattern), pattern.name
 
+        # Extensions test the isolation of their own endpoints (docs/extensions.md).
+        extension_prefixes = tuple(
+            f"api/v1/{config.get_api_prefix()}/"
+            for config in extension_configs()
+            if config.api_urls
+        )
         panel_names = {
             name
             for route, name in walk(get_resolver())
-            if route.startswith("api/v1/") and not route.startswith(NOT_PANEL_PREFIXES)
+            if route.startswith("api/v1/")
+            and not route.startswith(NOT_PANEL_PREFIXES + extension_prefixes)
         }
         covered = {endpoint.name for endpoint in ENDPOINTS} | set(NOT_TENANT_SCOPED)
         self.assertEqual(

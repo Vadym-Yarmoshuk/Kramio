@@ -22,6 +22,8 @@ export interface ModuleNavigationItem {
   section: CoreSection | (string & {});
   /** Hide the item from members without this permission. */
   permission?: Permission;
+  /** Show the item only to platform operators (Root or the `Admin` group), not to merchants. */
+  platformOnly?: boolean;
 }
 
 export interface StoreSettingsTabProps {

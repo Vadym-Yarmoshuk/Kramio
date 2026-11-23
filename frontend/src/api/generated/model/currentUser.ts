@@ -11,5 +11,6 @@ export interface CurrentUser {
   email: string;
   display_name: string;
   is_superuser: boolean;
+  is_platform_operator: boolean;
   groups: string[];
 }
