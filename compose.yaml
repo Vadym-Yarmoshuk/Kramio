@@ -81,6 +81,8 @@ services:
     command: uv run --no-sync celery -A config worker --loglevel=INFO --concurrency=2 -Q commerce.default,commerce.outbox,commerce.notifications
     environment: &celery-environment
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-change-me}
+      # Same mode as the backend: with DEBUG off, settings refuse the development defaults below.
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       EMAIL_HOST: ${EMAIL_HOST:-mailpit}
       EMAIL_PORT: ${EMAIL_PORT:-1025}
