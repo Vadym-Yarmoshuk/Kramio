@@ -44,7 +44,12 @@ format:
 typecheck:
     {{backend}} mypy backend
     {{backend}} python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.yaml
+    just api-types-check
     {{frontend}} npm run typecheck
+
+# Fail when frontend/openapi.json does not match the code (CI runs the same check).
+api-types-check:
+    docker compose run --rm --no-deps -e KRAMIO_EXTENSIONS= -e KRAMIO_EXTENSIONS_REQUIREMENTS= -v {{quote(justfile_directory() + ":/work")}} backend sh -c 'set -e; uv run --no-sync python manage.py spectacular --validate --fail-on-warn --format openapi-json --file /tmp/openapi.json; if ! cmp -s /tmp/openapi.json /work/frontend/openapi.json; then echo API changed, run just api-types and commit the result. >&2; exit 1; fi'
 
 # Run backend (pytest on PostgreSQL) and frontend (Vitest) tests. Extra args go to pytest.
 test *args:
