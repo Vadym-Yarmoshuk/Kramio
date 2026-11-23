@@ -327,7 +327,13 @@ def request_refund(order: Order, *, amount: Decimal, reason: str, actor: Any) ->
         result = RefundResult(succeeded=False, failure_reason=str(exc))
     except Exception as exc:  # noqa: BLE001 - a provider outage must not lose the refund row
         logger.exception("Refund failed at the provider", extra={"refund_id": str(refund.id)})
-        result = RefundResult(succeeded=False, failure_reason=f"Provider error: {exc}"[:255])
+        # Merchants see this text; the provider's message (which can describe the
+        # platform's account) stays in the server log above.
+        result = RefundResult(
+            succeeded=False,
+            failure_reason=f"The payment provider refused the refund ({type(exc).__name__}). "
+            "The platform team can see the details in the server log."[:255],
+        )
 
     with transaction.atomic():
         locked = Order.objects.select_for_update().get(pk=order.pk)

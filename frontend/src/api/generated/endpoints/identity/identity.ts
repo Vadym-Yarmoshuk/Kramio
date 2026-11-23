@@ -7,6 +7,7 @@
  */
 import type {
   CurrentUser,
+  Logout,
   OrganizationChoice,
   OrganizationsResponse,
   SelectOrganizationRequest
@@ -43,11 +44,12 @@ export const getIdentityAuthLogoutCreateUrl = () => {
 }
 
 /**
- * @summary End the application session
+ * Ends the Django session and returns the Keycloak logout URL. Without the second step, Keycloak's single sign-on would sign the next person in on a shared device.
+ * @summary End the application session; the browser then opens logout_url
  */
-export const identityAuthLogoutCreate = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const identityAuthLogoutCreate = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<Logout> => {
 
-  return orvalFetch<void>(getIdentityAuthLogoutCreateUrl(),
+  return orvalFetch<Logout>(getIdentityAuthLogoutCreateUrl(),
   {
     ...options,
     method: 'POST'

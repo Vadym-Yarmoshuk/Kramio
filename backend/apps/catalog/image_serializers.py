@@ -1,10 +1,13 @@
+import io
 from pathlib import Path
 
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework import serializers
 
+from backend.apps.catalog.media import IMAGE_FORMATS as IMAGE_CONTENT_TYPES
 from backend.apps.catalog.models import ProductImage
 
 
@@ -28,12 +31,34 @@ class ProductImageUploadSerializer(serializers.Serializer):
         if image_format not in {"PNG", "JPEG", "WEBP"}:
             raise serializers.ValidationError("Only PNG, JPEG, and WebP images are supported.")
         value.seek(0)
+        clean, width, height = strip_metadata(value, image_format)
         self.context["image_metadata"] = {
             "format": image_format,
             "width": width,
             "height": height,
         }
-        return value
+        return clean
+
+
+def strip_metadata(uploaded, image_format):
+    """Re-encode an image without EXIF/XMP/comments (they can hold GPS positions and
+    camera details, and storefront images are public). The EXIF orientation is applied
+    to the pixels first; the colour profile is kept. Animated images keep their first
+    frame. Returns (file, width, height)."""
+    with Image.open(uploaded) as source:
+        icc_profile = source.info.get("icc_profile")
+        image = ImageOps.exif_transpose(source)
+        if image_format == "JPEG" and image.mode not in ("RGB", "L", "CMYK"):
+            image = image.convert("RGB")
+        options: dict = {"icc_profile": icc_profile} if icc_profile else {}
+        if image_format in ("JPEG", "WEBP"):
+            options["quality"] = 90
+        buffer = io.BytesIO()
+        image.save(buffer, format=image_format, optimize=True, **options)
+        width, height = image.size
+    _, content_type = IMAGE_CONTENT_TYPES[image_format]
+    clean = SimpleUploadedFile(uploaded.name, buffer.getvalue(), content_type=content_type)
+    return clean, width, height
 
 
 class ProductImageSerializer(serializers.ModelSerializer):

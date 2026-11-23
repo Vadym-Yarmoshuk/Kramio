@@ -38,7 +38,8 @@ _SALT = "payments.fake_online.webhook"
 
 
 def sign(body: bytes) -> str:
-    return "sha256=" + salted_hmac(_SALT, body.decode("utf-8"), algorithm="sha256").hexdigest()
+    # Signs the raw bytes, so any body (also not UTF-8) gets a signature to compare.
+    return "sha256=" + salted_hmac(_SALT, body, algorithm="sha256").hexdigest()
 
 
 def event_body(payment: Payment, result: str) -> dict[str, str]:
@@ -72,6 +73,9 @@ class FakeOnlineProvider(PaymentProvider):
         return payment.created_at + timedelta(hours=settings.ONLINE_PAYMENT_TIMEOUT_HOURS)
 
     def parse_webhook(self, request: HttpRequest) -> list[ProviderEvent]:
+        # Defense in depth: the simulator accepts nothing outside development.
+        if not config.fake_payments_enabled():
+            raise InvalidWebhook("The payment simulator is disabled.")
         signature = request.headers.get(SIGNATURE_HEADER, "")
         if not hmac.compare_digest(signature, sign(request.body)):
             raise InvalidWebhook("Invalid signature.")

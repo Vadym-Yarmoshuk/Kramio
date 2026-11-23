@@ -923,6 +923,8 @@ The digital fulfillment workflow must be independent of the physical shipment wo
 
 # 9. SECURITY REQUIREMENTS
 
+**Status:** Reviewed before publication (step 9, 2026-11-23). Current model, review results and known limits: [security.md](security.md).
+
 ## Authentication
 - OIDC Authorization Code Flow.
 - PKCE.

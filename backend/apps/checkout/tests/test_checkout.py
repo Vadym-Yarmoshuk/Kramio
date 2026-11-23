@@ -231,6 +231,16 @@ class CheckoutTests(TestCase):
         order = Order.objects.get(pk=accepted.json()["order"]["id"])
         self.assertIsNotNone(order.digital_delivery_consent_at)
 
+    @override_settings(CHECKOUT_MAX_UNITS_PER_ORDER=2)
+    def test_one_order_cannot_reserve_more_than_the_item_cap(self):
+        self.add(self.variant, quantity=3)
+
+        response = self.place()
+
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn("items", response.json())
+        self.assertFalse(Order.objects.exists())
+
     def test_physical_orders_need_no_digital_consent(self):
         self.add(self.variant)
         response = self.place()

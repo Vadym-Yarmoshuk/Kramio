@@ -361,7 +361,8 @@
         "/api/v1/identity/auth/logout/": {
             "post": {
                 "operationId": "identity_auth_logout_create",
-                "summary": "End the application session",
+                "description": "Ends the Django session and returns the Keycloak logout URL. Without the second step, Keycloak's single sign-on would sign the next person in on a shared device.",
+                "summary": "End the application session; the browser then opens logout_url",
                 "tags": [
                     "identity"
                 ],
@@ -371,8 +372,15 @@
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "No response body"
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Logout"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -2519,6 +2527,16 @@
                             }
                         },
                         "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
                     }
                 }
             }
@@ -8443,6 +8461,19 @@
                     "id",
                     "invitation_url",
                     "role"
+                ]
+            },
+            "Logout": {
+                "type": "object",
+                "properties": {
+                    "logout_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Open this URL to end the Keycloak session too (OIDC RP-initiated logout)."
+                    }
+                },
+                "required": [
+                    "logout_url"
                 ]
             },
             "ManageableMemberStatusEnum": {

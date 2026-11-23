@@ -95,9 +95,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       },
       can: (permission) => can(organization?.role, permission),
       logout: async () => {
-        await api('/api/v1/identity/auth/logout/', { method: 'POST' });
+        // Ends the Django session, then Keycloak's single sign-on session (which redirects to /sign-in).
+        const { logout_url: logoutUrl } = await api<{ logout_url: string }>('/api/v1/identity/auth/logout/', { method: 'POST' });
         queryClient.clear();
-        window.location.assign('/sign-in');
+        window.location.assign(logoutUrl);
       },
     }),
     [user, userQuery.isPending, organizationsQuery.isPending, organizations, organization, stores, store, selectMutation, queryClient],

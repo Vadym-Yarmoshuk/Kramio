@@ -45,6 +45,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Inter font (SIL Open Font License 1.1)
+
+The Inter typeface by Rasmus Andersson is bundled through the `@fontsource/inter` npm
+package (served from the application, not from Google). License:
+<https://github.com/rsms/inter/blob/master/LICENSE.txt>. The OFL allows bundling the font
+with software, also commercially; the font itself may not be sold on its own.
+
 ## Dependencies
 
 npm and Python dependencies keep their own licenses inside their packages

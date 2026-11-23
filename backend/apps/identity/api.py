@@ -1,3 +1,6 @@
+from urllib.parse import urlencode
+
+from django.conf import settings
 from django.contrib.auth import logout
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
@@ -136,9 +139,34 @@ def csrf_token(request):
     return JsonResponse({"csrfToken": get_token(request)})
 
 
-@extend_schema(request=None, responses={204: None}, summary="End the application session")
+class LogoutSerializer(serializers.Serializer):
+    logout_url = serializers.URLField(
+        help_text="Open this URL to end the Keycloak session too (OIDC RP-initiated logout)."
+    )
+
+
+def keycloak_logout_url(id_token: str | None) -> str:
+    params = {
+        "client_id": settings.OIDC_RP_CLIENT_ID,
+        "post_logout_redirect_uri": f"{settings.APP_BASE_URL}/sign-in",
+    }
+    if id_token:
+        params["id_token_hint"] = id_token
+    return f"{settings.KEYCLOAK_ISSUER}/protocol/openid-connect/logout?{urlencode(params)}"
+
+
+@extend_schema(
+    request=None,
+    responses={200: LogoutSerializer},
+    summary="End the application session; the browser then opens logout_url",
+    description=(
+        "Ends the Django session and returns the Keycloak logout URL. Without the second "
+        "step, Keycloak's single sign-on would sign the next person in on a shared device."
+    ),
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
+    id_token = request.session.get("oidc_id_token")
     logout(request)
-    return Response(status=status.HTTP_204_NO_CONTENT)
+    return Response({"logout_url": keycloak_logout_url(id_token)})

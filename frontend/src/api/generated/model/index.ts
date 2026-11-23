@@ -52,6 +52,7 @@ export * from './invitationAccepted.ts';
 export * from './invitationAcceptRequest.ts';
 export * from './invitationCreated.ts';
 export * from './invitationCreateRequest.ts';
+export * from './logout.ts';
 export * from './manageableMemberStatusEnum.ts';
 export * from './markPaidRequest.ts';
 export * from './member.ts';

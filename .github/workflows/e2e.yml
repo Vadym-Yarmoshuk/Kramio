@@ -60,4 +60,4 @@ jobs:
           retention-days: 7
       - name: Show service logs
         if: failure()
-        run: docker compose logs --tail=200 backend keycloak frontend nginx
+        run: docker compose logs --tail=200 backend celery-worker celery-beat keycloak frontend nginx
