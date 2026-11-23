@@ -132,6 +132,10 @@ def product_detail(request, product_id):
 
     serializer = ProductSerializer(product, data=request.data, partial=True, context=context)
     serializer.is_valid(raise_exception=True)
+    # Archived products do not count against plan limits; bringing one back does.
+    new_status = serializer.validated_data.get("status", product.status)
+    if product.status == Product.Status.ARCHIVED and new_status != Product.Status.ARCHIVED:
+        enforce_limit(tenant.organization, Resource.PRODUCTS)
     try:
         with transaction.atomic():
             product = serializer.save()

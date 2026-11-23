@@ -115,6 +115,7 @@ Pro is not on sale yet. **Enterprise** (custom work, support contracts): contact
 - [Architecture](docs/architecture.md) and [events and outbox](docs/events-outbox.md)
 - [Extending Kramio](docs/extensions.md): tenancy helpers, modules, payment providers
 - [Guides](docs/README.md): rebranding, checkout defaults, deployment
+- [Security](docs/security.md): security model, review results, known limits
 - [Project status and plan](docs/implementation-status.md) (Polish)
 - [Changelog](CHANGELOG.md)
 

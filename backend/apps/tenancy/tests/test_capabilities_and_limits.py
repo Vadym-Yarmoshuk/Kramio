@@ -2,6 +2,7 @@ from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from backend.apps.accounts.models import User
+from backend.apps.catalog.models import Product
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.capabilities import (
@@ -112,3 +113,41 @@ class LimitTests(TestCase):
             format="json",
         )
         self.assertEqual(calls, [Resource.PRODUCTS, Resource.MEMBERS])
+
+    def test_bringing_back_archived_products_and_suspended_members_is_limited(self):
+        def no_more(organization, resource):
+            raise LimitExceeded(resource, limit=0)
+
+        store = Store.objects.get(slug="first")
+        product = Product.objects.create(
+            organization=self.org,
+            store=store,
+            name="Old",
+            slug="old",
+            status=Product.Status.ARCHIVED,
+            created_by=self.user,
+        )
+        other = User.objects.create_user(email="other@example.com", password="x")
+        member = Membership.objects.create(
+            organization=self.org, user=other, role=Membership.Role.SALES, status="suspended"
+        )
+        register_limit_checker(no_more)
+        self.addCleanup(unregister_limit_checker, no_more)
+
+        unarchive = self.client.patch(
+            f"/api/v1/products/{product.id}/", {"status": "active"}, format="json"
+        )
+        restore = self.client.patch(
+            f"/api/v1/organizations/{self.org.id}/members/{member.id}/",
+            {"status": "active"},
+            format="json",
+        )
+        rename = self.client.patch(
+            f"/api/v1/products/{product.id}/", {"name": "Still archived"}, format="json"
+        )
+
+        self.assertEqual((unarchive.status_code, restore.status_code), (403, 403))
+        self.assertEqual(rename.status_code, 200)  # editing an archived product is fine
+        product.refresh_from_db()
+        member.refresh_from_db()
+        self.assertEqual((product.status, member.status), ("archived", "suspended"))

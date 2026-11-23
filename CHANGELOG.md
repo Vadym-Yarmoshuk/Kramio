@@ -26,6 +26,21 @@ All notable changes to the Kramio Core. The format follows
 - Documentation: getting started, guides (rebranding, checkout defaults, deployment),
   Polish README, `AGENTS.md`; MIT `LICENSE` and a dependency license review.
 
+### Security
+
+- Sign-out ends the Keycloak session too (RP-initiated logout); sessions last 12 hours.
+- Production refuses the public development defaults (database password, OIDC secret,
+  storage key, broker URL).
+- Uploaded images are re-encoded without EXIF/GPS metadata.
+- Invitations: rate limit and a daily cap per organization.
+- Plan limits apply when archived products or suspended members are restored.
+- At most 50 items per storefront order; daily purge of unused guest carts.
+- The payment simulator's webhook is refused when the simulator is off and no longer
+  fails on non-UTF-8 bodies; provider error details stay in the server log.
+- Security headers in the development proxy; the Inter font is bundled instead of being
+  loaded from Google Fonts.
+- `docs/security.md`: security model, review results and known limits.
+
 ### Changed
 
 - Product name: Kramio (display names; technical identifiers keep `commerce`).

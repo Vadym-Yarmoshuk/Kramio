@@ -219,6 +219,13 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
     lines = cart_lines(locked_cart, strict=True)
     if not lines:
         raise CheckoutError("Your cart is empty.", status=409)
+    # Unpaid orders reserve stock; a cap keeps one order from holding all of it.
+    if sum(line.quantity for line in lines) > settings.CHECKOUT_MAX_UNITS_PER_ORDER:
+        raise CheckoutError(
+            f"One order can contain at most {settings.CHECKOUT_MAX_UNITS_PER_ORDER} items. "
+            "Contact the store for larger orders.",
+            field="items",
+        )
     items_total = sum((line.unit_price * line.quantity for line in lines), start=Decimal("0"))
 
     requires_shipping = any(line.product.product_type == "physical" for line in lines)

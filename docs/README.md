@@ -11,6 +11,7 @@
 | [Rebranding](guides/rebranding.md) | Your product name, logo, colours and identifiers |
 | [Checkout defaults](guides/checkout-defaults.md) | VAT, shipping, payment and consumer-law settings |
 | [Deployment](guides/deployment.md) | Production options |
+| [Security](security.md) | Security model, review results, known limits |
 | [Specification](spec.md) | Target scope and status of every area |
 | [Implementation status](implementation-status.md) | Plan, decisions and progress (Polish) |
 | [SSO example](example_sso.md) | Keycloak federation notes |

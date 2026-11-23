@@ -2,6 +2,7 @@ import hashlib
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -86,6 +87,7 @@ def organizations(request):
     )
 
 
+@rate_limit("sensitive")
 @extend_schema(
     methods=["GET"],
     responses={200: InvitationSerializer(many=True), **errors(403)},
@@ -94,7 +96,7 @@ def organizations(request):
 @extend_schema(
     methods=["POST"],
     request=InvitationCreateSerializer,
-    responses={201: InvitationCreatedSerializer, **errors(400, 403, 409)},
+    responses={201: InvitationCreatedSerializer, **errors(400, 403, 409, 429)},
     summary="Invite a member by email",
 )
 @api_view(["GET", "POST"])
@@ -148,6 +150,16 @@ def organization_invitations(request, organization_id):
         )
 
     enforce_limit(membership.organization, Resource.MEMBERS)
+    # Invitation emails carry the organization's name: cap them, so a new organization
+    # cannot use the platform's mail domain to send bulk messages.
+    sent_today = Invitation.objects.filter(
+        organization_id=organization_id, created_at__gte=timezone.now() - timedelta(days=1)
+    ).count()
+    if sent_today >= settings.INVITATIONS_PER_DAY:
+        return Response(
+            {"detail": "Too many invitations today. Try again tomorrow."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     now = timezone.now()
@@ -285,6 +297,12 @@ def update_organization_member(request, organization_id, membership_id):
 
     serializer = MembershipUpdateSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
+    # Suspended members do not count against plan limits; restoring one does.
+    if (
+        member.status != Membership.Status.ACTIVE
+        and serializer.validated_data.get("status") == Membership.Status.ACTIVE
+    ):
+        enforce_limit(member.organization, Resource.MEMBERS)
     for field, value in serializer.validated_data.items():
         setattr(member, field, value)
     member.save(update_fields=(*serializer.validated_data.keys(), "updated_at"))

@@ -122,6 +122,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True
+# Panel sessions end after 12 hours; signing in again is silent while Keycloak's session lasts.
+SESSION_COOKIE_AGE = int(os.getenv("SESSION_COOKIE_AGE", str(12 * 60 * 60)))
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_NAME = os.getenv(
@@ -149,7 +151,8 @@ OIDC_PKCE_CODE_CHALLENGE_METHOD = "S256"
 OIDC_USE_NONCE = True
 OIDC_CREATE_USER = True
 OIDC_STORE_ACCESS_TOKEN = False
-OIDC_STORE_ID_TOKEN = False
+# Kept in the server-side session only, as the id_token_hint for logout at Keycloak.
+OIDC_STORE_ID_TOKEN = True
 OIDC_AUTHENTICATION_CALLBACK_URL = "oidc_authentication_callback"
 LOGIN_REDIRECT_URL = "/"
 LOGIN_REDIRECT_URL_FAILURE = "/?login=failed"
@@ -181,6 +184,9 @@ else:
 TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
 
 # Per client IP, for endpoints decorated with backend.apps.security.ratelimit.rate_limit.
+# Invitation emails one organization may send per 24 hours (anti-abuse).
+INVITATIONS_PER_DAY = int(os.getenv("INVITATIONS_PER_DAY", "50"))
+
 RATE_LIMITS = {
     "storefront_write": os.getenv("RATE_LIMIT_STOREFRONT_WRITE", "120/min"),
     "checkout": os.getenv("RATE_LIMIT_CHECKOUT", "10/min"),
@@ -290,6 +296,8 @@ CELERY_BEAT_SCHEDULE = {
     "purge-outbox": {"task": "events.purge_outbox", "schedule": 60 * 60},
     # Cancel unpaid checkout orders after their payment deadline and release their stock.
     "expire-unpaid-orders": {"task": "payments.expire_unpaid_orders", "schedule": 60 * 60},
+    # Delete expired, empty and old converted guest carts.
+    "purge-carts": {"task": "carts.purge", "schedule": 24 * 60 * 60},
 }
 
 # Simulated online payment gateway for local development only. Never enable in production.
@@ -299,6 +307,8 @@ CHECKOUT_FAKE_PAYMENTS = os.getenv("CHECKOUT_FAKE_PAYMENTS", "1" if DEBUG else "
 # bank transfer = the store's due days + this grace; online providers = this timeout.
 BANK_TRANSFER_GRACE_DAYS = int(os.getenv("BANK_TRANSFER_GRACE_DAYS", "2"))
 ONLINE_PAYMENT_TIMEOUT_HOURS = int(os.getenv("ONLINE_PAYMENT_TIMEOUT_HOURS", "24"))
+# Items in one storefront order (unpaid orders reserve stock).
+CHECKOUT_MAX_UNITS_PER_ORDER = int(os.getenv("CHECKOUT_MAX_UNITS_PER_ORDER", "50"))
 
 # Digital delivery: largest file a merchant may upload (keep Nginx client_max_body_size
 # for the digital-assets URLs above it) and how long a signed download link works.
@@ -352,3 +362,22 @@ LOGGING = {
         "django.server": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
+
+# Production must not run with the public development defaults from this file or
+# compose.yaml. Only the names are reported, never the values.
+if not DEBUG:
+    _development_defaults = {
+        "POSTGRES_PASSWORD": (DATABASES["default"]["PASSWORD"], "commerce-local-only"),
+        "OIDC_CLIENT_SECRET": (OIDC_RP_CLIENT_SECRET, "local-development-only-client-secret"),
+        "OBJECT_STORAGE_SECRET_KEY": (OBJECT_STORAGE_SECRET_KEY, "local-storage-secret-change"),
+        "CELERY_BROKER_URL": (CELERY_BROKER_URL, "amqp://guest:guest@localhost:5672//"),
+        "DJANGO_SECRET_KEY": (SECRET_KEY, "local-only-change-me"),
+    }
+    _unsafe = sorted(
+        name for name, (value, default) in _development_defaults.items() if value == default
+    )
+    if _unsafe:
+        raise ImproperlyConfigured(
+            "Production settings use public development defaults; set real values for: "
+            + ", ".join(_unsafe)
+        )

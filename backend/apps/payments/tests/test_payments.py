@@ -288,12 +288,17 @@ class RefundTests(PaymentTestCase):
         order, _ = self.place()
         self.pay(order)
 
-        with mock.patch.object(FakeOnlineProvider, "refund", side_effect=RuntimeError("timeout")):
+        secret_detail = "account acct_platform_123 has insufficient balance"
+        with mock.patch.object(
+            FakeOnlineProvider, "refund", side_effect=RuntimeError(secret_detail)
+        ):
             response = self.refund(order, "116.99")
 
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data["status"], "failed")
-        self.assertIn("timeout", response.data["failure_reason"])
+        # Merchants get a generic reason; the provider's message stays in the server log.
+        self.assertIn("RuntimeError", response.data["failure_reason"])
+        self.assertNotIn("acct_platform", response.data["failure_reason"])
         order.refresh_from_db()
         self.assertEqual(order.payment_status, Order.PaymentStatus.PAID)
         self.assertEqual(self.refund(order, "116.99").data["status"], "succeeded")
@@ -416,3 +421,24 @@ class ProviderRegistryTests(PaymentTestCase):
     def test_the_simulator_is_not_offered_in_production(self):
         options = self.guest.get(f"{self.base}/checkout/options/").json()
         self.assertNotIn("fake_online", [method["code"] for method in options["payment_methods"]])
+
+
+class FakeWebhookHardeningTests(PaymentTestCase):
+    def test_a_body_that_is_not_utf8_is_rejected_not_a_server_error(self):
+        response = self.client.post(
+            WEBHOOK,
+            bytes([255, 254, 0]) + b"garbage",
+            content_type="application/json",
+            HTTP_X_FAKE_SIGNATURE="sha256=00",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    @override_settings(CHECKOUT_FAKE_PAYMENTS=False)
+    def test_the_simulator_webhook_is_refused_when_the_simulator_is_off(self):
+        order, _ = self.place(payment_method="bank_transfer")
+        payment = order.payments.get()
+        body, signature = signed_event(payment, "succeeded")
+        response = self.deliver(body, signature)
+        self.assertEqual(response.status_code, 400)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, Payment.Status.PENDING)

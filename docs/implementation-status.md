@@ -271,6 +271,24 @@ Pozostaje: link do demo (po D4), ceny Pro, konfiguracja sprzedaży przez Stripe 
 - Sprawdzenie odtworzenia bazy z kopii.
 - Ostatnia aktualizacja specyfikacji i tego dokumentu.
 
+**Wynik (23.11.2026)**, gałęzie `step-9-security-review` (rdzeń i Pro). Szczegóły: [security.md](security.md).
+
+- **Przegląd kodu** (niezależny audyt obu repozytoriów): brak problemów wysokiej wagi. Naprawione i pokryte testami, sprawdzonymi mutacyjnie:
+  - wylogowanie kończy teraz także sesję Keycloak (wcześniej na wspólnym komputerze następna osoba była logowana jako poprzednia); sesja trwa 12 godzin;
+  - hasło administratora Keycloak trafia do kontenerów aplikacji tylko w trybie demo (Pro);
+  - produkcja (`DEBUG=0`) odmawia startu z publicznymi wartościami deweloperskimi;
+  - webhook symulatora odrzucany przy wyłączonym symulatorze, bez błędu 500 dla treści spoza UTF-8;
+  - limit szybkości i dzienny limit zaproszeń (50 na organizację);
+  - limity planu przy przywróceniu zarchiwizowanego produktu lub zawieszonego członka;
+  - codzienne usuwanie nieużywanych koszyków gości; najwyżej 50 sztuk w zamówieniu;
+  - zdjęcia i logo bez metadanych EXIF/GPS;
+  - szczegóły błędów operatora płatności tylko w logu serwera.
+- **Nagłówki:** Nginx (dev): `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`. Caddy (Pro): dodatkowo HSTS i ścisła polityka CSP; sprawdzona na stosie produkcyjnym (logowanie, zakup, pobranie, bez naruszeń CSP). Czcionka Inter w paczce aplikacji zamiast Google Fonts (prywatność, CSP). CORS: brak, API tylko dla własnego originu.
+- **Zależności:** `npm audit` i baza OSV dla wszystkich pakietów z `uv.lock`: brak znanych podatności.
+- **Sekrety:** skan wzorców w obu repozytoriach z pełną historią: brak kluczy i plików `.env` (tylko fikcyjne wartości w testach). Przed publikacją (krok 10) uruchomić dedykowany skaner, np. gitleaks.
+- **Kopie zapasowe (Pro):** odtworzenie kopii do skasowanej bazy według instrukcji z `deploy/README.md`; liczby rekordów zgodne, aplikacja działa.
+- **Znane ograniczenia** (opisane w security.md): jedno konto Stripe dla wszystkich sklepów (Stripe Connect w v2), brak CAPTCHA w checkoucie, wyłączenie konta w Keycloak działa od następnego logowania, brak RLS w PostgreSQL.
+
 ### Krok 10 — publikacja rdzenia
 
 Repozytorium git istnieje od 20.11.2026 (decyzja D2). Ten krok tylko publikuje rdzeń.
@@ -326,10 +344,10 @@ Te funkcje nie są w zakresie v1.0:
 | M8 — dostawa cyfrowa | Ukończony | Krok 5: pliki w prywatnym buckecie z wersjami, dostawa po `order.paid`, podpisane linki, limity, okres dostępu, rejestr pobrań, odebranie dostępu. |
 | M9 — płatności | Rdzeń ukończony | Krok 4: interfejs i rejestr dostawców, przelew, symulator, webhooki z deduplikacją, zwroty, ponowienie, wygasanie. Pro: adapter Stripe. |
 | M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. Testy Vitest i Playwright (krok 1). |
-| M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
-| M12 — produkcja i demo | Częściowo ukończony | Krok 3: rate limiting, logi JSON, request ID, health checki. v1.0: `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
+| M11 — storefront | Ukończony (v1.0) | Strona główna z wyszukiwaniem i filtrem kategorii, produkt, koszyk, checkout w 3 krokach (zgoda na dostawę cyfrową), strona zamówienia z pobieraniem plików. v2: domeny sklepów, konta kupujących. |
+| M12 — produkcja i demo | Ukończony poza wdrożeniem | Krok 3: rate limiting, logi JSON, request ID, health checki. Krok 7: `seed_demo`, tryb demo, `compose.prod.yaml` i kopie bazy (Pro). Krok 9: przegląd bezpieczeństwa, CSP, test odtworzenia kopii. Pozostaje: demo online (D4). |
 | M13 — subskrypcje SaaS i panel operatora | Ukończony (Pro) | Krok 6: plany i limity w bazie, wyjątki operatora, Stripe Billing (Checkout, portal, webhooki), panel operatora z zawieszaniem i dziennikiem audytu. Rdzeń: rola operatora platformy i `platformOnly` w menu modułów. |
-| M14 — jakość i pakiet dla kupującego | Częściowo ukończony | Krok 1: CI, Dependabot, pytest, mypy, Oxlint, Vitest, Playwright, `justfile`. Krok 3: OpenAPI, Swagger UI, generowane typy. v1.0: dokumentacja i licencja (krok 8). |
+| M14 — jakość i pakiet dla kupującego | Ukończony poza sprzedażą | Krok 1: CI, Dependabot, testy. Krok 3: OpenAPI, generowane typy. Krok 8: dokumentacja EN/PL, przewodniki, `AGENTS.md`, LICENSE (MIT), szkic EULA Pro, CHANGELOG. Krok 9: `security.md`. Pozostaje: ceny, sprzedaż przez Stripe, przegląd prawny. |
 
 ## Uzgodnione decyzje
 
@@ -373,8 +391,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (23 listopada 2026 r.): krok 8 na gałęziach `step-8-buyer-package` (rdzeń i Pro). Wcześniej: krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`, krok 7b (pakiet produkcyjny) na gałęzi `step-7-production` w `Kramio-pro`. Kroki 1–6 są na `main` (rdzeń i Pro).
+Ostatnia praca (23 listopada 2026 r.): krok 9 (przegląd bezpieczeństwa) na gałęziach `step-9-security-review` w rdzeniu i w Pro. Kroki 1–8 są na `main` w obu repozytoriach.
 
-**Następny krok:** krok 9 — przegląd bezpieczeństwa przed publikacją. Krok 7c (wdrożenie demo) po decyzji D4.
+**Następny krok:** krok 10 — publikacja rdzenia (skan gitleaks, decyzja o historii, zmiana widoczności). Krok 7c (wdrożenie demo) po decyzji D4.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).
