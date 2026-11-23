@@ -7546,6 +7546,9 @@
                     "is_superuser": {
                         "type": "boolean"
                     },
+                    "is_platform_operator": {
+                        "type": "boolean"
+                    },
                     "groups": {
                         "type": "array",
                         "items": {
@@ -7558,6 +7561,7 @@
                     "email",
                     "groups",
                     "id",
+                    "is_platform_operator",
                     "is_superuser"
                 ]
             },

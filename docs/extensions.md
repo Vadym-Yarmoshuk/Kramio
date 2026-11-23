@@ -50,7 +50,23 @@ as a member of organization A with the IDs of organization B and checks that:
 - a viewer cannot write, and without a selected organization every endpoint answers 400.
 
 A new panel URL that is missing from `ENDPOINTS` in that test makes the suite fail. A new
-model with an `organization` field and without `TenantManager` fails as well.
+model with an `organization` field and without `TenantManager` fails as well. Endpoints of
+extensions (under their `api_prefix`) are skipped there: each module tests the isolation
+of its own endpoints.
+
+### Platform operators
+
+Platform roles are Django groups, separate from organization roles. A **platform
+operator** is Root (the superuser from `bootstrap_root`) or a member of the `Admin` group.
+
+| Helper | Module | Use |
+|---|---|---|
+| `is_platform_operator(user)` | `backend.apps.accounts.permissions` | `True` for Root and the `Admin` group |
+| `IsPlatformOperator` | same | DRF permission for platform endpoints (for example an operator panel) |
+
+`GET /api/v1/identity/auth/me/` returns `is_platform_operator`, and a frontend navigation
+item with `platformOnly: true` is shown only to operators. The role gives no access to
+organization data by itself; the module's endpoints decide what operators can see.
 
 ## Backend extension points
 
@@ -169,6 +185,7 @@ export default defineModule({
 | `routes` | Lazy-loaded pages inside the merchant panel; Core paths are reserved |
 | `navigation` | Added to a Core section (`sales`, `catalog`, `settings`) or to a new section whose title is a translation key; hidden without `permission` |
 | `storeSettingsTabs` | Extra tabs on the store settings page; the component gets `{ store, editable }` |
+| `navigation[].platformOnly` | Show the item only to platform operators (backend: `IsPlatformOperator`) |
 | `permissions` | Role lists for `session.can(...)`; must mirror the backend capabilities |
 | Translations | `locales/en.json`, `locales/pl.json` next to `index.ts`; checked by `npm run i18n:check` (same keys in every language, no clash with Core keys) |
 

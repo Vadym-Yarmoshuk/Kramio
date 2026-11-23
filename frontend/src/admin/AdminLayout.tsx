@@ -21,7 +21,7 @@ import { SessionProvider, useSession } from '../session/SessionProvider';
 import HeaderControls from './components/HeaderControls';
 import OnboardingPage from './pages/OnboardingPage';
 
-function useNavigation(can: (permission: Permission) => boolean): SidebarNavigationItem[] {
+function useNavigation(can: (permission: Permission) => boolean, platformOperator: boolean): SidebarNavigationItem[] {
   const { t } = useTranslation();
   return React.useMemo(
     () =>
@@ -57,15 +57,16 @@ function useNavigation(can: (permission: Permission) => boolean): SidebarNavigat
         moduleNavigation(),
         can,
         t,
+        platformOperator,
       ),
-    [t, can],
+    [t, can, platformOperator],
   );
 }
 
 function AdminShell() {
   const session = useSession();
   const location = useLocation();
-  const navigation = useNavigation(session.can);
+  const navigation = useNavigation(session.can, session.user?.is_platform_operator ?? false);
 
   if (session.loading) {
     return (

@@ -8,6 +8,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from backend.apps.accounts.permissions import is_platform_operator
 from backend.apps.openapi import errors
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.tenancy import context as tenancy
@@ -22,6 +23,7 @@ class CurrentUserSerializer(serializers.Serializer):
     email = serializers.EmailField()
     display_name = serializers.CharField()
     is_superuser = serializers.BooleanField()
+    is_platform_operator = serializers.BooleanField()
     groups = serializers.ListField(child=serializers.CharField())
 
 
@@ -56,6 +58,7 @@ def current_user(request):
             "email": user.email,
             "display_name": user.display_name,
             "is_superuser": user.is_superuser,
+            "is_platform_operator": is_platform_operator(user),
             "groups": list(user.groups.values_list("name", flat=True)),
         }
     )

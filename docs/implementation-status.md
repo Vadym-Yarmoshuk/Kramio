@@ -185,14 +185,29 @@ Ograniczenia v1.0: dostawa tylko dla zamówień ze storefrontu (zamówienie z pa
 
 Testy po kroku 5: backend 195, frontend 55, e2e 8.
 
-### Krok 6 — subskrypcje SaaS i panel operatora (M13, Pro)
+### Krok 6 — subskrypcje SaaS i panel operatora (M13, Pro) — ukończony 23.11.2026
 
-Cały krok to moduł Pro. Rdzeń dostarcza tylko haki sprawdzania limitów z kroku 2.
+Rdzeń (gałąź `step-6-saas-hooks`):
 
-- Modele `Plan`, `Subscription`, `Entitlement`. Plany i limity w bazie (sklepy, produkty, użytkownicy).
-- Sprawdzanie limitów w warstwie usług i czytelny błąd w panelu.
-- Rozliczenie subskrypcji przez dostawcę z kroku 4 (np. Stripe Billing: strona płatności, portal klienta, webhooki).
-- Panel operatora platformy: lista organizacji, status, plan, zawieszenie. Dziennik audytu dla działań operatora.
+- **Operator platformy:** `is_platform_operator()` i `IsPlatformOperator` (Root albo grupa `Admin`), pole `is_platform_operator` w `/auth/me/`, pozycje menu modułu z `platformOnly: true`.
+- **Test izolacji** pomija endpointy modułów (każdy moduł testuje swoje).
+- **`just api-types`** wyłącza moduły, więc lokalny override Pro nie dodaje endpointów Pro do schematu rdzenia.
+- **E2E:** każdy test zakłada własną organizację (testy nie dzielą stanu; limity planu Pro liczą się na organizację).
+
+Pro (`kramio_pro.billing`, gałąź `step-6-billing` w `Kramio-pro`):
+
+- **Modele:** `Plan` (cena, limity sklepów, produktów i członków; puste = bez limitu), `Subscription` (stan z Stripe), `Entitlement` (wyjątek operatora od limitu, opcjonalnie do daty), `BillingEvent` (deduplikacja webhooków), `OperatorAction` (dziennik audytu, tylko do odczytu w panelu Django).
+- **Plany startowe:** Free 0 zł (1 sklep, 50 produktów, 2 członków), Pro 49 zł (3, 1000, 10), Business 149 zł (10, bez limitu, 50). Edycja w panelu Django, potem `manage.py billing_sync_stripe` (produkty, ceny miesięczne, konfiguracja portalu; polecenie jest idempotentne).
+- **Limity:** checker rejestrowany w rdzeniu (`register_limit_checker`). Członkowie to aktywne członkostwa plus oczekujące zaproszenia. Zarchiwizowane produkty się nie liczą. Komunikat 403 mówi, co zrobić. Liczenie i tworzenie nie są jedną transakcją, więc równoległe żądania mogą przekroczyć limit o jeden (limity planu nie są granicą bezpieczeństwa).
+- **Stripe Billing:** Checkout (`mode=subscription`, jeden klient Stripe na organizację), portal klienta (zmiana planu, karta, faktury, anulowanie na koniec okresu), webhook `/api/v1/billing/webhooks/stripe/`. Handler zawsze czyta subskrypcję ze Stripe od nowa, więc spóźnione lub przestawione zdarzenia nie cofają stanu. Zdarzenie o starej subskrypcji nie zastępuje aktywnej. `past_due` zachowuje plan, dopóki Stripe ponawia płatność.
+- **Panel operatora** (`/operator`, tylko operatorzy): lista organizacji z planem, wykorzystaniem i właścicielem, wyszukiwanie, filtr statusu; zawieszenie i przywrócenie z wymaganym powodem; indywidualne limity; dziennik audytu. Zawieszona organizacja: członkowie tracą dostęp, sklepy nie działają.
+- **Strona „Plan i płatności”** (`/billing`): obecny plan, wykorzystanie limitów, plany do wyboru, przejście do Checkout lub portalu.
+- **Płatności sklepu (Stripe):** adapter pomija sesje Checkout w trybie subskrypcji (należą do modułu billing).
+- **Testy:** Pro 39 (billing 27, płatności 12), sprawdzone mutacyjnie: dostęp tylko dla operatorów, sprawdzanie limitu, zakres organizacji w liczeniu, ochrona przed starym zdarzeniem, status `unpaid`, wygasanie wyjątku. Rdzeń z Pro: 198 testów (plugin `kramio_pro.pytest_plugin` wyłącza limity Pro w testach rdzenia).
+
+Ograniczenia v1.0: tylko plany miesięczne, bez okresu próbnego, jedna waluta planów (PLN). Płatności sklepów idą na konto platformy; Stripe Connect (konto każdego sprzedawcy) to v2.
+
+Testy po kroku 6: backend 198, frontend 56, e2e 8; Pro 39.
 
 ### Krok 7 — demo online (M12, M11)
 
@@ -279,7 +294,7 @@ Te funkcje nie są w zakresie v1.0:
 | M10 — panel administracyjny | Częściowo ukończony | Pulpit ze statystykami, zamówienia, produkty, kategorie, magazyn, klienci, sklepy z ustawieniami checkoutu i brandingu, organizacja. Testy Vitest i Playwright (krok 1). |
 | M11 — storefront | Częściowo ukończony | Strona główna, strona produktu, koszyk, checkout w 3 krokach, strona zamówienia. v1.0: wyszukiwanie i filtr kategorii (krok 7). v2: domeny. |
 | M12 — produkcja i demo | Częściowo ukończony | Krok 3: rate limiting, logi JSON, request ID, health checki. v1.0: `compose.prod.yaml`, backup, demo online (krok 7), przegląd bezpieczeństwa (krok 9). |
-| M13 — subskrypcje SaaS i panel operatora | Niewdrożony | v1.0: krok 6. |
+| M13 — subskrypcje SaaS i panel operatora | Ukończony (Pro) | Krok 6: plany i limity w bazie, wyjątki operatora, Stripe Billing (Checkout, portal, webhooki), panel operatora z zawieszaniem i dziennikiem audytu. Rdzeń: rola operatora platformy i `platformOnly` w menu modułów. |
 | M14 — jakość i pakiet dla kupującego | Częściowo ukończony | Krok 1: CI, Dependabot, pytest, mypy, Oxlint, Vitest, Playwright, `justfile`. Krok 3: OpenAPI, Swagger UI, generowane typy. v1.0: dokumentacja i licencja (krok 8). |
 
 ## Uzgodnione decyzje
@@ -324,8 +339,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (22 listopada 2026 r.): krok 5 (dostawa cyfrowa) ukończony na gałęzi `step-5-digital-delivery`. Krok 4 i adapter Stripe w Pro są ukończone (test na żywo w sandboxie).
+Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony. Rdzeń na gałęzi `step-6-saas-hooks`, Pro na gałęzi `step-6-billing` w `Kramio-pro`.
 
-**Następny krok:** krok 6 — subskrypcje SaaS i panel operatora (moduł Pro, Stripe Billing).
+**Następny krok:** krok 7 — demo online (`seed_demo`, wyszukiwanie w storefroncie, `compose.prod.yaml`, kopie bazy, wdrożenie; decyzja D4).
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

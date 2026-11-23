@@ -19,8 +19,11 @@ export function buildNavigation(
   moduleItems: ModuleNavigationItem[],
   can: (permission: Permission) => boolean,
   t: (key: string) => string,
+  platformOperator = false,
 ): SidebarNavigationItem[] {
-  const visible = moduleItems.filter((item) => !item.permission || can(item.permission));
+  const visible = moduleItems.filter(
+    (item) => (!item.permission || can(item.permission)) && (!item.platformOnly || platformOperator),
+  );
   const toPage = (item: ModuleNavigationItem): PageItem => ({
     kind: 'page',
     id: item.id,

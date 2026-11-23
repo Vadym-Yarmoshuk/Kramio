@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { apiPost, signIn } from './merchant';
+import { apiPost, newOrganization, signIn } from './merchant';
 
 test('a buyer pays online and the merchant refunds part of it', async ({ page, browser }) => {
   // Merchant: a store with one product in stock.
   await signIn(page);
   const { csrfToken } = (await (await page.request.get('/api/v1/identity/auth/csrf/')).json()) as { csrfToken: string };
   const suffix = Date.now().toString(36);
+  await newOrganization(page.request, csrfToken, suffix);
   const store = await apiPost<{ id: string }>(page.request, csrfToken, '/api/v1/stores/', {
     name: `E2E shop ${suffix}`,
     status: 'active',
