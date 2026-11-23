@@ -17,6 +17,7 @@ import type {
   PaymentSimulationRequest,
   PublicDownload,
   PublicOrder,
+  StorefrontCategory,
   StorefrontProduct,
   StorefrontProductPage,
   StorefrontProductsListParams,
@@ -207,6 +208,29 @@ export const storefrontStoresCartItemsDestroy = async (storeId: string,
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresCategoriesListUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/categories/`
+}
+
+/**
+ * @summary Active categories of an active store, with product counts
+ */
+export const storefrontStoresCategoriesList = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StorefrontCategory[]> => {
+
+  return orvalFetch<StorefrontCategory[]>(getStorefrontStoresCategoriesListUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

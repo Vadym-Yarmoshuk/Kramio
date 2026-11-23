@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.utils.text import slugify
 from rest_framework import serializers
 
+from backend.apps.demo import mail as demo_mail
 from backend.apps.organizations.models import Membership, Organization
 
 
@@ -43,7 +45,11 @@ class InvitationCreateSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=INVITABLE_ROLES)
 
     def validate_email(self, value):
-        return value.strip().lower()
+        value = value.strip().lower()
+        # The public demo must not send invitations to real people.
+        if settings.DEMO_MODE and not demo_mail.allowed(value):
+            raise serializers.ValidationError("In the demo, invite only addresses at example.com.")
+        return value
 
 
 class InvitationAcceptSerializer(serializers.Serializer):

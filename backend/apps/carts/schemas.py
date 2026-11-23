@@ -55,6 +55,14 @@ class StorefrontProductSerializer(serializers.Serializer):
     variants = StorefrontVariantSerializer(many=True)
 
 
+class StorefrontCategorySerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    slug = serializers.CharField()
+    parent_id = serializers.UUIDField(allow_null=True)
+    product_count = serializers.IntegerField(help_text="Active products, subcategories included")
+
+
 class StorefrontProductPageSerializer(serializers.Serializer):
     count = serializers.IntegerField()
     page = serializers.IntegerField()

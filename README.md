@@ -48,7 +48,13 @@ just check       # lint + type checks + tests (backend and frontend)
 just test        # pytest on PostgreSQL + Vitest; extra args go to pytest, e.g. just test -k checkout
 just e2e         # Playwright against the running stack (Chromium on the host)
 just api-types   # after an API change: regenerate the OpenAPI schema and the frontend types
+just seed-demo   # demo shop with products, images, orders; sign in as demo@example.com / kramio-demo
 ```
+
+**Demo mode.** `DEMO_MODE=1` in `.env` turns the stack into the public demo: the demo data
+and password are reset every night at 03:00 UTC, mail goes only to `example.com`
+addresses, invitations accept only such addresses, and the UI shows a demo notice and the
+demo credentials on the sign-in page.
 
 | Area | Tools |
 |---|---|

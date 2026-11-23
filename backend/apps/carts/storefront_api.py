@@ -1,18 +1,19 @@
 from decimal import Decimal
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.http import HttpResponseNotModified, JsonResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 
 from backend.apps.carts.schemas import (
+    StorefrontCategorySerializer,
     StorefrontProductPageSerializer,
     StorefrontProductSerializer,
     StorefrontStoreSerializer,
 )
 from backend.apps.catalog.availability import is_available, variants_in_stock
 from backend.apps.catalog.media import STORAGE_ERRORS, image_response, stream_object
-from backend.apps.catalog.models import Price, Product, ProductImage, ProductVariant
+from backend.apps.catalog.models import Category, Price, Product, ProductImage, ProductVariant
 from backend.apps.openapi import errors
 from backend.apps.security.storefront import storefront_api
 from backend.apps.stores.models import Store
@@ -103,10 +104,37 @@ def _product_data(product, store, in_stock_ids):
     }
 
 
+def _category_tree(store):
+    """Active categories of the store and, for each ID, the IDs of its subtree."""
+    categories = list(
+        Category.objects.filter(store=store, status=Category.Status.ACTIVE).order_by("name")
+    )
+    children: dict = {}
+    for category in categories:
+        children.setdefault(category.parent_id, []).append(category.id)
+
+    def subtree(category_id, seen=None):
+        seen = seen or set()
+        if category_id in seen:  # a cycle in bad data must not loop forever
+            return set()
+        seen.add(category_id)
+        ids = {category_id}
+        for child in children.get(category_id, []):
+            ids |= subtree(child, seen)
+        return ids
+
+    return categories, {category.id: subtree(category.id) for category in categories}
+
+
+MAX_QUERY_LENGTH = 100
+
+
 @extend_schema(
     parameters=[
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description="1–100, default 20"),
+        OpenApiParameter("q", str, description="Search in name, description and exact SKU"),
+        OpenApiParameter("category", str, description="Category slug; subcategories included"),
     ],
     responses={200: StorefrontProductPageSerializer, **errors(400, 404)},
     summary="Public products of an active store",
@@ -126,7 +154,26 @@ def storefront_products(request, store_id):
     if page < 1 or not 1 <= page_size <= 100:
         return JsonResponse({"detail": "Invalid page or page_size."}, status=400)
 
-    products = _storefront_products(store).order_by("name", "id")
+    products = _storefront_products(store)
+    query = request.GET.get("q", "").strip()[:MAX_QUERY_LENGTH]
+    if query:
+        matching = Product.objects.filter(
+            Q(name__icontains=query)
+            | Q(description__icontains=query)
+            | Q(variants__sku__iexact=query, variants__status=ProductVariant.Status.ACTIVE)
+        ).values("id")
+        products = products.filter(id__in=matching)
+    category_slug = request.GET.get("category", "").strip()
+    if category_slug:
+        categories, subtrees = _category_tree(store)
+        selected = next((c for c in categories if c.slug == category_slug), None)
+        if selected is None:
+            products = products.none()
+        else:
+            products = products.filter(
+                id__in=Product.objects.filter(categories__in=subtrees[selected.id]).values("id")
+            )
+    products = products.order_by("name", "id")
     count = products.count()
     start = (page - 1) * page_size
     page_products = list(products[start : start + page_size])
@@ -194,6 +241,38 @@ def storefront_image(request, store_id, image_id):
     response["ETag"] = etag
     response["Cache-Control"] = PUBLIC_IMAGE_CACHE_CONTROL
     return response
+
+
+@extend_schema(
+    responses={200: StorefrontCategorySerializer(many=True), **errors(404)},
+    summary="Active categories of an active store, with product counts",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
+def storefront_categories(request, store_id):
+    store = _active_store(store_id)
+    if store is None:
+        return JsonResponse({"detail": "Store not found."}, status=404)
+    categories, subtrees = _category_tree(store)
+    links = Product.categories.through.objects.filter(
+        product__store=store, product__status=Product.Status.ACTIVE
+    ).values_list("category_id", "product_id")
+    products_by_category: dict = {}
+    for category_id, product_id in links:
+        products_by_category.setdefault(category_id, set()).add(product_id)
+    results = []
+    for category in categories:
+        products = set().union(*(products_by_category.get(i, set()) for i in subtrees[category.id]))
+        results.append(
+            {
+                "id": str(category.id),
+                "name": category.name,
+                "slug": category.slug,
+                "parent_id": str(category.parent_id) if category.parent_id else None,
+                "product_count": len(products),
+            }
+        )
+    return JsonResponse(results, safe=False)
 
 
 @extend_schema(

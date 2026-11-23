@@ -19,6 +19,16 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 USE_X_FORWARDED_HOST = True
+# Behind a TLS-terminating proxy (Caddy, a load balancer): trust its X-Forwarded-Proto, so
+# Django sees HTTPS requests as secure (CSRF origin checks, secure cookies, redirects).
+# Enable only when the proxy always sets the header; clients cannot reach Django directly.
+if os.getenv("DJANGO_SECURE_PROXY", "0") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -41,6 +51,7 @@ INSTALLED_APPS = [
     "backend.apps.checkout.apps.CheckoutConfig",
     "backend.apps.payments.apps.PaymentsConfig",
     "backend.apps.digital.apps.DigitalConfig",
+    "backend.apps.demo.apps.DemoConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -290,6 +301,22 @@ ONLINE_PAYMENT_TIMEOUT_HOURS = int(os.getenv("ONLINE_PAYMENT_TIMEOUT_HOURS", "24
 # for the digital-assets URLs above it) and how long a signed download link works.
 DIGITAL_MAX_FILE_MB = int(os.getenv("DIGITAL_MAX_FILE_MB", "200"))
 DIGITAL_LINK_TTL_SECONDS = int(os.getenv("DIGITAL_LINK_TTL_SECONDS", "300"))
+
+# Online demo: `manage.py seed_demo` creates the demo organization and account. With
+# DEMO_MODE=1 the data and the demo password are reset every night at 03:00 UTC, mail goes
+# only to example domains, and invitations accept only example addresses.
+DEMO_MODE = os.getenv("DEMO_MODE", "0") == "1"
+DEMO_EMAIL = os.getenv("DEMO_EMAIL", "demo@example.com")
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "kramio-demo")
+DEMO_ORGANIZATION_SLUG = "kramio-demo"
+if DEMO_MODE:
+    from celery.schedules import crontab
+
+    CELERY_BEAT_SCHEDULE["reset-demo"] = {
+        "task": "demo.reset",
+        "schedule": crontab(hour=3, minute=0),
+    }
+    MAILERS["default"]["BACKEND"] = "backend.apps.demo.mail.DemoSafeEmailBackend"
 
 OUTBOX_DISPATCH_ON_COMMIT = os.getenv("OUTBOX_DISPATCH_ON_COMMIT", "1") == "1"
 OUTBOX_RETENTION_DAYS = 30

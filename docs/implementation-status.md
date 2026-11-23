@@ -211,12 +211,32 @@ Testy po kroku 6: backend 198, frontend 56, e2e 8; Pro 39.
 
 ### Krok 7 — demo online (M12, M11)
 
+Plan (do zrobienia: 7b i 7c):
+
 - Polecenie `seed_demo`: organizacja, sklep, produkty ze zdjęciami, zamówienia, użytkownik demo w Keycloak.
 - Storefront: wyszukiwanie i filtr kategorii.
 - Pro: `compose.prod.yaml`: kontenery bez roota, sekrety z otoczenia, TLS, health checki, limity zasobów, zamknięte porty administracyjne.
 - Pro: kontener `db-backup`: `pg_dump` codziennie o 0:00, 7 ostatnich kopii, opcjonalnie kopia do S3.
 - Reset danych demo co noc. Konto demo nie może zmienić hasła ani zaprosić prawdziwych adresów e-mail.
 - Wdrożenie na serwer (decyzja D4).
+
+**7a (rdzeń) — ukończony 23.11.2026**, gałąź `step-7-demo`:
+
+- **Storefront:** wyszukiwanie (`q`: nazwa, opis, dokładny SKU) i filtr kategorii (`category`, z podkategoriami); publiczna lista kategorii z liczbą produktów. Filtry są w adresie URL, więc link można udostępnić.
+- **`seed_demo`** (`just seed-demo`): palarnia kawy „Kramio Coffee Roasters”: 6 kategorii, 14 produktów (warianty, zdjęcia generowane przez Pillow, 2 e-booki PDF), stany magazynowe, 16 klientów, 45 zamówień z 30 dni (różne statusy, płatności, rezerwacje stanów, dostawy cyfrowe). Konto demo w Keycloak (`demo@example.com` / `kramio-demo`) połączone z użytkownikiem Django. `--owner` daje organizację demo istniejącemu kontu. Ponowne uruchomienie zastępuje dane (usuwa też pliki w RustFS).
+- **Tryb demo (`DEMO_MODE=1`):** reset danych i hasła demo codziennie o 3:00 UTC (Celery Beat); e-maile tylko na adresy przykładowe (RFC 2606), sprawdzone przez Mailpit; zaproszenia tylko na takie adresy; komunikat demo w panelu i sklepie oraz dane logowania na stronie logowania. Reset usuwa organizację demo i organizacje założone przez konto demo, ale nie organizacje z innymi członkami.
+- Zmiana hasła w Keycloak przez konto demo jest możliwa, ale reset co noc przywraca hasło.
+
+Testy po 7a: backend 210, frontend 56, e2e 9.
+
+**7b (Pro) — ukończony 23.11.2026**, gałąź `step-7-production` w `Kramio-pro`, folder `deploy/`:
+
+- **`compose.prod.yaml`:** jedna domena za Caddy (automatyczny TLS Let's Encrypt, przekierowanie HTTPS, HSTS); frontend zbudowany z modułami Pro jako pliki statyczne; gunicorn; Keycloak w trybie produkcyjnym pod `/auth` (realm z sekretami ze zmiennych środowiskowych, rejestracja i reset hasła wyłączone). Konsola Keycloak i realm `master` zwracają 404 publicznie; panele administracyjne (Keycloak, Django, Mailpit) tylko przez tunel SSH na `127.0.0.1`. Backend i Celery bez roota z `no-new-privileges`, limity pamięci, health checki, wymagane sekrety (`${VAR:?}`).
+- **`db-backup`:** `pg_dump` obu baz codziennie o 0:00 UTC, 7 ostatnich kopii, opcjonalnie kopia do S3; instrukcja odtwarzania.
+- **Rdzeń:** `DJANGO_SECURE_PROXY` (HTTPS za proxy) i `DJANGO_CSRF_TRUSTED_ORIGINS`.
+- **Sprawdzone lokalnie** (`DOMAIN=localhost`): logowanie kontem demo przez Keycloak, panel, zakup i pobranie e-booka, blokada ścieżek administracyjnych, nagłówki, kopie zapasowe. Zużycie pamięci całego stosu: ok. 2,3 GB, więc wystarczy VPS z 4 GB RAM.
+
+7c (wdrożenie demo) czeka na decyzję D4 (serwer i domena).
 
 ### Krok 8 — pakiet dla kupującego i portfolio (M14)
 
@@ -276,7 +296,7 @@ Te funkcje nie są w zakresie v1.0:
 | D1 | Licencja i widoczność kodu | Open core: publiczny rdzeń na MIT, płatne moduły „Pro” w prywatnym repozytorium. | **Podjęta 20.11.2026** (sekcja [Model dystrybucji](#model-dystrybucji-open-core-decyzja-20112026)) |
 | D2 | Moment założenia repozytorium git | Git od teraz, prywatnie. Publikacja rdzenia w kroku 10. | **Podjęta 20.11.2026** |
 | D3 | Dostawca płatności dla adaptera Pro | Stripe w trybie testowym. Obsługuje płatności sklepu i subskrypcje SaaS. | **Podjęta 22.11.2026** (Stripe, sandbox) |
-| D4 | Serwer dla demo online | VPS z Docker Compose. Wymaganą pamięć RAM trzeba zmierzyć (Keycloak i RabbitMQ zużywają najwięcej). | Otwarta |
+| D4 | Serwer dla demo online | VPS z Docker Compose i 4 GB RAM (zmierzone zużycie stosu: ok. 2,3 GB), np. Hetzner CX22, oraz domena. | Odłożona 23.11.2026 (najpierw pakiet produkcyjny 7b) |
 
 ## Postęp według etapów
 
@@ -339,8 +359,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony. Rdzeń na gałęzi `step-6-saas-hooks`, Pro na gałęzi `step-6-billing` w `Kramio-pro`.
+Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`, krok 7b (pakiet produkcyjny) na gałęzi `step-7-production` w `Kramio-pro`. Kroki 1–6 są na `main` (rdzeń i Pro).
 
-**Następny krok:** krok 7 — demo online (`seed_demo`, wyszukiwanie w storefroncie, `compose.prod.yaml`, kopie bazy, wdrożenie; decyzja D4).
+**Następny krok:** krok 8 — pakiet dla kupującego i portfolio (dokumentacja, zmiana marki, licencje). Krok 7c (wdrożenie demo) po decyzji D4.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

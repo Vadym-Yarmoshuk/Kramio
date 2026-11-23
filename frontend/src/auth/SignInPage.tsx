@@ -1,5 +1,6 @@
 // Layout and styles adapted from the MUI Sign-in template (MIT). Credentials are handled
 // by Keycloak (OIDC); this page only starts the redirect.
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MuiCard from '@mui/material/Card';
@@ -15,6 +16,7 @@ import { currentUserQuery } from '../session/SessionProvider';
 import { BrandLogo } from '../brand';
 import ColorModeIconDropdown from '../theme/shared/ColorModeIconDropdown';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import { DEMO_EMAIL, DEMO_MODE, DEMO_PASSWORD } from '../demo';
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -80,6 +82,11 @@ export default function SignInPage() {
           {t('auth.signIn')}
         </Typography>
         <Typography sx={{ color: 'text.secondary' }}>{t('auth.signInHint')}</Typography>
+        {DEMO_MODE && (
+          <Alert severity="info">
+            {t('demo.credentials')} <strong>{DEMO_EMAIL}</strong> / <strong>{DEMO_PASSWORD}</strong>
+          </Alert>
+        )}
         {failed && (
           <Typography color="error" role="alert">
             {t('auth.signInFailed')}

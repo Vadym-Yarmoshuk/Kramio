@@ -348,7 +348,11 @@
     "vatAndDelivery": "Ceny zawierają VAT. Koszt dostawy zobaczysz przy zamówieniu.",
     "vatIncluded": "Cena zawiera VAT.",
     "allProducts": "Wszystkie produkty",
-    "footer": "Bezpieczne płatności · Łatwe zwroty"
+    "footer": "Bezpieczne płatności · Łatwe zwroty",
+    "search": "Szukaj produktów",
+    "searchPlaceholder": "Szukaj produktów",
+    "allCategories": "Wszystkie",
+    "noResults": "Żaden produkt nie pasuje do wyszukiwania."
   },
   "checkout": {
     "steps": {
@@ -526,5 +530,9 @@
     "left_many": "Pozostało {{count}} pobrań",
     "left_other": "Pozostało {{count}} pobrania",
     "until": "dostępne do {{date}}"
+  },
+  "demo": {
+    "notice": "To jest demo. Dane wracają do stanu początkowego co noc; e-maile trafiają tylko na adresy example.com.",
+    "credentials": "Konto demo:"
   }
 }

@@ -7,7 +7,11 @@
  */
 
 export type StorefrontProductsListParams = {
+  /** Category slug; subcategories included */
+  category?: string;
   page?: number;
   /** 1–100, default 20 */
   page_size?: number;
+  /** Search in name, description and exact SKU */
+  q?: string;
 };

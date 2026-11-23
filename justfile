@@ -69,6 +69,12 @@ migrations-check:
 makemigrations:
     {{backend}} python manage.py makemigrations
 
+# Create or replace the demo shop (a coffee roastery) and the demo account
+# demo@example.com / kramio-demo. `just seed-demo --owner you@example.com` gives the
+# demo organization to your own account instead.
+seed-demo *args:
+    {{backend}} python manage.py seed_demo {{args}}
+
 # Open a Django shell.
 shell:
     {{backend}} python manage.py shell

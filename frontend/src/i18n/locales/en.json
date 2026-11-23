@@ -342,7 +342,11 @@
     "vatAndDelivery": "Prices include VAT. Delivery is calculated at checkout.",
     "vatIncluded": "Price includes VAT.",
     "allProducts": "All products",
-    "footer": "Secure payments · Easy returns"
+    "footer": "Secure payments · Easy returns",
+    "search": "Search products",
+    "searchPlaceholder": "Search products",
+    "allCategories": "All",
+    "noResults": "No products match your search."
   },
   "checkout": {
     "steps": {
@@ -514,5 +518,9 @@
     "left_one": "{{count}} download left",
     "left_other": "{{count}} downloads left",
     "until": "available until {{date}}"
+  },
+  "demo": {
+    "notice": "This is a demo. Data is reset every night; emails go only to example.com addresses.",
+    "credentials": "Demo account:"
   }
 }

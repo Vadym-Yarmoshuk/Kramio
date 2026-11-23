@@ -8,6 +8,7 @@ export type CatalogVariant = Api.StorefrontVariant;
 export type CatalogImage = Api.StorefrontImage;
 export type CatalogProduct = Api.StorefrontProduct;
 export type CatalogPage = Api.StorefrontProductPage;
+export type CatalogCategory = Api.StorefrontCategory;
 export type CartLine = Api.CartLine;
 export type Cart = Api.Cart;
 export type ShippingOption = Api.ShippingOption;
@@ -27,10 +28,26 @@ export function useStorefrontStore(storeId: string) {
   });
 }
 
-export function useCatalog(storeId: string, page: number, pageSize = 12) {
+export interface CatalogFilters {
+  q?: string;
+  category?: string;
+}
+
+export function useCatalog(storeId: string, page: number, pageSize = 12, filters: CatalogFilters = {}) {
   return useQuery({
-    queryKey: ['storefront', storeId, 'catalog', page, pageSize],
-    queryFn: () => api<CatalogPage>(withQuery(`${storefrontBase(storeId)}/products/`, { page, page_size: pageSize })),
+    queryKey: ['storefront', storeId, 'catalog', page, pageSize, filters.q ?? '', filters.category ?? ''],
+    queryFn: () =>
+      api<CatalogPage>(
+        withQuery(`${storefrontBase(storeId)}/products/`, { page, page_size: pageSize, q: filters.q, category: filters.category }),
+      ),
+  });
+}
+
+export function useCategories(storeId: string) {
+  return useQuery({
+    queryKey: ['storefront', storeId, 'categories'],
+    queryFn: () => api<CatalogCategory[]>(`${storefrontBase(storeId)}/categories/`),
+    staleTime: 5 * 60_000,
   });
 }
 
