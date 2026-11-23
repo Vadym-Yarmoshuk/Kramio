@@ -1,0 +1,16 @@
+# Kramio documentation
+
+| Document | For |
+|---|---|
+| [Getting started](getting-started.md) | Running Kramio locally, accounts, tasks, API overview |
+| [Architecture](architecture.md) | Components, modules and data flow |
+| [Events and outbox](events-outbox.md) | Domain events, handlers, retries |
+| [Extending Kramio](extensions.md) | Tenancy helpers, backend and frontend modules, payment providers |
+| [Frontend](frontend.md) | React app structure, theming, translations |
+| [Cart and checkout design](cart-checkout-design.md) | Guest cart, order placement, stock |
+| [Rebranding](guides/rebranding.md) | Your product name, logo, colours and identifiers |
+| [Checkout defaults](guides/checkout-defaults.md) | VAT, shipping, payment and consumer-law settings |
+| [Deployment](guides/deployment.md) | Production options |
+| [Specification](spec.md) | Target scope and status of every area |
+| [Implementation status](implementation-status.md) | Plan, decisions and progress (Polish) |
+| [SSO example](example_sso.md) | Keycloak federation notes |

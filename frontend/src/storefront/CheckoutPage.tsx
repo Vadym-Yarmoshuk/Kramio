@@ -50,6 +50,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = React.useState('');
   const [invoice, setInvoice] = React.useState({ requested: false, taxId: '' });
   const [acceptTerms, setAcceptTerms] = React.useState(false);
+  const [acceptDigital, setAcceptDigital] = React.useState(false);
   const [error, setError] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   // One key per checkout attempt: a double click or a lost response cannot create two orders.
@@ -85,7 +86,7 @@ export default function CheckoutPage() {
     !!contact.email && !!contact.first_name && !!contact.last_name && (!options.requires_shipping || !!contact.phone) &&
       (!needsAddress || (!!address.line1 && !!address.city && !!address.postal_code)),
     (!options.requires_shipping || !!shippingMethod) && !!paymentMethod,
-    acceptTerms,
+    acceptTerms && (!options.has_digital_items || acceptDigital),
   ];
 
   const placeOrder = async () => {
@@ -105,6 +106,7 @@ export default function CheckoutPage() {
           invoice_requested: invoice.requested,
           buyer_tax_id: invoice.requested ? invoice.taxId : '',
           accept_terms: acceptTerms,
+          accept_digital_delivery: options.has_digital_items && acceptDigital,
         },
       });
       resetCart(queryClient, storeId);
@@ -280,6 +282,12 @@ export default function CheckoutPage() {
                   </Typography>
                 }
               />
+              {options.has_digital_items && (
+                <FormControlLabel
+                  control={<Checkbox checked={acceptDigital} onChange={(event) => setAcceptDigital(event.target.checked)} />}
+                  label={<Typography variant="body2">{t('checkout.acceptDigitalDelivery')}</Typography>}
+                />
+              )}
             </>
           )}
 

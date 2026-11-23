@@ -6,7 +6,7 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-export const APP_NAME: string = import.meta.env.VITE_APP_NAME || 'Commerce Platform';
+export const APP_NAME: string = import.meta.env.VITE_APP_NAME || 'Kramio';
 
 /** A neutral geometric mark that follows the theme's primary colour. */
 export function BrandMark({ size = 28 }: { size?: number }) {

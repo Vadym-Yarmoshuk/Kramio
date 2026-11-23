@@ -251,6 +251,20 @@ Testy po 7a: backend 210, frontend 56, e2e 9.
 - Strona porównania Community / Pro w README z cenami obu wariantów licencji Pro i przyciskiem kontaktu Enterprise. `CHANGELOG.md` w obu repozytoriach.
 - Wybór kanału sprzedaży i dostarczania prywatnego repozytorium Pro kupującym.
 
+**Wynik (23.11.2026)**, gałęzie `step-8-buyer-package` (rdzeń i Pro):
+
+- **Marka:** nazwy widoczne to teraz Kramio (tytuł, panel, nadawca e-maili, Keycloak, nazwy pakietów). Identyfikatory techniczne (`commerce-platform`, baza `commerce`, kolejki `commerce.*`) zostają; przewodnik „Rebranding” opisuje, jak je zmienić przy nowej instalacji. Realm Keycloak jest odczytywany z `OIDC_ISSUER`.
+- **Dokumentacja:** nowe README (zrzuty ekranu z danych demo, diagram, „kluczowe decyzje inżynierskie”, porównanie Community/Pro bez cen), `README.pl.md`, `docs/getting-started.md`, `docs/README.md` (spis), przewodniki `guides/rebranding.md`, `guides/checkout-defaults.md` (z zastrzeżeniem: to nie porada podatkowa ani prawna), `guides/deployment.md`; odświeżone `architecture.md`.
+- **`AGENTS.md`** z konwencjami dla agentów AI i `CLAUDE.md`, który go importuje.
+- **Treści cyfrowe:** checkbox zgody na natychmiastową dostawę i utratę prawa odstąpienia (wymagany, gdy w koszyku jest produkt cyfrowy), data zgody w zamówieniu, tekst w e-mailu i informacja w panelu.
+- **Licencje:** `LICENSE` (MIT) w rdzeniu; przegląd licencji zależności w `THIRD_PARTY_NOTICES.md` (brak GPL/AGPL; LGPL `psycopg` i MPL `mozilla-django-oidc` zgodne przy użyciu bez modyfikacji). Pro: szkic EULA (Single Project / Unlimited, 12 miesięcy aktualizacji), oznaczony jako nieobowiązujący do czasu sprawdzenia przez prawnika.
+- **`CHANGELOG.md`** w obu repozytoriach.
+- **Poprawka:** pola wielowierszowe w panelu rosną z tekstem (motyw miał stałą wysokość, opis produktu nachodził na etykietę).
+
+Decyzje (23.11.2026): ceny Pro na razie bez kwot w README; sprzedaż przez własny Stripe (wymaga działalności gospodarczej, rozliczenia VAT OSS i faktur; do sprawdzenia przez księgowego).
+
+Pozostaje: link do demo (po D4), ceny Pro, konfiguracja sprzedaży przez Stripe i automatyczne zaproszenia do repozytorium Pro, sprawdzenie EULA i tekstów konsumenckich przez prawnika.
+
 ### Krok 9 — przegląd przed publikacją (M12)
 
 - Przegląd bezpieczeństwa: nagłówki, CSP, CORS, audyt zależności, skan sekretów.
@@ -359,8 +373,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (23 listopada 2026 r.): krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`, krok 7b (pakiet produkcyjny) na gałęzi `step-7-production` w `Kramio-pro`. Kroki 1–6 są na `main` (rdzeń i Pro).
+Ostatnia praca (23 listopada 2026 r.): krok 8 na gałęziach `step-8-buyer-package` (rdzeń i Pro). Wcześniej: krok 6 ukończony, krok 7a (demo w rdzeniu) na gałęzi `step-7-demo`, krok 7b (pakiet produkcyjny) na gałęzi `step-7-production` w `Kramio-pro`. Kroki 1–6 są na `main` (rdzeń i Pro).
 
-**Następny krok:** krok 8 — pakiet dla kupującego i portfolio (dokumentacja, zmiana marki, licencje). Krok 7c (wdrożenie demo) po decyzji D4.
+**Następny krok:** krok 9 — przegląd bezpieczeństwa przed publikacją. Krok 7c (wdrożenie demo) po decyzji D4.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

@@ -125,6 +125,7 @@ def quote(store, cart):
     lines = cart_lines(cart, strict=False) if cart else []
     items_total = sum((line.unit_price * line.quantity for line in lines), start=Decimal("0"))
     requires_shipping = any(line.product.product_type == "physical" for line in lines)
+    has_digital_items = any(line.product.product_type == "digital" for line in lines)
     settings_row = checkout_settings(store)
     methods = active_shipping_methods(store)
     payments = payment_methods(settings_row)
@@ -134,6 +135,7 @@ def quote(store, cart):
         "checkout_available": bool(payments) and (bool(methods) or not requires_shipping),
         "items_total": str(items_total.quantize(CENT)),
         "requires_shipping": requires_shipping,
+        "has_digital_items": has_digital_items,
         "shipping_countries": list(settings_row.shipping_countries),
         "shipping_methods": [
             {
@@ -220,6 +222,13 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
     items_total = sum((line.unit_price * line.quantity for line in lines), start=Decimal("0"))
 
     requires_shipping = any(line.product.product_type == "physical" for line in lines)
+    has_digital_items = any(line.product.product_type == "digital" for line in lines)
+    if has_digital_items and not data.get("accept_digital_delivery"):
+        raise CheckoutError(
+            "Confirm that you want the digital products delivered at once and lose the "
+            "right of withdrawal for them.",
+            field="accept_digital_delivery",
+        )
     shipping_address = data.get("shipping_address")
     if requires_shipping:
         method = shipping_method(store, data.get("shipping_method", ""))
@@ -268,6 +277,7 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         buyer_tax_id=data.get("buyer_tax_id", "") if data.get("invoice_requested") else "",
         terms_version=settings_row.terms_version,
         terms_accepted_at=now,
+        digital_delivery_consent_at=now if has_digital_items else None,
         checkout_idempotency_key=idempotency_key,
         cart=locked_cart,
     )

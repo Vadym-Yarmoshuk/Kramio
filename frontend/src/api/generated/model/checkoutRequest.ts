@@ -35,4 +35,5 @@ export interface CheckoutRequest {
   /** @maxLength 20 */
   buyer_tax_id?: string;
   accept_terms: boolean;
+  accept_digital_delivery?: boolean;
 }

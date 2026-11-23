@@ -54,7 +54,12 @@ test('a buyer pays for a digital product and downloads the file', async ({ page,
   await buyer.getByRole('button', { name: 'Next' }).click();
   await buyer.getByLabel('Online payment (test simulator)').check();
   await buyer.getByRole('button', { name: 'Next' }).click();
-  await buyer.getByRole('checkbox').check();
+  await buyer.getByRole('checkbox', { name: /I accept the store terms/ }).check();
+  // Digital products: the order needs the consent to immediate delivery (EU consumer law).
+  const order = buyer.getByRole('button', { name: /Order with obligation to pay/ });
+  await expect(order).toBeDisabled();
+  await buyer.getByRole('checkbox', { name: /immediate delivery of the digital products/ }).check();
+  await expect(order).toBeEnabled();
   await buyer.getByRole('button', { name: /Order with obligation to pay/ }).click();
   await expect(buyer).toHaveURL(/\/order\/[0-9a-f-]+#token=/);
   const orderId = /\/order\/([0-9a-f-]+)/.exec(buyer.url())?.[1] ?? '';
@@ -75,6 +80,7 @@ test('a buyer pays for a digital product and downloads the file', async ({ page,
 
   // Merchant: the order shows the delivery and its counter.
   await page.goto(`/orders/${orderId}`);
-  await expect(page.getByText('Digital delivery')).toBeVisible();
+  await expect(page.getByText('Digital delivery', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Consent to immediate digital delivery/)).toBeVisible();
   await expect(page.getByText('1 of 2 downloads used', { exact: false })).toBeVisible();
 });

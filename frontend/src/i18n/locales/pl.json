@@ -209,7 +209,8 @@
     "confirm": {
       "cancelled": "Anulować to zamówienie? Zarezerwowany towar wróci do magazynu, a oczekująca płatność zostanie anulowana.",
       "refunded": "Oznaczyć zamówienie jako zwrócone? Najpierw oddaj pieniądze klientowi poza platformą."
-    }
+    },
+    "digitalConsent": "Zgoda na natychmiastową dostawę cyfrową: {{date}}"
   },
   "products": {
     "title": "Produkty",
@@ -373,11 +374,12 @@
     "free": "Gratis",
     "freeFrom": "gratis od {{amount}}",
     "vatNote": "Ceny zawierają {{rate}}% VAT.",
-    "acceptTerms": "Akceptuję regulamin sklepu. Wiem, że mogę odstąpić od umowy w ciągu {{days}} dni.",
+    "acceptTerms": "Akceptuję regulamin sklepu. Wiem, że mogę odstąpić od zakupu towarów fizycznych w ciągu {{days}} dni.",
     "readTerms": "Przeczytaj regulamin",
     "placeOrder": "Zamawiam i płacę {{total}}",
     "placing": "Składanie zamówienia…",
-    "unavailable": "Checkout działa tylko dla sklepów w walucie checkoutu. Ten sklep używa {{currency}}."
+    "unavailable": "Checkout działa tylko dla sklepów w walucie checkoutu. Ten sklep używa {{currency}}.",
+    "acceptDigitalDelivery": "Proszę o natychmiastowe dostarczenie produktów cyfrowych i przyjmuję do wiadomości, że z chwilą rozpoczęcia dostawy tracę prawo odstąpienia od umowy dla tych produktów."
   },
   "guestOrder": {
     "thanks": "Dziękujemy za zamówienie",

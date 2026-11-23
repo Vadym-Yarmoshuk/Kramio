@@ -65,11 +65,20 @@ def send_order_confirmation(event):
         ]
     elif payment:
         body.append("Your payment is being processed. We will email you when it is confirmed.")
-    body += [
-        "",
-        f"You can withdraw from this purchase within {withdrawal_days} days of receiving "
-        "the goods, as described in the store terms.",
-    ]
+    physical = any(item.product_type == "physical" for item in order.items.all())
+    if physical:
+        body += [
+            "",
+            f"You can withdraw from the purchase of physical goods within {withdrawal_days} "
+            "days of receiving them, as described in the store terms.",
+        ]
+    if order.digital_delivery_consent_at:
+        body += [
+            "",
+            "Digital products: at checkout you asked us to deliver them at once and "
+            "acknowledged that you lose the right of withdrawal for them when the delivery "
+            f"starts (confirmed {order.digital_delivery_consent_at:%Y-%m-%d %H:%M} UTC).",
+        ]
     send_mail(
         subject=f"Order {order.number} received",
         message="\n".join(body),

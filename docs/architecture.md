@@ -1,4 +1,4 @@
-# Architecture: Multi-Tenant Commerce Platform
+# Architecture: Kramio
 
 ## Product shape
 
@@ -7,14 +7,18 @@ A hosted SaaS where organizations (tenants) manage their commerce operations, us
 ## Runtime layout
 
 ```text
-Browser -> Nginx -> React application / Django REST API
-                              |             |
-                              |             +-> PostgreSQL
-                              |             +-> RabbitMQ -> Celery workers
-                              +-> OIDC login redirects
+Browser -> Nginx (dev) / Caddy (Pro production)
+             |-> React SPA (merchant panel + storefront)
+             |-> Django REST API ---> PostgreSQL (source of truth)
+             |        |          ---> RustFS / S3 (private files: images, digital products)
+             |        |          ---> Valkey (cache, rate limits)
+             |        +-- outbox --> RabbitMQ --> Celery worker (email, deliveries, handlers)
+             |                                    Celery Beat (dispatch, expiry, demo reset)
+             +-> Keycloak (OIDC; Django is the client, tokens stay on the server)
 ```
 
-Use PostgreSQL as the source of truth. RabbitMQ transports tasks/events; it is not a database. Start with Django's database-backed task results only if task result tracking is needed. Add Valkey (the Redis-compatible cache in Compose) only when a concrete cache, rate-limit, or ephemeral-state need exists.
+PostgreSQL is the source of truth. RabbitMQ transports tasks; domain events are first
+written to the outbox table in the same transaction as the change.
 
 ## Backend framework decision
 
@@ -22,26 +26,27 @@ Use PostgreSQL as the source of truth. RabbitMQ transports tasks/events; it is n
 
 ## Django modules
 
-Modules in the code today (`backend/apps/`):
+Core modules (`backend/apps/`):
 
-- `accounts`: custom Django `User` model, default platform groups, root bootstrap command.
-- `identity`: Keycloak identity mappings, OIDC client integration, and Django application sessions. Keycloak owns login credentials, MFA, and identity-provider federation.
-- `organizations`: organizations (the tenant), membership, roles, invitations.
-- `stores`: stores, store settings, branding.
-- `catalog`: products, variants, prices, categories, images, warehouses, and inventory.
-- `carts`: guest carts.
-- `checkout`: guest checkout, per-store checkout settings, shipping methods, payment state.
+- `accounts`: custom `User` model, platform groups (Root, Admin, User), platform operator permission, root bootstrap command.
+- `identity`: Keycloak OIDC client (BFF), identity links `(issuer, subject)`, sessions.
+- `organizations`: organizations (the tenant), memberships, roles, invitations.
+- `tenancy`: tenant context, DRF permissions, role capabilities, `for_tenant()` querysets, plan-limit hook.
+- `stores`: stores, branding.
+- `catalog`: products, variants, prices, categories, images, warehouses, inventory.
+- `carts`: guest carts and the public catalog (search, categories).
+- `checkout`: guest checkout, per-store checkout settings, shipping methods.
 - `orders`: customers, addresses, orders, status history, dashboard statistics.
-- `events`: transactional outbox, event registry, and idempotent consumers. Email notifications are delivered through it.
-- `tenancy`: tenant context from the session, DRF permission classes, role capabilities, scoped querysets (`for_tenant()`), and the plan-limit hook. Every panel view uses it.
-- `extensions`: extension points for modules outside the Core (`KRAMIO_EXTENSIONS`, `ExtensionConfig`). See [extensions.md](extensions.md).
+- `payments`: payment provider interface and registry, webhooks, refunds, expiry.
+- `digital`: digital files, deliveries, signed downloads, download history.
+- `events`: transactional outbox, handler registry, idempotent delivery.
+- `security`, `observability`: rate limiting, storefront CSRF, request IDs, JSON logs, health checks.
+- `demo`: demo data (`seed_demo`), demo mode, nightly reset.
+- `extensions`: extension points for modules outside the Core. See [extensions.md](extensions.md).
 
-Planned modules (see [implementation-status.md](implementation-status.md)):
-
-- `payments` (Core): payment provider interface, adapter registry, bank transfer and fake adapters (v1.0, step 4). Real provider adapters are Pro.
-- `subscriptions` (Pro): SaaS plans, entitlements, usage limits, and billing integration (v1.0, step 6).
-- `platform_admin` (Pro): operator-only organization and platform administration with an audit trail (v1.0, step 6).
-- `audit`: security and business audit trail.
+Pro modules (private repository): `kramio_pro.stripe_payments` (Stripe adapter),
+`kramio_pro.billing` (SaaS plans, Stripe Billing, platform operator panel and audit log),
+the `billing` frontend module and the production stack (`deploy/`).
 
 ### Open core boundary
 
@@ -73,17 +78,13 @@ Version the API under `/api/v1/`. Use explicit serializers and tenant-aware perm
 
 Docker Compose for development: `nginx`, `web`, `worker`, `beat` (only if scheduled tasks are needed), `postgres`, and `rabbitmq`. Use separate production images/processes, health checks, non-root containers, secrets from the deployment environment, TLS at the edge, database backups, and structured logs. Never expose PostgreSQL or RabbitMQ management ports publicly.
 
-## Delivery phases
+## Decisions taken
 
-1. Scaffold the Django modular monolith and local Compose; use Keycloak as the OIDC identity provider.
-2. Implement local application-user provisioning/mapping, tenant membership, invitations, and audited platform administration.
-3. Complete OIDC login and tenant-scoped API permissions, then verify tenant isolation.
-4. Add catalog and order flows, then payment provider integration.
-5. Add SaaS plans, entitlements, subscription billing, webhooks, and operational observability.
+- Commerce domain: physical and digital goods; SaaS subscriptions for merchants (Pro).
+- Tenant URL model: the panel works on the selected organization (session); storefronts
+  are addressed by store UUID. Custom domains per store are v2.
+- Payment provider for Pro: Stripe. Default market: Poland (PLN, 23 % VAT), configurable
+  per store.
+- Customer-facing OIDC (buyer accounts) is not in v1.0; buyers check out as guests.
 
-## Decisions to settle before implementation
-
-- Whether customer-facing OIDC token issuance is a later product requirement; it is not part of initial platform login.
-- Initial commerce domain: physical goods, digital goods, or subscription commerce.
-- Tenant URL model: subdomains, custom domains, or both.
-- Initial payment provider and launch jurisdictions.
+Progress and the plan: [implementation-status.md](implementation-status.md) (Polish).

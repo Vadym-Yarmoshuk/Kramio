@@ -143,6 +143,7 @@ class OrderSerializer(serializers.ModelSerializer):
     store_name = serializers.CharField(source="store.name", read_only=True)
     status_history = serializers.SerializerMethodField()
     refundable_amount = serializers.SerializerMethodField()
+    digital_delivery_consent_at = serializers.DateTimeField(read_only=True, allow_null=True)
 
     class Meta:
         model = Order
@@ -167,6 +168,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "total",
             "invoice_requested",
             "buyer_tax_id",
+            "digital_delivery_consent_at",
             "status_history",
             "refundable_amount",
             "created_at",

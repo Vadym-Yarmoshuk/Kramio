@@ -230,6 +230,9 @@ export default function OrderDetailPage() {
                     <Divider />
                     <AddressBlock title={t('orders.shippingAddress')} address={order.shipping_address} />
                     <AddressBlock title={t('orders.billingAddress')} address={order.billing_address} />
+                    {order.digital_delivery_consent_at && (
+                      <Typography variant="body2">{t('orders.digitalConsent', { date: formatDateTime(order.digital_delivery_consent_at) })}</Typography>
+                    )}
                     {order.invoice_requested && (
                       <Typography variant="body2">
                         {t('orders.invoiceRequested')}

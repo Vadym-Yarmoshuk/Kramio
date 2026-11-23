@@ -36,6 +36,7 @@ class CheckoutOptionsSerializer(serializers.Serializer):
     checkout_available = serializers.BooleanField()
     items_total = money()
     requires_shipping = serializers.BooleanField()
+    has_digital_items = serializers.BooleanField()
     shipping_countries = serializers.ListField(child=serializers.CharField())
     shipping_methods = ShippingOptionSerializer(many=True)
     payment_methods = PaymentOptionSerializer(many=True)

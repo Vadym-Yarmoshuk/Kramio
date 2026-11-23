@@ -203,7 +203,8 @@
     "confirm": {
       "cancelled": "Cancel this order? Reserved stock goes back to the warehouse and a pending payment is cancelled.",
       "refunded": "Mark this order as refunded? Return the money to the customer outside the platform first."
-    }
+    },
+    "digitalConsent": "Consent to immediate digital delivery: {{date}}"
   },
   "products": {
     "title": "Products",
@@ -367,11 +368,12 @@
     "free": "Free",
     "freeFrom": "free from {{amount}}",
     "vatNote": "Prices include {{rate}}% VAT.",
-    "acceptTerms": "I accept the store terms. I know I can withdraw from the purchase within {{days}} days.",
+    "acceptTerms": "I accept the store terms. I know I can withdraw from the purchase of physical goods within {{days}} days.",
     "readTerms": "Read the terms",
     "placeOrder": "Order with obligation to pay {{total}}",
     "placing": "Placing the order…",
-    "unavailable": "Checkout works only for stores priced in the checkout currency. This store uses {{currency}}."
+    "unavailable": "Checkout works only for stores priced in the checkout currency. This store uses {{currency}}.",
+    "acceptDigitalDelivery": "I ask for immediate delivery of the digital products and acknowledge that I lose my right of withdrawal for them once the delivery starts."
   },
   "guestOrder": {
     "thanks": "Thank you for your order",

@@ -14,6 +14,7 @@ export interface CheckoutOptions {
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   items_total: string;
   requires_shipping: boolean;
+  has_digital_items: boolean;
   shipping_countries: string[];
   shipping_methods: ShippingOption[];
   payment_methods: PaymentOption[];

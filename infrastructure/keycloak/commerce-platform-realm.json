@@ -1,7 +1,7 @@
 {
   "realm": "commerce-platform",
   "enabled": true,
-  "displayName": "Commerce Platform (local)",
+  "displayName": "Kramio (local)",
   "sslRequired": "none",
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
@@ -12,7 +12,7 @@
   "clients": [
     {
       "clientId": "commerce-platform-bff",
-      "name": "Commerce Platform Django BFF (local development)",
+      "name": "Kramio Django BFF (local development)",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
