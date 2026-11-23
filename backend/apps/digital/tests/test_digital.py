@@ -109,6 +109,7 @@ class DigitalTestCase(TestCase):
                 "last_name": "Nowak",
                 "payment_method": "fake_online",
                 "accept_terms": True,
+                "accept_digital_delivery": True,
             },
             content_type="application/json",
             HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),

@@ -7387,6 +7387,9 @@
                     "requires_shipping": {
                         "type": "boolean"
                     },
+                    "has_digital_items": {
+                        "type": "boolean"
+                    },
                     "shipping_countries": {
                         "type": "array",
                         "items": {
@@ -7423,6 +7426,7 @@
                 "required": [
                     "checkout_available",
                     "currency",
+                    "has_digital_items",
                     "items_total",
                     "payment_methods",
                     "requires_shipping",
@@ -7492,6 +7496,10 @@
                     },
                     "accept_terms": {
                         "type": "boolean"
+                    },
+                    "accept_digital_delivery": {
+                        "type": "boolean",
+                        "default": false
                     }
                 },
                 "required": [
@@ -8662,6 +8670,12 @@
                         "type": "string",
                         "maxLength": 20
                     },
+                    "digital_delivery_consent_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
                     "status_history": {
                         "type": "array",
                         "items": {
@@ -8692,6 +8706,7 @@
                     "created_at",
                     "currency",
                     "customer",
+                    "digital_delivery_consent_at",
                     "id",
                     "invoice_requested",
                     "items",

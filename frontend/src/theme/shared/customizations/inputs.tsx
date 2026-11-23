@@ -416,6 +416,15 @@ export const inputsCustomizations: Components<Theme> = {
               height: '2.5rem',
             },
           },
+          {
+            // Multi-line fields grow with their text (the fixed heights above are for one line).
+            props: {
+              multiline: true,
+            },
+            style: {
+              height: 'auto',
+            },
+          },
         ],
       }),
       notchedOutline: {

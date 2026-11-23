@@ -43,6 +43,8 @@ export interface Order {
   invoice_requested: boolean;
   /** @maxLength 20 */
   buyer_tax_id: string;
+  /** @nullable */
+  readonly digital_delivery_consent_at: string | null;
   readonly status_history: readonly StatusChange[];
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   readonly refundable_amount: string;

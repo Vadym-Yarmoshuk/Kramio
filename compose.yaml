@@ -84,7 +84,7 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       EMAIL_HOST: ${EMAIL_HOST:-mailpit}
       EMAIL_PORT: ${EMAIL_PORT:-1025}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Commerce Platform <no-reply@localhost>}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Kramio <no-reply@localhost>}
       POSTGRES_DB: ${POSTGRES_DB:-commerce}
       POSTGRES_USER: ${POSTGRES_USER:-commerce}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-commerce-local-only}
@@ -142,7 +142,7 @@ services:
       VITE_DEMO_EMAIL: ${DEMO_EMAIL:-demo@example.com}
       VITE_DEMO_PASSWORD: ${DEMO_PASSWORD:-kramio-demo}
       VITE_USE_POLLING: ${VITE_USE_POLLING:-1}
-      VITE_APP_NAME: ${VITE_APP_NAME:-Commerce Platform}
+      VITE_APP_NAME: ${VITE_APP_NAME:-Kramio}
     volumes:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules

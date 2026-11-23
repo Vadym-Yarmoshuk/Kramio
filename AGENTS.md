@@ -1,0 +1,68 @@
+# Kramio: notes for AI coding agents
+
+Kramio is a multi-tenant SaaS commerce template: Django 6.1 + DRF backend (modular
+monolith in `backend/apps/`), React 19 + TypeScript + MUI 9 frontend (`frontend/`),
+Keycloak (OIDC), PostgreSQL, Celery/RabbitMQ, Valkey, RustFS (S3). Open core: this
+repository is MIT; Pro modules live in a separate private repository.
+
+## Commands
+
+Everything runs in Docker; use `just` (see `justfile`):
+
+| Task | Command |
+|---|---|
+| Start the stack | `just up` (app at http://localhost:8080) |
+| All checks (run before you finish) | `just check` |
+| Backend tests only | `just test -k <name>` |
+| End-to-end tests | `just e2e` (stack running) |
+| After any API change | `just api-types` (OpenAPI schema + generated TS client; commit both) |
+| After a model change | `just makemigrations`, then `just migrations-check` |
+| Demo data | `just seed-demo` |
+
+## Rules that tests enforce
+
+- **Tenancy.** Every panel endpoint uses `tenant_permissions(...)` and queries through
+  `Model.objects.for_tenant(current_tenant(request))`. Never trust a tenant or
+  organization ID from the client. Every model with an `organization` field uses
+  `TenantManager`. A new panel URL must be added to `ENDPOINTS` in
+  `backend/apps/tenancy/tests/test_isolation.py`; the test fails otherwise.
+- **OpenAPI.** Every endpoint has `@extend_schema` with request and response types;
+  `backend/tests/test_openapi.py` and `spectacular --fail-on-warn` fail otherwise. Name new
+  enums in `ENUM_NAME_OVERRIDES` when drf-spectacular warns about a collision.
+- **Translations.** UI text goes to both `frontend/src/i18n/locales/en.json` and
+  `pl.json` (same keys; Polish plurals need `_one/_few/_many/_other`);
+  `npm run i18n:check` fails otherwise.
+- **Lint budget.** Oxlint runs with `--max-warnings=14`; do not add warnings.
+
+## Conventions
+
+- **Business rules in services, thin views.** Money is `Decimal`, sent as strings.
+- **Domain events** go through `record_event()` inside the same transaction as the change;
+  handlers (`handlers.py`, `@subscribe`) must be safe to run more than once.
+- **Concurrency:** check limits and counters under `select_for_update()`; never call an
+  external service while holding a lock you do not need.
+- **Idempotency** for anything a client or provider can repeat (checkout key, webhook
+  event IDs, unique constraints).
+- **Security:** storefront writes need CSRF (`storefront_api`); public file access only
+  through checked, short-lived links; never log secrets or personal data.
+- **Open core:** the Core never imports Pro code. Modules use the extension points in
+  `docs/extensions.md` (payment providers, limit checker, capabilities, frontend modules).
+- **Tests** for every behaviour change; for a security guard, check that the test fails
+  when the guard is removed.
+- **Files:** LF line endings (`.gitattributes`); keep `.env` out of commits and never print
+  its secrets.
+- **Docs:** English, short sentences, one idea per sentence. `docs/implementation-status.md`
+  is the Polish plan and status; update it when a plan step changes.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `backend/apps/<module>/` | models, `services.py`, `api.py`/`urls.py`, `serializers.py`, `handlers.py`, `tests/` |
+| `backend/config/` | settings, URLs, Celery |
+| `frontend/src/admin/` | merchant panel pages |
+| `frontend/src/storefront/` | public store |
+| `frontend/src/api/generated/` | generated client (do not edit; run `just api-types`) |
+| `frontend/src/modules/` | frontend extension point (module folders are git-ignored) |
+| `frontend/e2e/` | Playwright tests (each test creates its own organization) |
+| `docs/` | architecture, extensions, guides, plan |

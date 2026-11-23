@@ -51,6 +51,8 @@ class CheckoutSerializer(serializers.Serializer):
     invoice_requested = serializers.BooleanField(default=False)
     buyer_tax_id = serializers.CharField(max_length=20, required=False, allow_blank=True)
     accept_terms = serializers.BooleanField()
+    # Required when the cart has digital products (checked in place_order).
+    accept_digital_delivery = serializers.BooleanField(default=False)
 
     def validate_email(self, value):
         return value.strip().lower()

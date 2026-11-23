@@ -119,6 +119,9 @@ class Order(models.Model):
     buyer_tax_id = models.CharField(max_length=20, blank=True)
     terms_version = models.CharField(max_length=50, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    # EU consumer law: the buyer asked for immediate delivery of digital content and
+    # acknowledged losing the right of withdrawal once the delivery starts.
+    digital_delivery_consent_at = models.DateTimeField(null=True, blank=True)
     checkout_idempotency_key = models.CharField(max_length=100, blank=True)
     cart = models.ForeignKey(
         "carts.Cart", on_delete=models.SET_NULL, null=True, blank=True, related_name="orders"

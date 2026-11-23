@@ -207,11 +207,35 @@ class CheckoutTests(TestCase):
     def test_digital_only_order_needs_no_shipping(self):
         self.add(self.ebook)
 
-        response = self.place(shipping_method="", shipping_address=None)
+        response = self.place(
+            shipping_method="", shipping_address=None, accept_digital_delivery=True
+        )
 
         self.assertEqual(response.status_code, 201, response.content)
         self.assertEqual(response.json()["order"]["total"], "30.00")
         self.assertIsNone(response.json()["order"]["shipping_method"])
+
+    def test_digital_products_need_consent_to_immediate_delivery(self):
+        self.add(self.ebook)
+        options = self.client.get(f"{self.base}/checkout/options/")
+        self.assertTrue(options.json()["has_digital_items"])
+
+        refused = self.place(shipping_method="", shipping_address=None)
+        self.assertEqual(refused.status_code, 400, refused.content)
+        self.assertIn("accept_digital_delivery", refused.json())
+        self.assertFalse(Order.objects.exists())
+
+        accepted = self.place(
+            shipping_method="", shipping_address=None, accept_digital_delivery=True
+        )
+        order = Order.objects.get(pk=accepted.json()["order"]["id"])
+        self.assertIsNotNone(order.digital_delivery_consent_at)
+
+    def test_physical_orders_need_no_digital_consent(self):
+        self.add(self.variant)
+        response = self.place()
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertIsNone(Order.objects.get().digital_delivery_consent_at)
 
     def test_validation_errors(self):
         self.add(self.variant)

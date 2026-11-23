@@ -434,6 +434,7 @@ def _orders(organization, store, warehouse, customers, variants, rng):
         customer = rng.choice(customers)
         lines = rng.sample(variants, k=rng.choice([1, 1, 2, 3]))
         physical = any(product.product_type == Product.Type.PHYSICAL for _, product, _ in lines)
+        digital = any(product.product_type == Product.Type.DIGITAL for _, product, _ in lines)
         city, postal = rng.choice(CITIES)
         address = {
             "first_name": customer.first_name,
@@ -477,6 +478,7 @@ def _orders(organization, store, warehouse, customers, variants, rng):
             tax_total=_money(gross * VAT / (100 + VAT)),
             terms_version="1",
             terms_accepted_at=now,
+            digital_delivery_consent_at=now if digital else None,
         )
         for (variant, product, price), quantity in zip(lines, quantities, strict=True):
             OrderItem.objects.create(

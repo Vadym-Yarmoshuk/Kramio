@@ -49,4 +49,25 @@ SOFTWARE.
 
 npm and Python dependencies keep their own licenses inside their packages
 (`frontend/node_modules`, `uv.lock`). Docker images keep the licenses of their
-publishers. Note: Valkey (BSD-3-Clause) is used instead of Redis 8 (AGPL/RSAL/SSPL).
+publishers. Valkey (BSD-3-Clause) is used instead of Redis 8 (AGPL/RSAL/SSPL).
+
+### License review (2026-11-23)
+
+Read from the installed packages' metadata. Everything is permissive (MIT, ISC, BSD,
+Apache-2.0, PSF) except the items below, which are compatible with the MIT Core and with
+commercial distribution when used as unmodified dependencies:
+
+| Package | License | Note |
+|---|---|---|
+| `psycopg`, `psycopg-binary` (backend) | LGPL-3.0-only | Imported as a separate, replaceable library (installed by pip/uv). If you ship a modified psycopg, publish those changes under the LGPL. |
+| `mozilla-django-oidc` (backend), `certifi` (backend) | MPL-2.0 | File-level copyleft: changes to their files must stay under the MPL; your own code is not affected. |
+| `pathspec` (development tools only) | MPL-2.0 | Not part of the production image. |
+| Frontend runtime bundle (129 packages) | MIT, ISC, BSD-3-Clause, Apache-2.0 | No copyleft licenses. |
+
+Docker images used by Compose: PostgreSQL (PostgreSQL License), Keycloak (Apache-2.0),
+RabbitMQ (MPL-2.0), Valkey (BSD-3-Clause), RustFS (Apache-2.0), Mailpit (MIT),
+nginx (BSD-2-Clause). They are pulled from their publishers, not redistributed in this
+repository.
+
+This review is a developer's check, not legal advice. Repeat it after dependency
+updates; have a lawyer confirm it before selling.

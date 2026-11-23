@@ -132,7 +132,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 KEYCLOAK_ISSUER = os.getenv("OIDC_ISSUER", "http://localhost:8081/realms/commerce-platform")
 KEYCLOAK_INTERNAL_URL = os.getenv("KEYCLOAK_INTERNAL_URL", "http://keycloak:8080")
-OIDC_REALM_PATH = "/realms/commerce-platform/protocol/openid-connect"
+# The realm comes from the issuer URL (…/realms/<realm>), so renaming it needs only OIDC_ISSUER.
+OIDC_REALM_PATH = (
+    f"/realms/{KEYCLOAK_ISSUER.rstrip('/').rsplit('/realms/', 1)[1]}/protocol/openid-connect"
+)
 OIDC_RP_CLIENT_ID = os.getenv("OIDC_CLIENT_ID", "commerce-platform-bff")
 OIDC_RP_CLIENT_SECRET = os.getenv("OIDC_CLIENT_SECRET", "local-development-only-client-secret")
 OIDC_OP_AUTHORIZATION_ENDPOINT = f"{KEYCLOAK_ISSUER}/protocol/openid-connect/auth"
@@ -265,7 +268,7 @@ MAILERS = {
         },
     }
 }
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Commerce Platform <no-reply@localhost>")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Kramio <no-reply@localhost>")
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "amqp://guest:guest@localhost:5672//")
 # Wait for RabbitMQ to confirm each published message, so a lost publish is detected.
