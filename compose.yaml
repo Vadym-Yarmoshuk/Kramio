@@ -175,7 +175,7 @@ services:
 
   # Valkey: BSD-licensed, protocol-compatible Redis fork (Redis 8 is AGPL/RSAL/SSPL).
   valkey:
-    image: valkey/valkey:9.1.4-alpine
+    image: valkey/valkey:9.2.0-alpine
     command: ["valkey-server", "--appendonly", "yes"]
     volumes:
       - valkey_data:/data
