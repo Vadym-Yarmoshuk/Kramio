@@ -3,6 +3,7 @@ import { getContrastRatio } from '@mui/material/styles';
 import { createAppTheme } from './AppTheme';
 import { colorSchemes } from './colorSchemes';
 import { componentGroups } from './components';
+import { panelComponentGroups } from './components/panel';
 import { MAIN_COLORS, STATUS_COLORS } from './utils';
 
 // WCAG 2.2: 4.5:1 for text (1.4.3), 3:1 for buttons, borders and icons (1.4.11).
@@ -40,7 +41,7 @@ describe.each([
 describe('theme structure', () => {
   it('defines each component override in one group only', () => {
     const seen = new Map<string, string>();
-    for (const [group, overrides] of Object.entries(componentGroups)) {
+    for (const [group, overrides] of Object.entries({ ...componentGroups, ...panelComponentGroups })) {
       for (const component of Object.keys(overrides)) {
         expect(seen.get(component), `${component} is in ${seen.get(component)} and ${group}`).toBeUndefined();
         seen.set(component, group);

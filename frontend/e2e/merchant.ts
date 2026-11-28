@@ -2,6 +2,9 @@
 import { type APIRequestContext, type Page, expect } from '@playwright/test';
 import { readTestUser } from './keycloak';
 
+/** The public storefront app has its own host; buyers' browser contexts use it as baseURL. */
+export const STOREFRONT_URL = process.env.E2E_STOREFRONT_URL ?? 'http://shop.localhost:8080';
+
 export async function signIn(page: Page) {
   const user = readTestUser();
   await page.goto('/');

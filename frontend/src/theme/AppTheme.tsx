@@ -17,21 +17,26 @@ export const themeOptions: ThemeOptions = {
   components,
 };
 
-export function createAppTheme(locales: object[] = []) {
+/**
+ * The app theme. `extraComponents` adds overrides one app needs (the panel: Data Grid and
+ * charts); `locales` are MUI locale objects for translated built-in texts.
+ */
+export function createAppTheme(locales: object[] = [], extraComponents: ThemeOptions['components'] = {}) {
   // Locales are merged into one options object: passing extra arguments to createTheme()
   // is deprecated in MUI v9. enhanceHighContrast adds Windows High Contrast (forced colours).
-  const options = [themeOptions, ...locales].reduce((merged, next) => deepmerge(merged, next)) as ThemeOptions;
+  const base = { ...themeOptions, components: { ...themeOptions.components, ...extraComponents } };
+  const options = [base, ...locales].reduce((merged, next) => deepmerge(merged, next)) as ThemeOptions;
   return enhanceHighContrast(createTheme(options));
 }
 
 interface AppThemeProps {
   children: React.ReactNode;
-  /** MUI locale objects (core, Data Grid) for translated built-in texts. */
   locales?: object[];
+  extraComponents?: ThemeOptions['components'];
 }
 
-export default function AppTheme({ children, locales = [] }: AppThemeProps) {
-  const theme = React.useMemo(() => createAppTheme(locales), [locales]);
+export default function AppTheme({ children, locales = [], extraComponents }: AppThemeProps) {
+  const theme = React.useMemo(() => createAppTheme(locales, extraComponents), [locales, extraComponents]);
   return (
     <ThemeProvider theme={theme} disableTransitionOnChange>
       {children}

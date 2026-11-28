@@ -224,7 +224,30 @@ monolit z jedną bazą zostaje.
 - **Dalszy rozwój:** sklep może później renderować się po stronie serwera (SEO, U3.8)
   i obsługiwać własne domeny sklepów (U3.12), a panel zostaje prostą aplikacją SPA.
 
-### U4.1 — dwie aplikacje frontendowe (Core, M)
+### U4.1 — dwie aplikacje frontendowe (Core, M) — ukończony 28.11.2026
+
+**Wynik:**
+
+- Dwa punkty wejścia: `index.html` (panel, `src/main.tsx`) i `storefront.html` (sklep,
+  `src/storefront/main.tsx`), wspólny start `src/app/bootstrap.tsx`, osobne routery.
+- Paczka sklepu bez kodu panelu: nadpisania motywu i tłumaczenia Data Grid oraz wykresów
+  ładuje tylko `src/admin/panelSetup.ts`. Sklep: 53 chunki, 863 KB JS; panel: 79 chunków,
+  1765 KB (przed kompresją). `npm run bundle:check` w CI i `just test`.
+- Hosty dev (decyzja P6): panel zostaje na `localhost:8080`, sklep na
+  `shop.localhost:8080`. Na Windows system i Node nie rozwiązują `*.localhost`, tylko
+  przeglądarki. Dlatego panel, Keycloak i zapytania API w e2e zostają na `localhost`.
+  Osobne porty nie wystarczą, bo ciasteczka nie rozróżniają portów.
+- Nginx (dev): na hoście sklepu tylko `/api/v1/storefront/`, webhooki płatności i health
+  check; API panelu i admin Django zwracają 404. Stare linki `/store/…` z hosta panelu
+  przekierowują na host sklepu.
+- Backend: `STOREFRONT_BASE_URL` (domyślnie `APP_BASE_URL`, więc jeden host nadal działa),
+  hosty obu adresów dodawane do `ALLOWED_HOSTS` automatycznie, pole `storefront_url`
+  w API sklepu, linki kupujących (e-maile, powrót z płatności) na hoście sklepu.
+- Testy: backend (adres sklepu, link zamówienia, hosty), e2e `hosts.spec.ts` (przekierowanie,
+  ciasteczko sesji tylko na hoście panelu, 404 dla API panelu na hoście sklepu); kupujący
+  w e2e używają hosta sklepu. Zabezpieczenia sprawdzone mutacjami.
+
+**Plan:**
 
 1. Jeden pakiet `frontend/`, dwa punkty wejścia Vite: `panel.html` i `storefront.html`.
    Każdy ma własny router. Wspólne zostają: motyw (`src/theme/`), klient API,
@@ -288,4 +311,4 @@ tylko w sieci firmy.
 | P3 | Kolejność wobec kroku 10 i wdrożenia demo | Krok 10 jest niezależny i krótki. U1 można zacząć od razu. | **Zamknięta 28.11.2026** (krok 10 i U1 ukończone) |
 | P4 | Storybook | Tak, po U1. Pokazuje oba motywy i pomaga kupującym. | Otwarta |
 | P5 | Sklep i panel: osobne backendy czy osobne frontendy | Dwie aplikacje frontendowe, jeden backend i jedna baza (U4). Osobne procesy backendu tylko w razie potrzeby (U4.3). | **Podjęta 28.11.2026** |
-| P6 | Nazwy hostów | Dev: `app.localhost` i `shop.localhost`. Produkcja: subdomeny `app.` i `shop.` domeny demo (po D4). | Otwarta |
+| P6 | Nazwy hostów | Dev: panel `localhost:8080`, sklep `shop.localhost:8080` (Windows i Node nie rozwiązują `*.localhost`). Produkcja: subdomeny `app.` i `shop.` domeny demo (po D4). | **Podjęta 28.11.2026** |

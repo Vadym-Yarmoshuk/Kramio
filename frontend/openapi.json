@@ -10637,6 +10637,10 @@
                         "nullable": true,
                         "readOnly": true
                     },
+                    "storefront_url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time",
@@ -10659,6 +10663,7 @@
                     "primary_color",
                     "slug",
                     "status",
+                    "storefront_url",
                     "tagline",
                     "timezone",
                     "updated_at"

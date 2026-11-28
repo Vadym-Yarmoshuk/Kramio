@@ -5,7 +5,9 @@ import { defineConfig, devices } from '@playwright/test';
  * They use the browser on the host, because Keycloak redirects to localhost:8081.
  *
  * Environment variables (defaults match .env.example, local development only):
- * - E2E_BASE_URL            application URL                 (http://localhost:8080)
+ * - E2E_BASE_URL            merchant panel URL              (http://localhost:8080)
+ * - E2E_STOREFRONT_URL      storefront URL                  (http://shop.localhost:8080; only
+ *                           the browser opens it, so no hosts-file entry is needed)
  * - E2E_KEYCLOAK_URL        Keycloak URL                    (http://localhost:8081)
  * - KEYCLOAK_ADMIN, KEYCLOAK_ADMIN_PASSWORD  Keycloak admin used to create the test user
  */

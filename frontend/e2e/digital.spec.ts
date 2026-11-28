@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { apiPost, csrfToken, newOrganization, signIn } from './merchant';
+import { apiPost, csrfToken, newOrganization, signIn, STOREFRONT_URL } from './merchant';
 
 const FILE_CONTENT = 'Kramio e2e guide: digital delivery works.';
 
@@ -41,7 +41,7 @@ test('a buyer pays for a digital product and downloads the file', async ({ page,
   await expect(page.getByText('2 downloads', { exact: true })).toBeVisible();
 
   // Buyer: digital-only checkout needs no address or shipping method.
-  const buyerContext = await browser.newContext();
+  const buyerContext = await browser.newContext({ baseURL: STOREFRONT_URL });
   const buyer = await buyerContext.newPage();
   await buyer.goto(`/store/${store.id}/`);
   await buyer.getByRole('button', { name: 'Add to cart' }).click();

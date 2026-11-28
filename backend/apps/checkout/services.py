@@ -68,7 +68,7 @@ def order_page_url(order):
     """The buyer's order status page. The access token is in the URL fragment, which
     browsers never send to servers."""
     return (
-        f"{settings.APP_BASE_URL}/store/{order.store_id}/order/{order.id}"
+        f"{settings.STOREFRONT_BASE_URL}/store/{order.store_id}/order/{order.id}"
         f"#token={order_access_token(order)}"
     )
 

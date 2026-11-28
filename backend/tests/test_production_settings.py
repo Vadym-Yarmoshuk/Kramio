@@ -18,11 +18,13 @@ SAFE = {
 }
 
 
-def load_settings(**overrides):
+def load_settings(_code="import django; django.setup()", **overrides):
+    """Runs `_code` in a fresh interpreter with these settings; None removes a variable."""
     env = {**os.environ, **SAFE, **overrides, "DJANGO_SETTINGS_MODULE": "config.settings"}
+    env = {name: value for name, value in env.items() if value is not None}
     env["PYTHONPATH"] = f"{ROOT / 'backend'}{os.pathsep}{env.get('PYTHONPATH', '')}"
     return subprocess.run(
-        [sys.executable, "-c", "import django; django.setup()"],
+        [sys.executable, "-c", _code],
         env=env,
         capture_output=True,
         text=True,

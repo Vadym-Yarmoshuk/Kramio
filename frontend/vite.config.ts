@@ -1,12 +1,37 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+/**
+ * Development only: the dev proxy marks storefront-host requests with `X-Kramio-App:
+ * storefront`. Page navigations on that host get storefront.html instead of the panel's
+ * index.html; scripts, styles and HMR pass through unchanged.
+ */
+function storefrontHost(): Plugin {
+  return {
+    name: 'kramio-storefront-host',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const path = (req.url ?? '/').split('?')[0];
+        const isPage = req.method === 'GET' && (req.headers.accept ?? '').includes('text/html') && !/\.[a-z0-9]+$/i.test(path);
+        if (isPage && req.headers['x-kramio-app'] === 'storefront') req.url = '/storefront.html';
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const backendUrl = env.VITE_BACKEND_URL ?? 'http://localhost:8000';
 
   return {
-    plugins: [react()],
+    plugins: [react(), storefrontHost()],
+    build: {
+      // Two apps: the merchant panel (index.html) and the public storefront (storefront.html).
+      // The manifest lets `npm run bundle:check` see which chunks each app loads.
+      manifest: true,
+      rollupOptions: { input: { panel: 'index.html', storefront: 'storefront.html' } },
+    },
     server: {
       host: '0.0.0.0',
       // Docker Desktop on Windows and macOS does not forward file-change events from

@@ -94,3 +94,5 @@ jobs:
         run: npm run test:coverage
       - name: Build
         run: npm run build
+      - name: Storefront bundle without panel code
+        run: npm run bundle:check
