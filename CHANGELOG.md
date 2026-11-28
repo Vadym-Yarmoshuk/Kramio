@@ -47,9 +47,12 @@ All notable changes to the Kramio Core. The format follows
 - Security headers in the development proxy; the Inter font is bundled instead of being
   loaded from Google Fonts.
 - `docs/security.md`: security model, review results and known limits.
+- `.github/SECURITY.md`: report vulnerabilities privately through GitHub.
 
 ### Changed
 
+- The repository is public. Internal business notes and an early AI task description
+  moved to the private Pro repository.
 - Product name: Kramio (display names; technical identifiers keep `commerce`).
 - Keycloak realm path is read from `OIDC_ISSUER`.
 - The blue MUI template theme is replaced by the White and Black themes. Theme CSS
