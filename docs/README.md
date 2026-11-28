@@ -16,4 +16,3 @@
 | [Specification](spec.md) | Target scope and status of every area |
 | [Implementation status](implementation-status.md) | Plan, decisions and progress (Polish) |
 | [Improvement plan](improvement-plan.md) | Plan after v1.0: themes, server, new features (Polish) |
-| [SSO example](example_sso.md) | Keycloak federation notes |

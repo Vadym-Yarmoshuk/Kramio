@@ -29,26 +29,8 @@ Zasady podziału:
 - Publiczne demo online działa na rdzeniu z Pro, aby pokazać pełny produkt.
 - Podział jest wstępny. Można go zmienić do czasu kroku 8.
 
-### Poziomy oferty (decyzja 20.11.2026)
-
-Na start są dwa poziomy. Poziomy dotyczą sprzedaży szablonu developerom. Nie mylić ich z planami subskrypcji wewnątrz produktu SaaS (krok 6), które kupujący konfiguruje w bazie danych.
-
-| Poziom | Zawartość | Cena |
-|---|---|---|
-| **Community** | Rdzeń, publiczne repozytorium, licencja MIT. | Darmowy |
-| **Pro** | Rdzeń + moduły Pro. Ten sam kod dla każdego kupującego. | Płatny, dwa warianty licencji |
-| *Enterprise* | Brak zdefiniowanej oferty. Tylko przycisk „Skontaktuj się”. | Indywidualnie |
-
-Warianty licencji Pro różnią się zakresem użycia, nie kodem:
-
-- **Pro – jeden projekt:** jeden produkt końcowy, aktualizacje przez 12 miesięcy.
-- **Pro – bez limitu projektów:** dowolna liczba projektów (np. agencje, software house'y), aktualizacje przez 12 miesięcy, priorytetowe wsparcie.
-
-Zasady:
-
-- Nie dodajemy poziomu Premium na start. Wracamy do niego, gdy klienci Pro poproszą o konkretne dodatki.
-- Zapytania Enterprise mierzą popyt. Jeśli kilka firm zapyta o to samo, ta funkcja staje się kandydatem na nowy poziom.
-- Ceny, czas aktualizacji i zakres wsparcia są wstępne. Ustalamy je w kroku 8. Warunki licencji sprawdza prawnik.
+Porównanie Community i Pro jest w README. Oferta i sprzedaż Pro są opisane w prywatnym
+repozytorium Pro.
 
 ## Podsumowanie
 
@@ -248,8 +230,7 @@ Testy po 7a: backend 210, frontend 56, e2e 9.
 - Treści cyfrowe: zgoda kupującego na natychmiastową dostawę i utrata prawa odstąpienia od umowy (checkbox w checkoucie, tekst w e-mailu). Sprawdza prawnik.
 - Rdzeń: plik `LICENSE` (MIT). Pro: licencja komercyjna (EULA). Warunki licencji Pro i sprzedaży sprawdza prawnik.
 - Sprawdzenie zgodności licencji zależności z MIT i z dystrybucją komercyjną. Aktualizacja `THIRD_PARTY_NOTICES.md`.
-- Strona porównania Community / Pro w README z cenami obu wariantów licencji Pro i przyciskiem kontaktu Enterprise. `CHANGELOG.md` w obu repozytoriach.
-- Wybór kanału sprzedaży i dostarczania prywatnego repozytorium Pro kupującym.
+- Strona porównania Community / Pro w README i kontakt Enterprise. `CHANGELOG.md` w obu repozytoriach.
 
 **Wynik (23.11.2026)**, gałęzie `step-8-buyer-package` (rdzeń i Pro):
 
@@ -261,9 +242,7 @@ Testy po 7a: backend 210, frontend 56, e2e 9.
 - **`CHANGELOG.md`** w obu repozytoriach.
 - **Poprawka:** pola wielowierszowe w panelu rosną z tekstem (motyw miał stałą wysokość, opis produktu nachodził na etykietę).
 
-Decyzje (23.11.2026): ceny Pro na razie bez kwot w README; sprzedaż przez własny Stripe (wymaga działalności gospodarczej, rozliczenia VAT OSS i faktur; do sprawdzenia przez księgowego).
-
-Pozostaje: link do demo (po D4), ceny Pro, konfiguracja sprzedaży przez Stripe i automatyczne zaproszenia do repozytorium Pro, sprawdzenie EULA i tekstów konsumenckich przez prawnika.
+Pozostaje: link do demo (po D4). Sprawy sprzedaży Pro są w prywatnym repozytorium Pro.
 
 ### Krok 9 — przegląd przed publikacją (M12)
 
@@ -298,9 +277,20 @@ Repozytorium git istnieje od 20.11.2026 (decyzja D2). Ten krok tylko publikuje r
 - Decyzja: publikacja z pełną historią albo publiczne repozytorium od czystego commita.
 - Zmiana widoczności repozytorium rdzenia na publiczne. Repozytorium Pro pozostaje prywatne.
 
+**Wynik (28.11.2026)**, gałęzie `step-10-publication` (rdzeń i Pro):
+
+- **Historia:** decyzja — publikacja z pełną historią (26 commitów, PR-y i CI pokazują proces pracy).
+- **Sekrety:** wyszukiwanie wzorców kluczy (Stripe, AWS, GitHub, Slack, Google, klucze prywatne) w każdej wersji każdego pliku z historii: brak. Z plików środowiska w historii jest tylko `.env.example` z publicznymi wartościami deweloperskimi.
+- **Dedykowany skaner:** lokalny gitleaks nie został uruchomiony (narzędzie agenta zablokowało obcy obraz Docker). Zamiast niego po publikacji działa GitHub secret scanning: skanuje całą historię i blokuje push z kluczem (push protection).
+- **Tożsamość:** w historii są tylko adresy `noreply` (autor, GitHub, Dependabot, współautor AI).
+- **Kod Pro:** w historii rdzenia nie ma plików Pro, a rdzeń nie importuje `kramio_pro`.
+- **Treści wewnętrzne:** poziomy oferty, decyzje o sprzedaży (Stripe, VAT OSS, księgowy, prawnik) i instrukcja dla agenta AI (`example_sso.md`) przeniesione do repozytorium Pro. Wcześniejsze wersje zostają w historii.
+- **`.github/SECURITY.md`:** zgłaszanie podatności przez prywatne zgłoszenie w GitHub (Security Advisories).
+- **Po scaleniu:** opis i tematy repozytorium, zmiana widoczności na publiczną, secret scanning z push protection, ochrona gałęzi `main` (PR i zielone CI).
+
 ### Praca z repozytorium
 
-- Repozytorium rdzenia: obecny folder, gałąź `main`, zdalne `origin` = `git@github.com:Vadym-Yarmoshuk/Kramio.git`, prywatne do kroku 10.
+- Repozytorium rdzenia: obecny folder, gałąź `main`, zdalne `origin` = `git@github.com:Vadym-Yarmoshuk/Kramio.git`, publiczne od kroku 10.
 - Autor commitów: adres noreply GitHuba (ustawiony lokalnie dla repozytorium), aby prywatny e-mail nie trafił do publicznej historii.
 - Repozytorium Pro (`Kramio-pro`): osobne, zawsze prywatne. Powstaje przy pierwszym kodzie Pro (adapter płatności w kroku 4).
 - Jedna gałąź na krok planu. Małe commity z opisem w stylu `feat(tenancy): ...`, `fix(...)`, `docs(...)`. Merge po przejściu CI.
@@ -348,7 +338,7 @@ pomysły są w [planie ulepszeń](improvement-plan.md).
 | M11 — storefront | Ukończony (v1.0) | Strona główna z wyszukiwaniem i filtrem kategorii, produkt, koszyk, checkout w 3 krokach (zgoda na dostawę cyfrową), strona zamówienia z pobieraniem plików. v2: domeny sklepów, konta kupujących. |
 | M12 — produkcja i demo | Ukończony poza wdrożeniem | Krok 3: rate limiting, logi JSON, request ID, health checki. Krok 7: `seed_demo`, tryb demo, `compose.prod.yaml` i kopie bazy (Pro). Krok 9: przegląd bezpieczeństwa, CSP, test odtworzenia kopii. Pozostaje: demo online (D4). |
 | M13 — subskrypcje SaaS i panel operatora | Ukończony (Pro) | Krok 6: plany i limity w bazie, wyjątki operatora, Stripe Billing (Checkout, portal, webhooki), panel operatora z zawieszaniem i dziennikiem audytu. Rdzeń: rola operatora platformy i `platformOnly` w menu modułów. |
-| M14 — jakość i pakiet dla kupującego | Ukończony poza sprzedażą | Krok 1: CI, Dependabot, testy. Krok 3: OpenAPI, generowane typy. Krok 8: dokumentacja EN/PL, przewodniki, `AGENTS.md`, LICENSE (MIT), szkic EULA Pro, CHANGELOG. Krok 9: `security.md`. Pozostaje: ceny, sprzedaż przez Stripe, przegląd prawny. |
+| M14 — jakość i pakiet dla kupującego | Ukończony poza sprzedażą | Krok 1: CI, Dependabot, testy. Krok 3: OpenAPI, generowane typy. Krok 8: dokumentacja EN/PL, przewodniki, `AGENTS.md`, LICENSE (MIT), szkic EULA Pro, CHANGELOG. Krok 9: `security.md`. Krok 10: publiczne repozytorium, `SECURITY.md`. Sprzedaż Pro: prywatne repozytorium Pro. |
 
 ## Uzgodnione decyzje
 
@@ -392,8 +382,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (23 listopada 2026 r.): krok 9 (przegląd bezpieczeństwa) na gałęziach `step-9-security-review` w rdzeniu i w Pro. Kroki 1–8 są na `main` w obu repozytoriach.
+Ostatnia praca (28 listopada 2026 r.): krok 10 (publikacja rdzenia) na gałęziach `step-10-publication`. Kroki 1–9 i U1 (motywy White i Black, [plan ulepszeń](improvement-plan.md)) są na `main` w obu repozytoriach.
 
-**Następny krok:** krok 10 — publikacja rdzenia (skan gitleaks, decyzja o historii, zmiana widoczności). Krok 7c (wdrożenie demo) po decyzji D4.
+**Następne kroki:** krok 7c (wdrożenie demo) po decyzji D4; kolejne etapy [planu ulepszeń](improvement-plan.md).
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).

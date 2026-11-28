@@ -1,8 +1,8 @@
 # Security
 
 How Kramio protects data, what was reviewed before publication, and the limits you should
-know. Report a vulnerability privately to the maintainer (GitHub profile in the README),
-not in a public issue.
+know. Report a vulnerability privately, as described in the
+[security policy](../.github/SECURITY.md), not in a public issue.
 
 ## Model
 
