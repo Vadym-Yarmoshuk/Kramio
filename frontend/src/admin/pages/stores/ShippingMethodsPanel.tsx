@@ -29,20 +29,24 @@ export default function ShippingMethodsPanel({ store, editable }: { store: Store
   const dialogs = useDialogs();
   const notifications = useNotifications();
   const base = `/api/v1/stores/${store.id}/shipping-methods/`;
-  const queryKey = ['org', organization?.id, 'shipping-methods', store.id];
+  const queryKey = React.useMemo(() => ['org', organization?.id, 'shipping-methods', store.id], [organization?.id, store.id]);
   const methodsQuery = useQuery({ queryKey, queryFn: () => api<ShippingMethod[]>(base) });
   const [editing, setEditing] = React.useState<ShippingMethod | null | undefined>(undefined);
   const [form, setForm] = React.useState(empty);
   const currency = store.default_currency;
+  const methodCount = methodsQuery.data?.length ?? 0;
 
-  const open = (method: ShippingMethod | null) => {
-    setForm(
-      method
-        ? { code: method.code, name: method.name, price: method.price, free_from: method.free_from ?? '', is_active: method.is_active, position: method.position }
-        : { ...empty, position: methodsQuery.data?.length ?? 0 },
-    );
-    setEditing(method);
-  };
+  const open = React.useCallback(
+    (method: ShippingMethod | null) => {
+      setForm(
+        method
+          ? { code: method.code, name: method.name, price: method.price, free_from: method.free_from ?? '', is_active: method.is_active, position: method.position }
+          : { ...empty, position: methodCount },
+      );
+      setEditing(method);
+    },
+    [methodCount],
+  );
 
   const remove = React.useCallback(
     async (method: ShippingMethod) => {
@@ -54,8 +58,7 @@ export default function ShippingMethodsPanel({ store, editable }: { store: Store
         notifications.show((error as Error).message, { severity: 'error', autoHideDuration: 6000 });
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [base, dialogs, notifications, queryClient, t],
+    [base, dialogs, notifications, queryClient, t, queryKey],
   );
 
   const columns = React.useMemo<GridColDef<ShippingMethod>[]>(
@@ -83,8 +86,7 @@ export default function ShippingMethodsPanel({ store, editable }: { store: Store
             : [],
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, currency, editable, remove],
+    [t, currency, editable, remove, open],
   );
 
   return (

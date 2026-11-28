@@ -37,20 +37,24 @@ export default function OrdersPage() {
     payment_status: params.get('payment_status') ?? '',
     search: params.get('search') ?? '',
   };
-  const updateParams = (changes: Record<string, string | number>) => {
-    const next = new URLSearchParams(params);
-    Object.entries(changes).forEach(([key, value]) => (value === '' ? next.delete(key) : next.set(key, String(value))));
-    setParams(next, { replace: true });
-  };
+  const updateParams = React.useCallback(
+    (changes: Record<string, string | number>) => {
+      const next = new URLSearchParams(params);
+      Object.entries(changes).forEach(([key, value]) => (value === '' ? next.delete(key) : next.set(key, String(value))));
+      setParams(next, { replace: true });
+    },
+    [params, setParams],
+  );
 
-  // Debounce the search box so typing does not fire a request per key.
+  // Debounce the search box so typing does not fire a request per key. After the URL
+  // changes, the effect runs again and stops, because both values are then equal.
+  const urlSearch = filters.search;
   React.useEffect(() => {
     const timer = setTimeout(() => {
-      if (search !== filters.search) updateParams({ search, page: 0 });
+      if (search !== urlSearch) updateParams({ search, page: 0 });
     }, 350);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [search, urlSearch, updateParams]);
 
   const ordersQuery = useQuery({
     queryKey: ['org', organization?.id, 'orders', store?.id, pagination, filters],

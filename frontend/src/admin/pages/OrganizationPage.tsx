@@ -37,7 +37,8 @@ export default function OrganizationPage() {
   const [creating, setCreating] = React.useState(false);
   const [newName, setNewName] = React.useState('');
   const manage = can('manageMembers');
-  const base = ['org', organization?.id, 'organization'];
+  const organizationId = organization?.id;
+  const base = React.useMemo(() => ['org', organizationId, 'organization'], [organizationId]);
 
   const membersQuery = useQuery({
     queryKey: [...base, 'members'],
@@ -53,14 +54,13 @@ export default function OrganizationPage() {
   const updateMember = React.useCallback(
     async (member: Member, body: Partial<Pick<Member, 'role' | 'status'>>) => {
       try {
-        await api(`/api/v1/organizations/${organization?.id}/members/${member.id}/`, { method: 'PATCH', body });
+        await api(`/api/v1/organizations/${organizationId}/members/${member.id}/`, { method: 'PATCH', body });
         await queryClient.invalidateQueries({ queryKey: [...base, 'members'] });
       } catch (error) {
         notifications.show((error as Error).message, { severity: 'error', autoHideDuration: 6000 });
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [organization?.id, queryClient, notifications],
+    [organizationId, queryClient, notifications, base],
   );
 
   const memberColumns = React.useMemo<GridColDef<Member>[]>(
