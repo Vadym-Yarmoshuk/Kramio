@@ -61,11 +61,11 @@ export default function GuestOrderPage() {
         <Card variant="outlined" sx={{ p: { xs: 2.5, sm: 4 } }}>
           <Stack spacing={2.5}>
             <div>
-              <Typography variant="overline" sx={{ color: 'primary.main' }}>
+              <Typography variant="overline" color="primary">
                 {t('orders.orderNumber', { number: order.number })}
               </Typography>
               <Typography variant="h4">{t('guestOrder.thanks')}</Typography>
-              <Typography sx={{ color: 'text.secondary', mt: 1 }}>{t('guestOrder.confirmationSent', { email: order.email })}</Typography>
+              <Typography variant="hint" sx={{ mt: 1 }}>{t('guestOrder.confirmationSent', { email: order.email })}</Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
                 <StatusChip kind="order" value={order.status} />
                 <StatusChip kind="payment" value={order.payment_status} />
@@ -139,7 +139,7 @@ export default function GuestOrderPage() {
               ))}
               {order.shipping_method && (
                 <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                  <Typography sx={{ color: 'text.secondary' }}>
+                  <Typography variant="hint">
                     {t('checkout.delivery')}: {order.shipping_method.name}
                   </Typography>
                   <Typography>{formatMoney(order.shipping_total, order.currency)}</Typography>
@@ -150,11 +150,11 @@ export default function GuestOrderPage() {
                 <Typography sx={{ fontWeight: 700 }}>{t('checkout.total')}</Typography>
                 <Typography sx={{ fontWeight: 700 }}>{formatMoney(order.total, order.currency)}</Typography>
               </Stack>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              <Typography variant="caption">
                 {t('orders.vatIncluded', { amount: formatMoney(order.tax_total, order.currency) })}
               </Typography>
             </Stack>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Typography variant="caption">
               {t('guestOrder.bookmark')}
             </Typography>
           </Stack>

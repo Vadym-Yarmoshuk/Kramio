@@ -9,7 +9,7 @@ export default function NotFoundPage() {
   return (
     <Stack spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', flex: 1, py: 10 }}>
       <Typography variant="h3">404</Typography>
-      <Typography sx={{ color: 'text.secondary' }}>{t('errors.notFound')}</Typography>
+      <Typography variant="hint">{t('errors.notFound')}</Typography>
       <Button component={Link} nativeButton={false} to="/" variant="contained">
         {t('common.backHome')}
       </Button>

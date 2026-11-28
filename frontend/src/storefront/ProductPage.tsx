@@ -16,6 +16,7 @@ import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QueryError from '../components/QueryError';
+import { MediaPlaceholder, ThumbnailButton } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { type CatalogProduct, useCatalogProduct } from './api';
 import { useVariantSelection, variantLabel } from './ProductCard';
@@ -38,30 +39,21 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
         {image ? (
           <Box component="img" src={image.url} alt={image.alt_text} sx={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 2 }} />
         ) : (
-          <Box sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center', bgcolor: 'action.hover', borderRadius: 2 }}>
+          <MediaPlaceholder sx={{ aspectRatio: '1', borderRadius: 2 }}>
             <ImageOutlinedIcon color="disabled" sx={{ fontSize: 64 }} />
-          </Box>
+          </MediaPlaceholder>
         )}
         {product.images.length > 1 && (
           <Stack direction="row" spacing={1} sx={{ mt: 1, overflowX: 'auto' }}>
             {product.images.map((item, index) => (
-              <Box
+              <ThumbnailButton
                 key={item.id}
-                component="button"
+                type="button"
                 onClick={() => setImageIndex(index)}
                 aria-label={item.alt_text}
-                sx={{
-                  width: 72,
-                  height: 72,
-                  p: 0,
-                  border: 2,
-                  borderColor: index === imageIndex ? 'primary.main' : 'transparent',
-                  borderRadius: 1,
-                  cursor: 'pointer',
-                  backgroundImage: `url(${item.url})`,
-                  backgroundSize: 'cover',
-                  flexShrink: 0,
-                }}
+                aria-pressed={index === imageIndex}
+                selected={index === imageIndex}
+                style={{ backgroundImage: `url(${item.url})` }}
               />
             ))}
           </Stack>
@@ -69,7 +61,7 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Stack spacing={2}>
-          <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+          <Typography variant="overline">
             {t(`products.types.${product.product_type}`)}
           </Typography>
           <Typography variant="h3" component="h1">
@@ -81,7 +73,7 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
               <Chip variant="outlined" color={variant.available ? 'success' : 'default'} label={variant.available ? t('storefront.inStock') : t('storefront.outOfStock')} />
             )}
           </Stack>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          <Typography variant="caption">
             {t('storefront.vatIncluded')}
           </Typography>
           {product.variants.length > 1 && (
@@ -114,7 +106,7 @@ export default function ProductPage() {
         <Link component={RouterLink} to={`/store/${storeId}`} underline="hover" color="inherit">
           {t('storefront.allProducts')}
         </Link>
-        <Typography sx={{ color: 'text.primary' }}>{productQuery.data?.name ?? '…'}</Typography>
+        <Typography color="textPrimary">{productQuery.data?.name ?? '…'}</Typography>
       </Breadcrumbs>
       <QueryError error={productQuery.error} />
       {productQuery.isPending && <CircularProgress />}

@@ -1,6 +1,7 @@
 // Adapted from the MUI CRUD dashboard template (MIT): translated labels, header actions slot.
+// Colours (page background, line under the bar) come from the MuiAppBar override in the theme.
 import * as React from 'react';
-import { styled, useTheme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import MuiAppBar from '@mui/material/AppBar';
 import IconButton from '@mui/material/IconButton';
@@ -12,14 +13,9 @@ import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import Stack from '@mui/material/Stack';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import ThemeSwitcher from './ThemeSwitcher';
+import ColorModeMenu from '../../theme/ColorModeMenu';
 
 const AppBar = styled(MuiAppBar)(({ theme }) => ({
-  borderWidth: 0,
-  borderBottomWidth: 1,
-  borderStyle: 'solid',
-  borderColor: (theme.vars ?? theme).palette.divider,
-  boxShadow: 'none',
   zIndex: theme.zIndex.drawer + 1,
 }));
 
@@ -38,7 +34,7 @@ export interface DashboardHeaderProps {
   title?: string;
   menuOpen: boolean;
   onToggleMenu: (open: boolean) => void;
-  /** Extra controls shown before the theme switcher (switchers, user menu). */
+  /** Extra controls shown before the theme menu (switchers, user menu). */
   actions?: React.ReactNode;
 }
 
@@ -49,7 +45,6 @@ export default function DashboardHeader({
   onToggleMenu,
   actions,
 }: DashboardHeaderProps) {
-  const theme = useTheme();
   const { t } = useTranslation();
 
   const handleMenuOpen = React.useCallback(() => {
@@ -81,7 +76,7 @@ export default function DashboardHeader({
 
   return (
     <AppBar color="inherit" position="absolute" sx={{ displayPrint: 'none' }}>
-      <Toolbar sx={{ backgroundColor: 'inherit', mx: { xs: -0.75, sm: -1 } }}>
+      <Toolbar sx={{ mx: { xs: -0.75, sm: -1 } }}>
         <Stack
           direction="row"
           sx={{
@@ -99,13 +94,8 @@ export default function DashboardHeader({
                 {title ? (
                   <Typography
                     variant="h6"
-                    sx={{
-                      color: (theme.vars ?? theme).palette.primary.main,
-                      fontWeight: '700',
-                      ml: 1,
-                      whiteSpace: 'nowrap',
-                      lineHeight: 1,
-                    }}
+                    color="primary"
+                    sx={{ fontWeight: '700', ml: 1, whiteSpace: 'nowrap', lineHeight: 1 }}
                   >
                     {title}
                   </Typography>
@@ -120,7 +110,7 @@ export default function DashboardHeader({
           >
             {actions}
             <Stack direction="row" sx={{ alignItems: 'center' }}>
-              <ThemeSwitcher />
+              <ColorModeMenu />
             </Stack>
           </Stack>
         </Stack>

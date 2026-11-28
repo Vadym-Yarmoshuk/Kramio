@@ -59,7 +59,7 @@ export default function RefundsCard({ order, onRefunded }: { order: Order; onRef
               </Button>
             )}
           </Stack>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          <Typography variant="hint">
             {t('refunds.refundable', { amount: formatMoney(order.refundable_amount, order.currency) })}
           </Typography>
           {refunds.map((refund) => (
@@ -68,7 +68,7 @@ export default function RefundsCard({ order, onRefunded }: { order: Order; onRef
                 <Typography variant="body2">{formatMoney(refund.amount, refund.currency)}</Typography>
                 <StatusChip kind="refund" value={refund.status} />
               </Stack>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              <Typography variant="caption">
                 {formatDateTime(refund.created_at)} · {refund.reason}
                 {refund.failure_reason && ` · ${refund.failure_reason}`}
               </Typography>
@@ -101,7 +101,7 @@ export default function RefundsCard({ order, onRefunded }: { order: Order; onRef
           value={form.reason}
           onChange={(event) => setForm({ ...form, reason: event.target.value })}
         />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        <Typography variant="caption">
           {t('refunds.manualHint')}
         </Typography>
       </FormDialog>

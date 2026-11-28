@@ -15,6 +15,7 @@ import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import useNotifications from '../hooks/useNotifications/useNotifications';
+import { MediaPlaceholder } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { type CatalogProduct, type CatalogVariant, useCartMutations } from './api';
 
@@ -55,16 +56,16 @@ export default function ProductCard({ product, storeId, onAdded }: { product: Ca
         {image ? (
           <Box component="img" src={image.url} alt={image.alt_text} loading="lazy" sx={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }} />
         ) : (
-          <Box sx={{ height: 220, display: 'grid', placeItems: 'center', bgcolor: 'action.hover' }}>
+          <MediaPlaceholder sx={{ height: 220 }}>
             <ImageOutlinedIcon color="disabled" sx={{ fontSize: 48 }} />
-          </Box>
+          </MediaPlaceholder>
         )}
       </CardActionArea>
       <CardContent sx={{ flex: 1 }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+        <Typography variant="overline">
           {t(`products.types.${product.product_type}`)}
         </Typography>
-        <Typography variant="h6" component={Link} to={href} sx={{ display: 'block', color: 'text.primary', textDecoration: 'none' }}>
+        <Typography variant="h6" component={Link} to={href} color="textPrimary" sx={{ display: 'block', textDecoration: 'none' }}>
           {product.name}
         </Typography>
         {product.variants.length > 1 && (

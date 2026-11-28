@@ -11,7 +11,7 @@ import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
+import { useSeriesColors } from '../../theme/hooks';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
@@ -38,7 +38,7 @@ function trendProps(current: number, previous: number) {
 
 export default function OverviewPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const seriesColors = useSeriesColors();
   const { store, organization } = useSession();
   const [days, setDays] = React.useState(30);
   const statsQuery = useQuery({
@@ -173,7 +173,7 @@ export default function OverviewPage() {
                           area: true,
                           showMark: false,
                           curve: 'linear',
-                          color: theme.palette.primary.main,
+                          color: seriesColors.primary,
                           valueFormatter: money,
                         },
                       ]}
@@ -191,7 +191,7 @@ export default function OverviewPage() {
                       {t('overview.topProducts')}
                     </Typography>
                     {stats.top_products.length === 0 ? (
-                      <Typography sx={{ color: 'text.secondary' }}>{t('overview.noSales')}</Typography>
+                      <Typography variant="hint">{t('overview.noSales')}</Typography>
                     ) : (
                       <List dense disablePadding>
                         {stats.top_products.map((product) => (

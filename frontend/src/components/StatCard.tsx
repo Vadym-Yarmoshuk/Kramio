@@ -1,6 +1,5 @@
 // Adapted from the MUI Dashboard template (MIT): real labels and trend instead of demo data.
 import * as React from 'react';
-import { useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -9,6 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart';
 import { lineClasses } from '@mui/x-charts/LineChart';
+import { useSeriesColors } from '../theme/hooks';
 
 export type StatCardProps = {
   title: string;
@@ -45,23 +45,10 @@ export default function StatCard({
   labels,
   formatValue,
 }: StatCardProps) {
-  const theme = useTheme();
+  const seriesColors = useSeriesColors();
   const gradientId = `area-gradient-${React.useId().replace(/:/g, '')}`;
 
-  const trendColors = {
-    up:
-      theme.palette.mode === 'light'
-        ? theme.palette.success.main
-        : theme.palette.success.dark,
-    down:
-      theme.palette.mode === 'light'
-        ? theme.palette.error.main
-        : theme.palette.error.dark,
-    neutral:
-      theme.palette.mode === 'light'
-        ? theme.palette.grey[400]
-        : theme.palette.grey[700],
-  };
+  const trendColors = { up: seriesColors.up, down: seriesColors.down, neutral: seriesColors.neutral };
 
   const labelColors = {
     up: 'success' as const,
@@ -92,7 +79,7 @@ export default function StatCard({
               </Typography>
               {trendLabel && <Chip size="small" color={color} label={trendLabel} />}
             </Stack>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Typography variant="caption">
               {interval}
             </Typography>
           </Stack>

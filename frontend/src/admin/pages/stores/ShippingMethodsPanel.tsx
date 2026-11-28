@@ -90,7 +90,7 @@ export default function ShippingMethodsPanel({ store, editable }: { store: Store
   return (
     <Stack spacing={2}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography sx={{ color: 'text.secondary' }}>{t('shippingMethods.hint', { currency })}</Typography>
+        <Typography variant="hint">{t('shippingMethods.hint', { currency })}</Typography>
         {editable && (
           <Button variant="outlined" startIcon={<AddIcon />} onClick={() => open(null)}>
             {t('shippingMethods.create')}

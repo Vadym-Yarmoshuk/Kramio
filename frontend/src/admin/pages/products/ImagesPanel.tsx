@@ -77,7 +77,7 @@ export default function ImagesPanel({ product }: { product: Product }) {
   return (
     <Stack spacing={2}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography sx={{ color: 'text.secondary' }}>{t('images.hint')}</Typography>
+        <Typography variant="hint">{t('images.hint')}</Typography>
         {editable && (
           <Button component="label" nativeButton={false} variant="outlined" startIcon={<CloudUploadOutlinedIcon />} disabled={uploading}>
             {uploading ? t('images.uploading') : t('images.upload')}
@@ -110,7 +110,7 @@ export default function ImagesPanel({ product }: { product: Product }) {
           </Grid>
         ))}
       </Grid>
-      {imagesQuery.data?.length === 0 && <Typography sx={{ color: 'text.secondary' }}>{t('images.empty')}</Typography>}
+      {imagesQuery.data?.length === 0 && <Typography variant="hint">{t('images.empty')}</Typography>}
     </Stack>
   );
 }

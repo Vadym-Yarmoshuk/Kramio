@@ -26,7 +26,8 @@ import QueryError from '../../../components/QueryError';
 import StatusChip from '../../../components/StatusChip';
 import { useSession } from '../../../session/SessionProvider';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
-import { isHexColor } from '../../../storefront/branding';
+import { BRAND_COLOR_EXAMPLE, isHexColor } from '../../../theme/branding';
+import { ColorSwatchInput, FramedArea } from '../../../theme/layout';
 import { moduleStoreSettingsTabs } from '../../../modules/registry';
 import ShippingMethodsPanel from './ShippingMethodsPanel';
 
@@ -118,27 +119,15 @@ function BrandingPanel({ store, editable }: { store: Store; editable: boolean })
         <Stack spacing={3} sx={{ maxWidth: 640 }}>
           <Stack spacing={1.5}>
             <Typography variant="subtitle2">{t('branding.logo')}</Typography>
-            <Box
-              sx={{
-                width: 220,
-                height: 90,
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: 2,
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor: 'background.default',
-                overflow: 'hidden',
-              }}
-            >
+            <FramedArea sx={{ width: 220, height: 90 }}>
               {store.logo_url ? (
                 <Box component="img" src={store.logo_url} alt={t('branding.logo')} sx={{ maxWidth: '90%', maxHeight: '80%', objectFit: 'contain' }} />
               ) : (
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                <Typography variant="caption">
                   {t('branding.noLogo')}
                 </Typography>
               )}
-            </Box>
+            </FramedArea>
             {editable && (
               <Stack direction="row" spacing={1}>
                 <Button component="label" nativeButton={false} variant="outlined" disabled={save.isPending}>
@@ -161,7 +150,7 @@ function BrandingPanel({ store, editable }: { store: Store; editable: boolean })
                 )}
               </Stack>
             )}
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Typography variant="caption">
               {t('branding.logoHint')}
             </Typography>
           </Stack>
@@ -179,7 +168,7 @@ function BrandingPanel({ store, editable }: { store: Store; editable: boolean })
                 label={t('branding.primaryColor')}
                 disabled={!editable}
                 value={form.primary_color}
-                placeholder="#3157D5"
+                placeholder={BRAND_COLOR_EXAMPLE}
                 error={!colorValid}
                 helperText={colorValid ? t('branding.primaryColorHint') : t('branding.colorInvalid')}
                 onChange={(event) => setForm({ ...form, primary_color: event.target.value.trim() })}
@@ -187,14 +176,12 @@ function BrandingPanel({ store, editable }: { store: Store; editable: boolean })
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
-                        <Box
-                          component="input"
+                        <ColorSwatchInput
                           type="color"
                           aria-label={t('branding.pickColor')}
                           disabled={!editable}
-                          value={isHexColor(form.primary_color) ? form.primary_color : '#3157d5'}
-                          onChange={(event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, primary_color: event.target.value.toUpperCase() })}
-                          sx={{ width: 28, height: 28, p: 0, border: 0, background: 'none', cursor: 'pointer' }}
+                          value={(isHexColor(form.primary_color) ? form.primary_color : BRAND_COLOR_EXAMPLE).toLowerCase()}
+                          onChange={(event) => setForm({ ...form, primary_color: event.target.value.toUpperCase() })}
                         />
                       </InputAdornment>
                     ),
@@ -286,7 +273,7 @@ function CheckoutPanel({ store, editable }: { store: Store; editable: boolean })
             <TextField fullWidth label={t('checkoutSettings.termsVersion')} {...field('terms_version')} helperText={t('checkoutSettings.termsVersionHint')} />
             <TextField fullWidth label={t('checkoutSettings.withdrawalDays')} type="number" {...field('withdrawal_days')} slotProps={{ htmlInput: { min: 0, max: 365 } }} />
           </Stack>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          <Typography variant="caption">
             {t('checkoutSettings.legalHint')}
           </Typography>
           {editable && (

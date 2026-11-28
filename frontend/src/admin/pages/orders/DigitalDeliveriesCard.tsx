@@ -69,7 +69,7 @@ export default function DigitalDeliveriesCard({ order }: { order: Order }) {
             )}
           </Stack>
           {deliveriesQuery.isSuccess && deliveries.length === 0 && (
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            <Typography variant="hint">
               {order.source === 'checkout' ? (paid ? t('deliveries.noneYet') : t('deliveries.afterPayment')) : t('deliveries.panelOrder')}
             </Typography>
           )}
@@ -83,7 +83,7 @@ export default function DigitalDeliveriesCard({ order }: { order: Order }) {
                   label={delivery.unavailable_reason ? t(`deliveries.reasons.${delivery.unavailable_reason}`) : t('deliveries.available')}
                 />
               </Stack>
-              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+              <Typography variant="caption" sx={{ display: 'block' }}>
                 {delivery.download_limit === null
                   ? t('deliveries.usedUnlimited', { used: delivery.downloads_used })
                   : t('deliveries.used', { used: delivery.downloads_used, limit: delivery.download_limit })}
@@ -123,14 +123,14 @@ export default function DigitalDeliveriesCard({ order }: { order: Order }) {
               {history.revoked_reason}
             </Typography>
           )}
-          {history?.downloads.length === 0 && <Typography sx={{ color: 'text.secondary' }}>{t('deliveries.noDownloads')}</Typography>}
+          {history?.downloads.length === 0 && <Typography variant="hint">{t('deliveries.noDownloads')}</Typography>}
           <Stack spacing={1}>
             {history?.downloads.map((record) => (
               <Box key={record.id}>
                 <Typography variant="body2">
                   {formatDateTime(record.created_at)} · v{record.asset_version} · {record.ip_network || '—'}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                <Typography variant="caption">
                   {record.user_agent}
                 </Typography>
               </Box>

@@ -36,13 +36,17 @@
     "account": "Account",
     "collapseMenu": "Collapse menu",
     "expandMenu": "Expand menu",
-    "darkMode": "Dark mode",
-    "lightMode": "Light mode",
     "language": "Language",
     "openStorefront": "Open storefront",
     "organization": "Organization",
     "signOut": "Sign out",
     "store": "Store"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "white": "White",
+    "black": "Black"
   },
   "nav": {
     "sales": "Sales",

@@ -145,7 +145,7 @@ export default function OrganizationPage() {
       }
     >
       <Stack spacing={2}>
-        <Typography sx={{ color: 'text.secondary' }}>
+        <Typography variant="hint">
           {t('organization.yourRole', { role: organization ? t(`roles.${organization.role}`) : '' })}
         </Typography>
         {!manage && <Alert severity="info">{t('organization.membersRestricted')}</Alert>}

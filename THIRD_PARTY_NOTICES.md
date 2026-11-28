@@ -9,8 +9,9 @@ Source: <https://github.com/mui/material-ui/tree/v9.5.0/docs/data/material/getti
 (tag `v9.5.0`). Files adapted from these templates carry a comment at the top that names
 the template. They live mainly in:
 
-- `frontend/src/theme/shared/` — shared theme (`AppTheme`, colour mode, customizations)
-- `frontend/src/theme/dashboard/` — Data Grid, sidebar, form input and chart customizations
+- `frontend/src/theme/components/` — component customizations (structure and sizes; the
+  colours are Kramio's own White and Black themes)
+- `frontend/src/theme/primitives.ts`, `ColorModeMenu.tsx`, `layout.tsx` (`FloatingToolbar`)
 - `frontend/src/layout/dashboard/` — CRUD dashboard layout, header, sidebar, page container
 - `frontend/src/hooks/useDialogs/`, `frontend/src/hooks/useNotifications/`
 - `frontend/src/components/StatCard.tsx` — Dashboard template
