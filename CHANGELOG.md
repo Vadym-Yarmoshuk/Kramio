@@ -46,6 +46,12 @@ All notable changes to the Kramio Core. The format follows
   URLs accept `?w=` and serve the smallest fitting copy or the original; the storefront
   uses `srcset`. `make_image_renditions` fills in existing images; deleting an image or
   resetting the demo removes its copies too.
+- Container images and releases: CI builds the backend production image, scans it with
+  Trivy (fails on fixable critical and high vulnerabilities) and makes an SBOM. Pushes to
+  `main` publish `ghcr.io/<owner>/kramio-backend:edge`; a tag `v1.2.3` publishes `1.2.3`,
+  `1.2` and `latest` with provenance and a build attestation, and a GitHub Release with the
+  CHANGELOG section and the SBOM. `scripts/release_notes.py` checks that the tag, the
+  project versions and the CHANGELOG agree. Guide: `docs/guides/releasing.md`.
 - Storefront SEO: Django serves store pages with title, description, canonical URL, Open
   Graph tags and JSON-LD (`Product` with offers), so search engines and link previews see
   products without running the app; `noindex` for checkout and order pages; `robots.txt`

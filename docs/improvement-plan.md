@@ -134,8 +134,8 @@ Po zmianie strona podaje tylko rolę elementu:
 
 | # | Ulepszenie | Po co | Core/Pro | Rozmiar |
 |---|---|---|---|---|
-| U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
-| U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
+| U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM — **Core ukończony 28.11.2026**, Pro w następnym kroku | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
+| U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG — **ukończony 28.11.2026** | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
 | U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
 | U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
 | U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera | Diagnoza wolnych żądań i zadań | Core | M |
@@ -168,6 +168,31 @@ Po zmianie strona podaje tylko rolę elementu:
 - AVIF na później: Pillow 13 go obsługuje, ale wybór formatu wymaga nagłówka `Accept`
   (i `Vary` dla cache), a kodowanie jest wolniejsze. WebP obsługują wszystkie aktualne
   przeglądarki. AVIF można dodać jako drugi format.
+
+**Wynik U2.1–U2.2 w Core (28.11.2026):**
+
+- Workflow `Images` buduje obraz produkcyjny backendu (`backend/Dockerfile`, cel `prod`).
+  PR: tylko build i skan. `main`: `ghcr.io/<owner>/kramio-backend:edge` i `sha-<commit>`.
+  Tag `v1.2.3`: `1.2.3`, `1.2`, `latest` (wersje `-rc` bez `latest`).
+- Skan Trivy zatrzymuje build przy krytycznej lub wysokiej podatności z dostępną poprawką.
+  Wyjątki tylko w `.trivyignore.yaml`, z powodem i datą końca. Pełny raport trafia do
+  zakładki Security (nie na PR).
+- SBOM CycloneDX jako artefakt i załącznik wydania. Obraz w rejestrze ma też SBOM
+  i provenance z BuildKit oraz atestację GitHub (`gh attestation verify`).
+- Wydanie: `scripts/release_notes.py` sprawdza, że tag, wersje w `pyproject.toml`
+  i `frontend/package.json` oraz datowana sekcja CHANGELOG są zgodne. Sprawdzenie działa,
+  zanim cokolwiek zostanie wysłane. GitHub Release dostaje sekcję CHANGELOG, polecenie
+  `docker pull` i SBOM. Przewodnik: [guides/releasing.md](guides/releasing.md).
+- Akcje zewnętrzne są przypięte do commitów (incydent `trivy-action` z marca 2026,
+  CVE-2026-33634). Dependabot aktualizuje przypięcia.
+- `.dockerignore` pomija frontend i dokumentację, więc kontekst budowania backendu jest
+  mniejszy.
+- **Część Pro (następny krok):** CI w repozytorium Pro buduje `kramio-pro-backend`
+  (na bazie obrazu Core z GHCR, bez checkoutu Core) i obraz Caddy z frontendem. Serwer
+  pobiera obrazy z prywatnego GHCR (token `read:packages`). Wymaga obrazu Core w GHCR, więc
+  po scaleniu tego kroku.
+- **Pierwsze wydanie `v1.0.0`:** decyzja właściciela (zmiana wersji z 0.1.0, data
+  w CHANGELOG, tag).
 
 ## U3 — rozbudowa backendu i frontendu
 

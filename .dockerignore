@@ -7,3 +7,9 @@
 **/node_modules
 **/dist
 .env
+# The backend image needs only pyproject.toml, uv.lock, manage.py and backend/.
+.github
+docs
+frontend
+infrastructure
+scripts
