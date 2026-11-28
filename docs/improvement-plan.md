@@ -4,11 +4,12 @@ Ten plan opisuje rozwój Kramio po wydaniu v1.0. Plan v1.0, krok 10 (publikacja 
 i wdrożenie demo zostają w [implementation-status.md](implementation-status.md). Funkcje
 z sekcji „Roadmap v2” są tutaj z priorytetem i podziałem na Core i Pro.
 
-Plan ma trzy części:
+Plan ma cztery części:
 
 - **U1:** własne motywy „White” i „Black”. Kolory przychodzą z motywu, a nie z kodu stron.
 - **U2:** rozbudowa serwera: obserwowalność, wydania, kopie, wydajność, integracje.
 - **U3:** rozbudowa backendu i frontendu: nowe funkcje sprzedaży, klienta i panelu.
+- **U4:** dwie aplikacje frontendowe (sklep dla klientów, panel dla firmy) na jednym backendzie.
 
 ## Zasady
 
@@ -196,22 +197,95 @@ niż pełny SSR i wystarczy dla większości sklepów.
 | U3.20 | **Testy dostępności** (axe w Playwright) dla kluczowych stron | Core | S |
 | U3.21 | **Testy wizualne** zrzutów w obu motywach (rozszerzenie testów z U1) | Core | S |
 
+## U4 — sklep i panel jako osobne aplikacje, jeden backend
+
+### Cel
+
+Klienci i firma korzystają z osobnych aplikacji na osobnych domenach:
+
+- **Sklep** (`storefront`), np. `shop.example.com`: katalog, koszyk, checkout, strona zamówienia.
+- **Panel** (`panel`), np. `app.example.com`: produkty, zamówienia, magazyn, analiza, ustawienia.
+
+Backend zostaje jeden: ten sam kod, ta sama baza, ten sam outbox i Celery. API jest już
+podzielone: sklep używa tylko `/api/v1/storefront/…`, a panel pozostałych adresów.
+
+### Dlaczego nie dwa backendy z osobnymi bazami
+
+Zamówienie, rezerwacja stanu, płatność, zwrot i dostawa cyfrowa łączą sklep i panel
+w jednej transakcji bazy danych. Osobne bazy wymagałyby synchronizacji między serwisami.
+Wtedy wraca ryzyko sprzedaży towaru, którego nie ma, i podwójnych zwrotów. Modularny
+monolit z jedną bazą zostaje.
+
+### Korzyści
+
+- **Bezpieczeństwo:** ciasteczko sesji panelu jest tylko na domenie panelu. Błąd XSS
+  w sklepie nie sięga sesji pracownika. Każda aplikacja ma własną politykę CSP.
+- **Szybkość sklepu:** sklep nie pobiera kodu panelu (Data Grid, wykresy, formularze).
+- **Dalszy rozwój:** sklep może później renderować się po stronie serwera (SEO, U3.8)
+  i obsługiwać własne domeny sklepów (U3.12), a panel zostaje prostą aplikacją SPA.
+
+### U4.1 — dwie aplikacje frontendowe (Core, M)
+
+1. Jeden pakiet `frontend/`, dwa punkty wejścia Vite: `panel.html` i `storefront.html`.
+   Każdy ma własny router. Wspólne zostają: motyw (`src/theme/`), klient API,
+   tłumaczenia, komponenty.
+2. Nginx (dev) wybiera aplikację po nazwie hosta: `app.localhost:8080` i
+   `shop.localhost:8080`. Przeglądarki kierują `*.localhost` na komputer lokalny, więc nie
+   trzeba zmieniać pliku `hosts`.
+3. Django: zaufane originy CSRF dla obu hostów. Ciasteczko sesji panelu i ciasteczko
+   koszyka są przypisane do swojego hosta (`__Host-` w produkcji). Keycloak przekierowuje
+   tylko do hosta panelu.
+4. Link „Otwórz sklep” w panelu prowadzi do hosta sklepu (`STOREFRONT_BASE_URL`).
+   E-maile do kupujących linkują do hosta sklepu.
+5. Testy:
+   - e2e osobno dla obu hostów;
+   - test buildu: paczka sklepu nie zawiera kodu panelu (Data Grid, wykresy);
+   - test: sesja panelu nie działa na hoście sklepu.
+6. Dokumentacja: architektura, uruchomienie, przewodnik wdrożenia.
+
+### U4.2 — wdrożenie z dwiema domenami (Pro, M)
+
+- Caddy: dwa bloki stron (panel i sklep), automatyczny TLS dla obu, osobne CSP.
+- Opcja: dostęp do panelu tylko z listy adresów IP albo przez VPN.
+- Instrukcja DNS dla demo (dwie subdomeny, także przez Cloudflare Tunnel).
+
+### U4.3 — osobne procesy backendu (Core + Pro, S–M, opcjonalnie, później)
+
+Tylko wtedy, gdy będzie potrzebny: przy dużym ruchu w sklepie albo gdy panel ma działać
+tylko w sieci firmy.
+
+- Zmienna `KRAMIO_API_ROLE=all|panel|storefront` wybiera zestaw adresów URL. W dev
+  zostaje `all` (jeden proces).
+- `api-storefront`: sklep i webhooki operatorów płatności; skaluje się osobno.
+- `api-panel`: panel, admin Django, dokumentacja API.
+- Ten sam obraz Docker, ta sama baza. Według szacunku drugi proces to ok. 150–250 MB RAM
+  (do zmierzenia).
+
+### Kryterium ukończenia U4.1
+
+- Panel i sklep działają na osobnych hostach w dev i w e2e.
+- Paczka sklepu nie zawiera kodu panelu.
+- `just check` i `just e2e` są zielone.
+
 ## Proponowana kolejność
 
-1. **U1 (motywy).** Zmienia wiele plików frontendu, więc powinien być przed innymi
-   zmianami UI, żeby nie było konfliktów. Daje też lepsze zrzuty ekranu do README.
-2. **Szybkie korzyści:** U3.8 (SEO), U2.7 (miniatury), U3.19 (Storybook), U2.1–U2.2
+1. **U1 (motywy)** — ukończony 28.11.2026.
+2. **U4.1 (sklep i panel osobno).** Zmienia strukturę frontendu, więc powinien być przed
+   dalszymi zmianami UI. Jest też podstawą dla U3.8 (SEO) i U3.12 (domeny sklepów).
+3. **Szybkie korzyści:** U3.8 (SEO), U2.7 (miniatury), U3.19 (Storybook), U2.1–U2.2
    (obrazy i wydania).
-3. **Funkcje, które pomagają sprzedawać szablon:** U3.1 (rabaty), U3.2–U3.3 (VAT
+4. **Funkcje, które pomagają sprzedawać szablon:** U3.1 (rabaty), U3.2–U3.3 (VAT
    i faktury), U3.5 (InPost, Pro), U3.9 (konta kupujących).
-4. **Skala platformy:** U2.4–U2.6 (obserwowalność i kopie), U3.12 (domeny), U3.7
-   (Stripe Connect).
+5. **Skala platformy:** U2.4–U2.6 (obserwowalność i kopie), U3.12 (domeny), U3.7
+   (Stripe Connect), U4.3 (osobne procesy backendu, gdy będą potrzebne).
 
-## Decyzje do podjęcia
+## Decyzje
 
-| ID | Decyzja | Rekomendacja |
-|---|---|---|
-| P1 | Znaczenie „black and white” | Dwa monochromatyczne schematy: White (jasny) i Black (ciemny), z kolorowymi statusami. Zastępują niebieski motyw szablonu. |
-| P2 | Podział Core i Pro | Jak w tabelach: integracje dla polskiego rynku (InPost, KSeF), Stripe Connect, domeny i stos monitoringu w Pro. Reszta w Core, bo przyciąga użytkowników. |
-| P3 | Kolejność wobec kroku 10 i wdrożenia demo | Krok 10 jest niezależny i krótki. U1 można zacząć od razu. |
-| P4 | Storybook | Tak, po U1. Pokazuje oba motywy i pomaga kupującym. |
+| ID | Decyzja | Rekomendacja | Stan |
+|---|---|---|---|
+| P1 | Znaczenie „black and white” | Dwa monochromatyczne schematy: White (jasny) i Black (ciemny), z kolorowymi statusami. Zastępują niebieski motyw szablonu. | **Podjęta 28.11.2026** (U1) |
+| P2 | Podział Core i Pro | Jak w tabelach: integracje dla polskiego rynku (InPost, KSeF), Stripe Connect, domeny i stos monitoringu w Pro. Reszta w Core, bo przyciąga użytkowników. | Otwarta |
+| P3 | Kolejność wobec kroku 10 i wdrożenia demo | Krok 10 jest niezależny i krótki. U1 można zacząć od razu. | **Zamknięta 28.11.2026** (krok 10 i U1 ukończone) |
+| P4 | Storybook | Tak, po U1. Pokazuje oba motywy i pomaga kupującym. | Otwarta |
+| P5 | Sklep i panel: osobne backendy czy osobne frontendy | Dwie aplikacje frontendowe, jeden backend i jedna baza (U4). Osobne procesy backendu tylko w razie potrzeby (U4.3). | **Podjęta 28.11.2026** |
+| P6 | Nazwy hostów | Dev: `app.localhost` i `shop.localhost`. Produkcja: subdomeny `app.` i `shop.` domeny demo (po D4). | Otwarta |
