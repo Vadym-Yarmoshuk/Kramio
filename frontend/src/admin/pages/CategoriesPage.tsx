@@ -24,22 +24,25 @@ export default function CategoriesPage() {
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
   const notifications = useNotifications();
-  const queryKey = ['org', organization?.id, 'categories', store?.id];
+  const queryKey = React.useMemo(() => ['org', organization?.id, 'categories', store?.id], [organization?.id, store?.id]);
   const categoriesQuery = useQuery({
     queryKey,
     queryFn: () => api<Category[]>(withQuery('/api/v1/categories/', { store_id: store?.id })),
     enabled: !!store,
   });
   const categories = categoriesQuery.data ?? [];
-  const names = Object.fromEntries(categories.map((category) => [category.id, category.name]));
+  const names = React.useMemo(
+    () => Object.fromEntries((categoriesQuery.data ?? []).map((category) => [category.id, category.name])),
+    [categoriesQuery.data],
+  );
   const [editing, setEditing] = React.useState<Category | null | undefined>(undefined);
   const [form, setForm] = React.useState({ name: '', parent_id: '', description: '' });
   const editable = can('manageCatalog');
 
-  const open = (category: Category | null) => {
+  const open = React.useCallback((category: Category | null) => {
     setForm({ name: category?.name ?? '', parent_id: category?.parent_id ?? '', description: category?.description ?? '' });
     setEditing(category);
-  };
+  }, []);
 
   const archive = React.useCallback(
     async (category: Category) => {
@@ -51,8 +54,7 @@ export default function CategoriesPage() {
         notifications.show((error as Error).message, { severity: 'error', autoHideDuration: 6000 });
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dialogs, notifications, queryClient, t, organization?.id, store?.id],
+    [dialogs, notifications, queryClient, t, queryKey],
   );
 
   const columns = React.useMemo<GridColDef<Category>[]>(
@@ -79,7 +81,7 @@ export default function CategoriesPage() {
             : [],
       },
     ],
-    [t, names, editable, archive],
+    [t, names, editable, archive, open],
   );
 
   return (
