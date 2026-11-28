@@ -38,6 +38,9 @@ All notable changes to the Kramio Core. The format follows
   `storefront_url` field of stores. `npm run bundle:check` keeps panel code (Data Grid,
   charts) out of the storefront bundle.
 - `docs/improvement-plan.md`: plan after v1.0 (themes, server, new features).
+- Storybook 10 (`just storybook`, http://localhost:6006): colour roles, typography, themed
+  components and layout parts, `StatusChip`, `StatCard`, `ProductCard` and the logo, with a
+  White/Black theme and language switch; built in CI; telemetry off.
 - Image renditions: each product image gets WebP copies at 320, 640 and 1280 px (no
   upscaling), made by the worker after the upload (`product_image.uploaded` event). Image
   URLs accept `?w=` and serve the smallest fitting copy or the original; the storefront

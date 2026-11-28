@@ -18,6 +18,7 @@ Everything runs in Docker; use `just` (see `justfile`):
 | After any API change | `just api-types` (OpenAPI schema + generated TS client; commit both) |
 | After a model change | `just makemigrations`, then `just migrations-check` |
 | Demo data | `just seed-demo` |
+| Component catalogue | `just storybook` (http://localhost:6006); stories next to components as `*.stories.tsx` |
 
 ## Rules that tests enforce
 

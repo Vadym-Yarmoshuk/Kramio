@@ -73,6 +73,7 @@ just test        # pytest on PostgreSQL + Vitest; extra args go to pytest (just 
 just e2e         # Playwright against the running stack
 just api-types   # after an API change: OpenAPI schema and the generated TypeScript client
 just seed-demo   # demo shop and account
+just storybook   # component catalogue with both themes: http://localhost:6006
 just makemigrations / just migrations-check / just shell
 ```
 

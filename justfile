@@ -58,6 +58,10 @@ test *args:
     {{frontend}} npm test
     {{frontend}} sh -c "npm run build && npm run bundle:check"
 
+# Component catalogue (Storybook) with the White and Black themes: http://localhost:6006
+storybook:
+    docker compose --profile tools up storybook
+
 # Backend tests with a coverage report.
 coverage:
     {{backend}} pytest --cov --cov-report=term

@@ -41,6 +41,21 @@ escaped, including inside JSON-LD. The app then starts as usual and keeps the sa
 (`useStoreTitle`). `/robots.txt` and `/sitemap.xml` (one sitemap per active store) come from
 Django too; on the panel host `robots.txt` blocks search engines.
 
+## Storybook
+
+`just storybook` starts a component catalogue on http://localhost:6006 (Docker, profile
+`tools`). The toolbar switches the White and Black themes and the language. Stories use
+the app's own providers (`AppProviders` with the panel's extras), so they look like the app.
+
+- Theme stories live in `src/theme/stories/`: colour roles, typography, MUI components
+  as the theme styles them, and the themed layout parts.
+- Component stories sit next to their component as `*.stories.tsx` (for example
+  `StatusChip`, `StatCard`, `ProductCard`, the brand logo). Outside `src/theme/` they follow
+  the same rule as pages: no colours in `sx`.
+- Stories never call the API. Give components their data through props.
+- CI runs `npm run build-storybook`, so a story that does not compile fails the build.
+  Storybook's telemetry is off.
+
 ## Routes
 
 | Path | App | Notes |
