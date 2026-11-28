@@ -72,6 +72,10 @@ All notable changes to the Kramio Core. The format follows
   loaded from Google Fonts.
 - `docs/security.md`: security model, review results and known limits.
 - `.github/SECURITY.md`: report vulnerabilities privately through GitHub.
+- Backend image: Debian security updates at build time; no `pip` (its bundled urllib3 and
+  msgpack had known vulnerabilities and are never used); no uv cache in the image; in the
+  production image, code and packages are owned by root, and the app can write only
+  `staticfiles/` and `media/`. The image is about 340 MB smaller.
 
 ### Changed
 

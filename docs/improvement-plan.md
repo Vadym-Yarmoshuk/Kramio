@@ -187,6 +187,12 @@ Po zmianie strona podaje tylko rolę elementu:
   CVE-2026-33634). Dependabot aktualizuje przypięcia.
 - `.dockerignore` pomija frontend i dokumentację, więc kontekst budowania backendu jest
   mniejszy.
+- Pierwszy skan znalazł 6 wysokich podatności z poprawką. Żadna nie dotyczyła zależności
+  projektu: `libzstd1` w obrazie bazowym Debiana oraz `urllib3`, `msgpack` i `setuptools`
+  wbudowane w `pip`, którego aplikacja nie używa. Poprawki: `apt-get upgrade` przy
+  budowaniu i usunięcie `pip`. Przy okazji z obrazu zniknął cache uv (148 MB) i warstwa
+  `chown -R` (196 MB). W obrazie prod kod i pakiety należą do roota, a aplikacja zapisuje
+  tylko `staticfiles/` i `media/`.
 - **Część Pro (następny krok):** CI w repozytorium Pro buduje `kramio-pro-backend`
   (na bazie obrazu Core z GHCR, bez checkoutu Core) i obraz Caddy z frontendem. Serwer
   pobiera obrazy z prywatnego GHCR (token `read:packages`). Wymaga obrazu Core w GHCR, więc
