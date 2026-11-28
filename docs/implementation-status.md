@@ -384,7 +384,7 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 Ostatnia praca (28 listopada 2026 r.): krok 10 ukończony, rdzeń jest publiczny. Kroki 1–10 i U1 (motywy White i Black) są na `main` w obu repozytoriach.
 
-U4 (sklep i panel jako osobne aplikacje, dwie domeny), U3.8 (SEO sklepu) i U2.7 (miniatury zdjęć) są na `main`. U3.19 (Storybook) na gałęzi `u3-19-storybook`.
+U4 (sklep i panel jako osobne aplikacje, dwie domeny), U3.8 (SEO sklepu), U2.7 (miniatury zdjęć) i U3.19 (Storybook) są na `main`. U2.1–U2.2 w Core (obraz backendu w GHCR, skan Trivy, SBOM, wydania z tagów) na gałęzi `u2-1-images-releases`; część Pro U2.1 po scaleniu.
 
 **Następne kroki:** krok 7c (wdrożenie demo) po decyzji D4; kolejne etapy [planu ulepszeń](improvement-plan.md).
 

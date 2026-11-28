@@ -43,7 +43,7 @@ select = ["E", "F", "I", "UP", "B"]
 DJANGO_SETTINGS_MODULE = "config.settings"
 # "backend" makes the `config` package importable, "." makes `backend.apps.*` importable.
 pythonpath = [".", "backend"]
-testpaths = ["backend"]
+testpaths = ["backend", "scripts"]
 python_files = ["test_*.py"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 

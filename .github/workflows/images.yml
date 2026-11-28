@@ -1,0 +1,205 @@
+name: Images
+
+# The backend production image (`backend/Dockerfile`, target `prod`):
+# - pull requests: build and scan only;
+# - main: push `edge` and `sha-<commit>` to GHCR;
+# - tag `v1.2.3`: push `1.2.3`, `1.2` and `latest`, then publish a GitHub Release with the
+#   CHANGELOG section and the SBOM (docs/guides/releasing.md).
+# Third-party actions are pinned to a commit (tags can be moved; see the Trivy incident of
+# March 2026, CVE-2026-33634). Dependabot updates the pins.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+    paths:
+      - backend/**
+      - manage.py
+      - pyproject.toml
+      - uv.lock
+      - .dockerignore
+      - .github/workflows/images.yml
+      - .trivyignore.yaml
+      - scripts/release_notes.py
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  TRIVY_VERSION: v0.76.2
+
+jobs:
+  backend:
+    name: Backend image (build, scan, SBOM, push)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push to GHCR
+      id-token: write # sign the build attestation
+      attestations: write
+      security-events: write # scan results in the Security tab
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Before anything is pushed: a tag must match the project versions and the CHANGELOG.
+      - name: Release tag matches the project
+        id: release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python3 scripts/release_notes.py "$GITHUB_REF_NAME" > /dev/null
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Image name (GHCR needs lower case)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/kramio-backend" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          # `latest` only for a release that is not a pre-release (flavor latest=auto).
+          tags: |
+            type=edge,branch=main
+            type=sha,format=long
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=Kramio backend
+            org.opencontainers.image.description=Kramio Core backend: Django API, Celery worker and beat (gunicorn, non-root)
+            org.opencontainers.image.licenses=MIT
+
+      - name: Build for the scan
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: prod
+          load: true
+          tags: kramio-backend:scan
+          cache-from: type=gha,scope=backend-prod
+          cache-to: type=gha,scope=backend-prod,mode=max
+
+      # Gate: stop on a critical or high vulnerability that has a fix. Accepted exceptions,
+      # each with a reason and an end date, go to .trivyignore.yaml.
+      - name: Scan (fails on fixable critical and high vulnerabilities)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          image-ref: kramio-backend:scan
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore.yaml
+          exit-code: "1"
+
+      - name: SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          image-ref: kramio-backend:scan
+          format: cyclonedx
+          output: kramio-backend.cdx.json
+          skip-setup-trivy: true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: kramio-backend.cdx.json
+
+      # Full report (all severities) for the repository's Security tab. Not on pull
+      # requests: their token cannot write security events for forks and Dependabot.
+      - name: Scan report (SARIF)
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: kramio-backend:scan
+          scanners: vuln
+          format: sarif
+          output: trivy.sarif
+          skip-setup-trivy: true
+
+      - name: Upload the scan report
+        if: github.event_name != 'pull_request'
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy.sarif
+          category: image-backend
+
+      - name: Sign in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Same build from the cache; BuildKit adds its own SBOM and provenance to the image.
+      - name: Push
+        id: push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: prod
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=backend-prod
+
+      # `gh attestation verify oci://<image> --owner <owner>` checks where the image came from.
+      - name: Build attestation
+        if: github.event_name != 'pull_request'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  release:
+    name: GitHub Release
+    needs: backend
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: sbom
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.backend.outputs.version }}
+        run: |
+          python3 scripts/release_notes.py "$GITHUB_REF_NAME" > notes.md
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          {
+            echo
+            echo "### Image"
+            echo
+            echo '```'
+            echo "docker pull ghcr.io/${owner}/kramio-backend:${VERSION}"
+            echo '```'
+          } >> notes.md
+          prerelease=()
+          if [[ "$VERSION" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Kramio ${VERSION}" \
+            --notes-file notes.md "${prerelease[@]}" \
+            "kramio-backend.cdx.json#SBOM (CycloneDX) of kramio-backend ${VERSION}"

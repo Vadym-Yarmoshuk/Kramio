@@ -11,8 +11,10 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
    Tested with about 2.3 GB of memory in use; a 4 GB server is enough for a small shop or
    the demo.
 2. **Your own setup** with the Core's production pieces:
-   - `backend/Dockerfile` target `prod`: gunicorn, non-root user. Run `migrate` and
-     `collectstatic` on start; serve `/static/` from `STATIC_ROOT`.
+   - `backend/Dockerfile` target `prod`: gunicorn, non-root user. CI publishes it as
+     `ghcr.io/<owner>/kramio-backend:<version>`, scanned and with an SBOM (see
+     [releases and images](releasing.md)), so the server does not have to build it. Run
+     `migrate` and `collectstatic` on start; serve `/static/` from `STATIC_ROOT`.
    - `npm run build` in `frontend/` gives two apps as static files. Use two hosts, for
      example `app.<domain>` and `shop.<domain>`:
      - panel host: serve `index.html` for unknown paths; proxy `/api/` and `/admin/`;

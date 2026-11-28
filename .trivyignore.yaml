@@ -1,0 +1,8 @@
+# Accepted vulnerabilities in the backend image (the Images workflow fails on fixable
+# critical and high ones). Every entry needs a reason and an end date, so it is reviewed:
+#
+# vulnerabilities:
+#   - id: CVE-2026-00000
+#     statement: Not reachable: Kramio never calls the affected function.
+#     expired_at: 2027-01-31
+vulnerabilities: []

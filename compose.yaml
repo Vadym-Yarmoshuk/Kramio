@@ -65,6 +65,8 @@ services:
       - ./backend:/app/backend
       # Tool configuration (pytest, mypy, Ruff) without rebuilding the image.
       - ./pyproject.toml:/app/pyproject.toml:ro
+      # The release script and its tests (pytest collects backend/ and scripts/).
+      - ./scripts:/app/scripts:ro
       - media_data:/app/media
     depends_on:
       postgres:

@@ -19,6 +19,7 @@ Everything runs in Docker; use `just` (see `justfile`):
 | After a model change | `just makemigrations`, then `just migrations-check` |
 | Demo data | `just seed-demo` |
 | Component catalogue | `just storybook` (http://localhost:6006); stories next to components as `*.stories.tsx` |
+| Release | `docs/guides/releasing.md`: same version in `pyproject.toml` and `frontend/package.json`, dated CHANGELOG section, tag `vX.Y.Z` on `main` |
 
 ## Rules that tests enforce
 
@@ -74,4 +75,5 @@ Everything runs in Docker; use `just` (see `justfile`):
 | `frontend/src/modules/` | frontend extension point (module folders are git-ignored) |
 | `frontend/src/theme/` | White and Black themes: colour scales, roles, component looks, themed layout parts |
 | `frontend/e2e/` | Playwright tests (each test creates its own organization) |
+| `scripts/` | repository tools (release notes check) with their tests |
 | `docs/` | architecture, extensions, guides, plan |
