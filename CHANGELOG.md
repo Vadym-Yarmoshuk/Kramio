@@ -25,6 +25,13 @@ All notable changes to the Kramio Core. The format follows
 - Production settings for HTTPS behind a proxy and trusted CSRF origins.
 - Documentation: getting started, guides (rebranding, checkout defaults, deployment),
   Polish README, `AGENTS.md`; MIT `LICENSE` and a dependency license review.
+- White and Black themes with a theme menu (White, Black, System) in the panel, the
+  storefront and the sign-in page. Colours live only in `frontend/src/theme/`: raw scales
+  in `tokens.ts`, roles in `colorSchemes.ts`, themed layout parts in `layout.tsx`, the
+  `hint` typography variant. `npm run theme:check` (lint and CI) fails on colours outside
+  the theme; tests check WCAG contrast in both themes. Guide: `docs/guides/theming.md`.
+- Store colours work in both themes and are adjusted to a 3:1 contrast to the page.
+- `docs/improvement-plan.md`: plan after v1.0 (themes, server, new features).
 
 ### Security
 
@@ -45,7 +52,13 @@ All notable changes to the Kramio Core. The format follows
 
 - Product name: Kramio (display names; technical identifiers keep `commerce`).
 - Keycloak realm path is read from `OIDC_ISSUER`.
+- The blue MUI template theme is replaced by the White and Black themes. Theme CSS
+  variables use the `--kramio-` prefix (was `--template-`).
 
 ### Fixed
 
 - Multi-line text fields grow with their content (the theme had a fixed height).
+- Alerts use the colour of their severity (the template showed every alert in orange).
+- The side menu keeps its theme background (two theme files defined `MuiDrawer`, and the
+  later one replaced the first).
+- Text fields show a red border when their value is invalid.

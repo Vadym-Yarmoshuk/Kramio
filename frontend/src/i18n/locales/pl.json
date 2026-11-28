@@ -36,13 +36,17 @@
     "account": "Konto",
     "collapseMenu": "Zwiń menu",
     "expandMenu": "Rozwiń menu",
-    "darkMode": "Tryb ciemny",
-    "lightMode": "Tryb jasny",
     "language": "Język",
     "openStorefront": "Otwórz sklep",
     "organization": "Organizacja",
     "signOut": "Wyloguj",
     "store": "Sklep"
+  },
+  "theme": {
+    "label": "Motyw",
+    "system": "Systemowy",
+    "white": "Biały",
+    "black": "Czarny"
   },
   "nav": {
     "sales": "Sprzedaż",

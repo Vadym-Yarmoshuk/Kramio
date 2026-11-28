@@ -32,6 +32,8 @@ Więcej zrzutów ekranu jest w [README po angielsku](README.md).
   linki, limity i historia pobrań, odebranie dostępu po zwrocie.
 - **Panel sprzedawcy:** pulpit z wykresami, zamówienia, klienci, produkty, magazyn,
   ustawienia i branding sklepu; po angielsku i po polsku.
+- **Motywy White i Black:** wszystkie kolory są w jednym folderze motywu. Strony używają
+  ról i gotowych części, a CI pilnuje tej zasady. Testy sprawdzają kontrast WCAG.
 - **Demo online:** sklep demo z danymi, reset co noc, poczta i zaproszenia tylko na
   adresy przykładowe.
 - **Jakość:** pytest na PostgreSQL, mypy, Ruff, Vitest, Oxlint, testy end-to-end

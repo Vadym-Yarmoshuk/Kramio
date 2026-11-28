@@ -53,14 +53,14 @@ export default function DownloadsSection({ orderUrl, token }: Props) {
         >
           <div>
             <Typography>{item.name}</Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Typography variant="caption">
               {item.filename} · {formatBytes(item.size_bytes)}
               {item.downloads_left !== null && ` · ${t('downloads.left', { count: item.downloads_left })}`}
               {item.expires_at && ` · ${t('downloads.until', { date: formatDate(item.expires_at) })}`}
             </Typography>
           </div>
           {item.unavailable_reason ? (
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            <Typography variant="hint">
               {t(`deliveries.reasons.${item.unavailable_reason}`)}
             </Typography>
           ) : (

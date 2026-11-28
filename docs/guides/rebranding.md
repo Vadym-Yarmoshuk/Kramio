@@ -10,8 +10,8 @@ identifiers**, which only matter inside your deployment.
 | Name in the panel, sign-in page and emails | `VITE_APP_NAME` and `DEFAULT_FROM_EMAIL` in `.env` (production: `.env.prod`) |
 | Browser tab title | `frontend/index.html` |
 | Logo | `BrandMark` in `frontend/src/brand.tsx` (an inline SVG; replace it with yours) |
-| Colours | `brand` palette in `frontend/src/theme/shared/themePrimitives.ts` |
-| Fonts | `typography` in the same file |
+| Colours | `frontend/src/theme/tokens.ts` (scales) and `colorSchemes.ts` (White and Black themes); see [theming](theming.md) |
+| Fonts | `typography` in `frontend/src/theme/primitives.ts` (Inter is bundled from `@fontsource/inter` in `src/main.tsx`) |
 | Texts | `frontend/src/i18n/locales/en.json`, `pl.json` (add languages there and in `src/i18n/index.ts`) |
 | Login page title | `displayName` in the Keycloak realm file (first import), or Realm settings in the Keycloak admin console |
 | Email texts | `backend/apps/*/handlers.py` |

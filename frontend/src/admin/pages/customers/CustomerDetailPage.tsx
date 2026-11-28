@@ -105,7 +105,7 @@ export default function CustomerDetailPage() {
       <QueryError error={customerQuery.error} />
       {customer && (
         <Stack spacing={3}>
-          <Typography sx={{ color: 'text.secondary' }}>
+          <Typography variant="hint">
             {customer.email}
             {customer.phone && ` · ${customer.phone}`}
           </Typography>
@@ -147,7 +147,7 @@ export default function CustomerDetailPage() {
                 </Grid>
               ))}
             </Grid>
-            {addressesQuery.data?.length === 0 && <Typography sx={{ color: 'text.secondary' }}>{t('customers.noAddresses')}</Typography>}
+            {addressesQuery.data?.length === 0 && <Typography variant="hint">{t('customers.noAddresses')}</Typography>}
           </Stack>
           <Stack spacing={1.5}>
             <Typography variant="h6">{t('customers.orders')}</Typography>

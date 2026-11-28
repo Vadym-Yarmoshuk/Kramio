@@ -122,7 +122,7 @@ export default function DigitalFilesPanel({ product }: { product: Product }) {
   return (
     <Stack spacing={2}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' } }}>
-        <Typography sx={{ color: 'text.secondary' }}>{t('digitalFiles.hint')}</Typography>
+        <Typography variant="hint">{t('digitalFiles.hint')}</Typography>
         {editable && (
           <Button component="label" nativeButton={false} variant="outlined" startIcon={<CloudUploadOutlinedIcon />} disabled={busy}>
             {busy ? t('digitalFiles.uploading') : t('digitalFiles.upload')}
@@ -153,7 +153,7 @@ export default function DigitalFilesPanel({ product }: { product: Product }) {
                     <Chip size="small" label={`v${asset.version}`} />
                     {!asset.is_active && <Chip size="small" color="warning" label={t('digitalFiles.archived')} />}
                   </Stack>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  <Typography variant="caption">
                     {asset.original_filename} · {formatBytes(asset.size_bytes)} · {formatDateTime(asset.updated_at)}
                   </Typography>
                 </TableCell>
@@ -163,7 +163,7 @@ export default function DigitalFilesPanel({ product }: { product: Product }) {
                       ? t('digitalFiles.unlimitedDownloads')
                       : t('digitalFiles.downloads', { count: asset.download_limit })}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  <Typography variant="hint">
                     {asset.access_days === null ? t('digitalFiles.noExpiry') : t('digitalFiles.days', { count: asset.access_days })}
                   </Typography>
                 </TableCell>
@@ -200,7 +200,7 @@ export default function DigitalFilesPanel({ product }: { product: Product }) {
           </TableBody>
         </Table>
       )}
-      {assetsQuery.isSuccess && assets.length === 0 && <Typography sx={{ color: 'text.secondary' }}>{t('digitalFiles.empty')}</Typography>}
+      {assetsQuery.isSuccess && assets.length === 0 && <Typography variant="hint">{t('digitalFiles.empty')}</Typography>}
       <FormDialog
         open={editing !== null}
         onClose={() => setEditing(null)}
@@ -227,7 +227,7 @@ export default function DigitalFilesPanel({ product }: { product: Product }) {
           helperText={t('digitalFiles.emptyMeansUnlimited')}
           slotProps={{ htmlInput: { min: 1 } }}
         />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        <Typography variant="caption">
           {t('digitalFiles.policyHint')}
         </Typography>
       </FormDialog>

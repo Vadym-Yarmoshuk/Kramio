@@ -33,6 +33,10 @@ Everything runs in Docker; use `just` (see `justfile`):
   `pl.json` (same keys; Polish plurals need `_one/_few/_many/_other`);
   `npm run i18n:check` fails otherwise.
 - **Lint budget.** Oxlint runs with `--max-warnings=14`; do not add warnings.
+- **Colours only in the theme.** Outside `frontend/src/theme/`, never set a colour,
+  background or border: use a variant (`<Typography variant="hint">`), a role prop
+  (`color="error"`, `color="textSecondary"`) or a part from `theme/layout.tsx`;
+  `npm run theme:check` fails otherwise. See `docs/guides/theming.md`.
 
 ## Conventions
 
@@ -64,5 +68,6 @@ Everything runs in Docker; use `just` (see `justfile`):
 | `frontend/src/storefront/` | public store |
 | `frontend/src/api/generated/` | generated client (do not edit; run `just api-types`) |
 | `frontend/src/modules/` | frontend extension point (module folders are git-ignored) |
+| `frontend/src/theme/` | White and Black themes: colour scales, roles, component looks, themed layout parts |
 | `frontend/e2e/` | Playwright tests (each test creates its own organization) |
 | `docs/` | architecture, extensions, guides, plan |

@@ -28,6 +28,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import QueryError from '../components/QueryError';
+import { SidePanel } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { type CheckoutOptions, type GuestOrder, resetCart, storefrontBase, useCart } from './api';
 
@@ -130,7 +131,7 @@ export default function CheckoutPage() {
 
   const summary = (
     <>
-      <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
+      <Typography variant="subtitle2" color="textSecondary">
         {t('checkout.total')}
       </Typography>
       <Typography variant="h4" gutterBottom>
@@ -150,7 +151,7 @@ export default function CheckoutPage() {
           </ListItem>
         )}
       </List>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+      <Typography variant="caption">
         {t('checkout.vatNote', { rate: Number(options.vat_rate_percent) })}
       </Typography>
     </>
@@ -158,21 +159,9 @@ export default function CheckoutPage() {
 
   return (
     <Grid container sx={{ minHeight: { md: 'calc(100dvh - 112px)' } }}>
-      <Grid
-        size={{ xs: 12, md: 5, lg: 4 }}
-        sx={{
-          display: { xs: 'none', md: 'flex' },
-          flexDirection: 'column',
-          backgroundColor: 'background.paper',
-          borderRight: { md: '1px solid' },
-          borderColor: { md: 'divider' },
-          pt: 6,
-          px: 6,
-          gap: 4,
-        }}
-      >
+      <SidePanel size={{ xs: 12, md: 5, lg: 4 }}>
         <Box sx={{ width: '100%', maxWidth: 500 }}>{summary}</Box>
-      </Grid>
+      </SidePanel>
       <Grid size={{ xs: 12, md: 7, lg: 8 }} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'start', pt: { xs: 2, md: 6 }, px: { xs: 2, sm: 6 }, pb: 8, gap: 4 }}>
         <Stepper activeStep={step} alternativeLabel sx={{ width: '100%', maxWidth: 600 }}>
           {steps.map((label) => (
@@ -212,7 +201,7 @@ export default function CheckoutPage() {
                     {field(address.postal_code, (postal_code) => setAddress({ ...address, postal_code }), t('address.postalCode'), { required: true, placeholder: '00-000', autoComplete: 'postal-code' })}
                     {field(address.city, (city) => setAddress({ ...address, city }), t('address.city'), { required: true, autoComplete: 'address-level2' })}
                   </Stack>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  <Typography variant="caption">
                     {t('checkout.countries', { countries: options.shipping_countries.join(', ') })}
                   </Typography>
                 </>
@@ -256,12 +245,12 @@ export default function CheckoutPage() {
                   {contact.first_name} {contact.last_name} · {contact.email}
                 </Typography>
                 {needsAddress && (
-                  <Typography sx={{ color: 'text.secondary' }}>
+                  <Typography variant="hint">
                     {[address.company, address.line1, address.line2, `${address.postal_code} ${address.city}`].filter(Boolean).join(', ')}
                   </Typography>
                 )}
-                {shipping && <Typography sx={{ color: 'text.secondary' }}>{shippingName(shipping.code, shipping.name)}</Typography>}
-                <Typography sx={{ color: 'text.secondary' }}>
+                {shipping && <Typography variant="hint">{shippingName(shipping.code, shipping.name)}</Typography>}
+                <Typography variant="hint">
                   {paymentName(paymentMethod, options.payment_methods.find((method) => method.code === paymentMethod)?.name ?? '')}
                 </Typography>
               </Stack>

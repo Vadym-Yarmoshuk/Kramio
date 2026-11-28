@@ -39,6 +39,9 @@ the panel also lists **Billing**).
   download links, download limits and history, revocation on refund.
 - **Merchant panel**: dashboard with charts, orders, customers, products, inventory,
   store settings and branding; English and Polish.
+- **White and Black themes**: one theme folder holds every colour; pages use roles and
+  themed parts, a check in CI keeps it that way, and tests check WCAG contrast. See
+  [theming](docs/guides/theming.md).
 - **Online demo**: seeded demo shop, nightly reset, mail and invitations limited to
   example addresses.
 - **Quality**: pytest on PostgreSQL, mypy, Ruff, Vitest, Oxlint, Playwright end-to-end

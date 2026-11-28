@@ -309,7 +309,8 @@ Repozytorium git istnieje od 20.11.2026 (decyzja D2). Ten krok tylko publikuje r
 
 ## Roadmap v2
 
-Te funkcje nie są w zakresie v1.0:
+Te funkcje nie są w zakresie v1.0. Ich priorytety, podział na Core i Pro oraz nowe
+pomysły są w [planie ulepszeń](improvement-plan.md).
 
 - Realizacja jednego zamówienia z wielu magazynów i wygasanie rezerwacji.
 - Faktury, KSeF, stawki VAT per produkt.

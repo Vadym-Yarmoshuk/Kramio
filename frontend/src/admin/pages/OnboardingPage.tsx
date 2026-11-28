@@ -38,7 +38,7 @@ export default function OnboardingPage() {
         <CardContent>
           <Stack component="form" spacing={2} onSubmit={(event) => void submit(event)}>
             <Typography variant="h5">{t('onboarding.title')}</Typography>
-            <Typography sx={{ color: 'text.secondary' }}>{t('onboarding.description')}</Typography>
+            <Typography variant="hint">{t('onboarding.description')}</Typography>
             {error && <Alert severity="error">{error}</Alert>}
             <TextField
               label={t('organization.name')}
@@ -50,7 +50,7 @@ export default function OnboardingPage() {
             <Button type="submit" variant="contained" disabled={busy || !name.trim()}>
               {t('onboarding.create')}
             </Button>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Typography variant="caption">
               {t('onboarding.invitedHint')}
             </Typography>
           </Stack>

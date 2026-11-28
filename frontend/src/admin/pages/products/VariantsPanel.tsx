@@ -179,7 +179,7 @@ export default function VariantsPanel({ product }: { product: Product }) {
   return (
     <Stack spacing={2}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography sx={{ color: 'text.secondary' }}>{t('variants.hint')}</Typography>
+        <Typography variant="hint">{t('variants.hint')}</Typography>
         {editable && (
           <Button startIcon={<AddIcon />} variant="outlined" onClick={() => setDialog({ open: true, variant: null })}>
             {t('variants.create')}

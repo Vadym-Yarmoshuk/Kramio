@@ -14,6 +14,7 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { useOutletContext, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QueryError from '../components/QueryError';
+import { HeroBackdrop } from '../theme/layout';
 import { type CatalogFilters, type CatalogProduct, useCatalog, useCategories, useStorefrontStore } from './api';
 import ProductCard from './ProductCard';
 import type { StorefrontOutletContext } from './StorefrontLayout';
@@ -44,7 +45,7 @@ function CatalogResults({ storeId, filters }: { storeId: string; filters: Catalo
           <CircularProgress />
         </Box>
       ) : products.length === 0 && !catalogQuery.error ? (
-        <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 8 }}>{filtered ? t('storefront.noResults') : t('storefront.noProducts')}</Typography>
+        <Typography variant="hint" sx={{ textAlign: 'center', py: 8 }}>{filtered ? t('storefront.noResults') : t('storefront.noProducts')}</Typography>
       ) : (
         <Grid container spacing={3}>
           {products.map((product) => (
@@ -101,24 +102,14 @@ export default function StorefrontHome() {
 
   return (
     <>
-      <Box
-        sx={(theme) => ({
-          width: '100%',
-          mt: -14,
-          backgroundRepeat: 'no-repeat',
-          backgroundImage: 'radial-gradient(ellipse 80% 50% at 50% -20%, hsl(210, 100%, 90%), transparent)',
-          ...theme.applyStyles('dark', {
-            backgroundImage: 'radial-gradient(ellipse 80% 50% at 50% -20%, hsl(210, 100%, 16%), transparent)',
-          }),
-        })}
-      >
+      <HeroBackdrop sx={{ mt: -14 }}>
         <Container sx={{ pt: { xs: 18, sm: 22 }, pb: { xs: 6, sm: 8 }, textAlign: 'center' }}>
           <Typography variant="h1" sx={{ fontSize: 'clamp(2.5rem, 8vw, 3.5rem)' }}>
             {storeQuery.data?.name}
           </Typography>
-          <Typography sx={{ color: 'text.secondary', mt: 2, maxWidth: 560, mx: 'auto' }}>{storeQuery.data?.tagline || t('storefront.tagline')}</Typography>
+          <Typography variant="hint" sx={{ mt: 2, maxWidth: 560, mx: 'auto' }}>{storeQuery.data?.tagline || t('storefront.tagline')}</Typography>
         </Container>
-      </Box>
+      </HeroBackdrop>
       <Container maxWidth="lg" sx={{ pb: 8 }}>
         <Stack spacing={2} sx={{ mb: 4 }}>
           <TextField

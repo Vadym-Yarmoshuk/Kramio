@@ -129,7 +129,7 @@ export default function CreateOrderDialog({ open, onClose }: { open: boolean; on
           {t('orders.total')}: {formatMoney(total, store?.default_currency ?? 'PLN')}
         </Typography>
       </Stack>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+      <Typography variant="caption">
         {t('orders.draftHint')}
       </Typography>
     </FormDialog>

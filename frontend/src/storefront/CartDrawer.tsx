@@ -13,6 +13,7 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import useNotifications from '../hooks/useNotifications/useNotifications';
+import { MediaThumb } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { useCart, useCartMutations } from './api';
 
@@ -52,22 +53,15 @@ export default function CartDrawer({ storeId, open, onClose }: { storeId: string
           <Stack spacing={2} sx={{ py: 2, flex: 1, overflowY: 'auto' }}>
             {cart.items.map((item) => (
               <Stack key={item.id} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                <Box
-                  sx={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 1,
-                    bgcolor: 'action.hover',
-                    backgroundImage: item.image_url ? `url(${item.image_url})` : undefined,
-                    backgroundSize: 'cover',
-                    flexShrink: 0,
-                  }}
+                <MediaThumb
+                  sx={{ width: 56, height: 56 }}
+                  style={{ backgroundImage: item.image_url ? `url(${item.image_url})` : undefined }}
                 />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography noWrap sx={{ fontWeight: 600 }}>
                     {item.product_name}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  <Typography variant="hint">
                     {formatMoney(item.unit_price, item.currency)}
                   </Typography>
                   {!item.available && (
@@ -118,7 +112,7 @@ export default function CartDrawer({ storeId, open, onClose }: { storeId: string
             >
               {t('storefront.goToCheckout')}
             </Button>
-            <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>
+            <Typography variant="caption" sx={{ textAlign: 'center' }}>
               {cart.items.some((item) => !item.available) ? t('storefront.removeUnavailable') : t('storefront.vatAndDelivery')}
             </Typography>
           </Stack>

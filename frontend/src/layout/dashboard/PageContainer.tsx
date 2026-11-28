@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
-import Breadcrumbs, { breadcrumbsClasses } from '@mui/material/Breadcrumbs';
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Container, { ContainerProps } from '@mui/material/Container';
 import MuiLink from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
@@ -17,15 +17,9 @@ const PageContentHeader = styled('div')(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+// Separator colour and alignment come from the MuiBreadcrumbs override in the theme.
 const PageHeaderBreadcrumbs = styled(Breadcrumbs)(({ theme }) => ({
   margin: theme.spacing(1, 0),
-  [`& .${breadcrumbsClasses.separator}`]: {
-    color: (theme.vars || theme).palette.action.disabled,
-    margin: 1,
-  },
-  [`& .${breadcrumbsClasses.ol}`]: {
-    alignItems: 'center',
-  },
 }));
 
 const PageHeaderToolbar = styled('div')(({ theme }) => ({
@@ -73,7 +67,8 @@ export default function PageContainer(props: PageContainerProps) {
                   ) : (
                     <Typography
                       key={index}
-                      sx={{ color: 'text.primary', fontWeight: 600 }}
+                      color="textPrimary"
+                      sx={{ fontWeight: 600 }}
                     >
                       {breadcrumb.title}
                     </Typography>

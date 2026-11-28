@@ -34,6 +34,7 @@ lint:
     {{ruff}} format --check .
     {{frontend}} npm run lint
     {{frontend}} npm run i18n:check
+    {{frontend}} npm run theme:check
 
 # Format the backend and apply safe lint fixes.
 format:

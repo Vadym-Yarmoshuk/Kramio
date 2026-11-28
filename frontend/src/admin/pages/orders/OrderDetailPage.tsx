@@ -5,6 +5,7 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -46,7 +47,7 @@ function AddressBlock({ title, address }: { title: string; address: Partial<Addr
         {title}
       </Typography>
       {address.line1 ? (
-        <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'pre-line' }}>
+        <Typography variant="hint" sx={{ whiteSpace: 'pre-line' }}>
           {[
             [address.first_name, address.last_name].filter(Boolean).join(' '),
             address.company,
@@ -59,7 +60,7 @@ function AddressBlock({ title, address }: { title: string; address: Partial<Addr
             .join('\n')}
         </Typography>
       ) : (
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Typography variant="hint">
           {t('orders.noAddress')}
         </Typography>
       )}
@@ -153,7 +154,7 @@ export default function OrderDetailPage() {
                 <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', gap: 1 }}>
                   <StatusChip kind="order" value={order.status} size="medium" />
                   <StatusChip kind="payment" value={order.payment_status} size="medium" />
-                  <Typography variant="body2" sx={{ color: 'text.secondary', alignSelf: 'center' }}>
+                  <Typography variant="hint" sx={{ alignSelf: 'center' }}>
                     {t(`orders.sources.${order.source}`)} · {formatDateTime(order.created_at)}
                     {order.warehouse_name ? ` · ${t('orders.warehouse')}: ${order.warehouse_name}` : ''}
                   </Typography>
@@ -173,7 +174,7 @@ export default function OrderDetailPage() {
                       <TableRow key={item.id}>
                         <TableCell>
                           {item.product_name}
-                          <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+                          <Typography variant="caption" sx={{ display: 'block' }}>
                             {t(`products.types.${item.product_type}`)}
                           </Typography>
                         </TableCell>
@@ -188,7 +189,7 @@ export default function OrderDetailPage() {
                 <Stack spacing={0.5} sx={{ mt: 2, ml: 'auto', maxWidth: 320 }}>
                   {order.source === 'checkout' && (
                     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                      <Typography sx={{ color: 'text.secondary' }}>
+                      <Typography variant="hint">
                         {t('orders.shipping')} {order.shipping_method && `(${order.shipping_method_name || order.shipping_method})`}
                       </Typography>
                       <Typography>{formatMoney(order.shipping_total, order.currency)}</Typography>
@@ -199,7 +200,7 @@ export default function OrderDetailPage() {
                     <Typography sx={{ fontWeight: 700 }}>{formatMoney(order.total, order.currency)}</Typography>
                   </Stack>
                   {Number(order.tax_total) > 0 && (
-                    <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'right' }}>
+                    <Typography variant="caption" sx={{ textAlign: 'right' }}>
                       {t('orders.vatIncluded', { amount: formatMoney(order.tax_total, order.currency) })}
                     </Typography>
                   )}
@@ -216,14 +217,10 @@ export default function OrderDetailPage() {
                       <Typography variant="subtitle2" gutterBottom>
                         {t('orders.customer')}
                       </Typography>
-                      <Typography
-                        component={RouterLink}
-                        to={`/customers/${order.customer.id}`}
-                        sx={{ color: 'primary.main', textDecoration: 'none' }}
-                      >
+                      <Link component={RouterLink} to={`/customers/${order.customer.id}`} sx={{ display: 'block' }}>
                         {[order.customer.first_name, order.customer.last_name].filter(Boolean).join(' ') || order.customer.email}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      </Link>
+                      <Typography variant="hint">
                         {order.customer.email}
                       </Typography>
                     </Box>
@@ -256,7 +253,7 @@ export default function OrderDetailPage() {
                           {change.from_status ? `${t(`status.order.${change.from_status}`)} → ` : ''}
                           {t(`status.order.${change.to_status}`)}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        <Typography variant="caption">
                           {formatDateTime(change.created_at)} · {change.changed_by === 'customer' ? t('orders.byCustomer') : change.changed_by}
                         </Typography>
                       </Box>
