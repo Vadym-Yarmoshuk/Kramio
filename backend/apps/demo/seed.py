@@ -33,6 +33,7 @@ from backend.apps.catalog.models import (
     ProductVariant,
 )
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
+from backend.apps.catalog.renditions import make_renditions, storage_keys
 from backend.apps.checkout.store_settings import checkout_settings
 from backend.apps.digital.models import DigitalAsset
 from backend.apps.digital.services import grant_for_order
@@ -287,8 +288,10 @@ def _purge(obj, depth: int = 0) -> None:
 def remove_organization(organization: Organization) -> int:
     """Delete the organization with all its data and files. Returns deleted file count."""
     keys = [
-        *ProductImage.objects.filter(organization=organization).values_list(
-            "storage_key", flat=True
+        *(
+            key
+            for image in ProductImage.objects.filter(organization=organization)
+            for key in storage_keys(image)  # the original and its renditions
         ),
         *DigitalAsset.objects.filter(organization=organization).values_list(
             "storage_key", flat=True
@@ -358,7 +361,7 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
             f"{uuid.uuid4().hex}.png"
         )
         _upload(key, image, "image/png")
-        ProductImage.objects.create(
+        image_row = ProductImage.objects.create(
             organization=organization,
             product=product,
             storage_key=key,
@@ -370,6 +373,7 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
             alt_text=spec.name,
             created_by=owner,
         )
+        make_renditions(image_row.id)  # now, not via the outbox: the demo is ready at once
         if spec.digital:
             document = pdf_document(spec.pages)
             asset_key = (

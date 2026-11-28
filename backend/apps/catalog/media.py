@@ -41,8 +41,29 @@ def stream_body(body, *, content_type, size_bytes, cache_control):
     return response
 
 
-def image_response(image, *, cache_control):
-    """Stream a ProductImage."""
+MAX_REQUESTED_WIDTH = 4000
+
+
+def requested_width(request):
+    """The `?w=` image width: an int, None when absent, or ValueError when invalid."""
+    raw = request.GET.get("w")
+    if raw is None:
+        return None
+    width = int(raw)  # ValueError for text
+    if not 1 <= width <= MAX_REQUESTED_WIDTH:
+        raise ValueError(f"w must be between 1 and {MAX_REQUESTED_WIDTH}")
+    return width
+
+
+def image_response(image, *, cache_control, rendition=None):
+    """Stream a ProductImage, or one of its WebP renditions (catalog/renditions.py)."""
+    if rendition is not None:
+        return stream_object(
+            storage_key=rendition["key"],
+            content_type="image/webp",
+            size_bytes=rendition["size"],
+            cache_control=cache_control,
+        )
     return stream_object(
         storage_key=image.storage_key,
         content_type=image.content_type,

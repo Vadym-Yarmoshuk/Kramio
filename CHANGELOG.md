@@ -38,6 +38,11 @@ All notable changes to the Kramio Core. The format follows
   `storefront_url` field of stores. `npm run bundle:check` keeps panel code (Data Grid,
   charts) out of the storefront bundle.
 - `docs/improvement-plan.md`: plan after v1.0 (themes, server, new features).
+- Image renditions: each product image gets WebP copies at 320, 640 and 1280 px (no
+  upscaling), made by the worker after the upload (`product_image.uploaded` event). Image
+  URLs accept `?w=` and serve the smallest fitting copy or the original; the storefront
+  uses `srcset`. `make_image_renditions` fills in existing images; deleting an image or
+  resetting the demo removes its copies too.
 - Storefront SEO: Django serves store pages with title, description, canonical URL, Open
   Graph tags and JSON-LD (`Product` with offers), so search engines and link previews see
   products without running the app; `noindex` for checkout and order pages; `robots.txt`

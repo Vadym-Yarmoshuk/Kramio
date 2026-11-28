@@ -14,6 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import type { Product, ProductImage } from '../../../api/types';
+import { imageUrl } from '../../../utils/images';
 import QueryError from '../../../components/QueryError';
 import { useSession } from '../../../session/SessionProvider';
 import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
@@ -90,7 +91,7 @@ export default function ImagesPanel({ product }: { product: Product }) {
         {(imagesQuery.data ?? []).map((image) => (
           <Grid key={image.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
             <Card variant="outlined">
-              <CardMedia component="img" height="180" image={image.image_url} alt={image.alt_text} sx={{ objectFit: 'cover' }} />
+              <CardMedia component="img" height="180" image={imageUrl(image.image_url, 640)} alt={image.alt_text} sx={{ objectFit: 'cover' }} />
               <CardActions sx={{ gap: 1 }}>
                 <TextField
                   size="small"

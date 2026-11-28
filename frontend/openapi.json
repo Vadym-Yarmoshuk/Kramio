@@ -4107,6 +4107,14 @@
                             "format": "uuid"
                         },
                         "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "w",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Wanted width in px: the smallest WebP rendition at least this wide, or the original"
                     }
                 ],
                 "tags": [
@@ -4128,6 +4136,16 @@
                             }
                         },
                         "description": "The image file"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
                     },
                     "404": {
                         "content": {
@@ -5284,6 +5302,14 @@
                             "format": "uuid"
                         },
                         "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "w",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Wanted width in px: the smallest WebP rendition at least this wide, or the original"
                     }
                 ],
                 "tags": [
@@ -5303,6 +5329,16 @@
                     },
                     "304": {
                         "description": "No response body"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
                     },
                     "404": {
                         "content": {

@@ -21,8 +21,15 @@ from backend.apps.payments.models import Payment
 @mock.patch("backend.apps.demo.seed.upload_private_object")
 @override_settings(OUTBOX_DISPATCH_ON_COMMIT=False)
 class SeedTests(TestCase):
+    def setUp(self):
+        # Renditions read the stored originals; their own tests are in catalog.
+        patcher = mock.patch("backend.apps.demo.seed.make_renditions")
+        self.make_renditions = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_seed_builds_a_consistent_shop(self, upload, delete):
         organization = reset_demo(with_keycloak=False)
+        self.assertEqual(self.make_renditions.call_count, 14)  # one call per product image
 
         self.assertEqual(organization.slug, "kramio-demo")
         products = Product.objects.filter(organization=organization)

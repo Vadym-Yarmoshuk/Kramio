@@ -182,6 +182,8 @@ OBJECT_STORAGE_SECRET_KEY = os.getenv("OBJECT_STORAGE_SECRET_KEY", "local-storag
 OBJECT_STORAGE_BUCKET = os.getenv("OBJECT_STORAGE_BUCKET", "commerce-private")
 OBJECT_STORAGE_REGION = os.getenv("OBJECT_STORAGE_REGION", "us-east-1")
 MAX_PRODUCT_IMAGE_SIZE = 10 * 1024 * 1024
+# Widths (px) of the WebP renditions made for each product image (catalog/renditions.py).
+PRODUCT_IMAGE_WIDTHS = (320, 640, 1280)
 
 # Cache: Valkey when REDIS_URL is set (Docker Compose), otherwise per-process memory
 # (tests and CI). Rate limits and the readiness check use it.

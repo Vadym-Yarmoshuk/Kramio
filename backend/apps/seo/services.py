@@ -153,7 +153,8 @@ def page_meta(store_id, rest: str = "") -> PageMeta:
             )
         data = _product_data(product, store, _stock_for(store, [product]))
         url = absolute(f"/store/{store.id}/product/{product.slug}")
-        images = [absolute(image["url"]) for image in data["images"]]
+        # The 1280 px rendition suits link previews; without it the original is served.
+        images = [absolute(f"{image['url']}?w=1280") for image in data["images"]]
         description = shorten(product.description) or product.name
         json_ld: dict = {
             "@context": "https://schema.org",

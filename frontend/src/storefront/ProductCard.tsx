@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import useNotifications from '../hooks/useNotifications/useNotifications';
 import { MediaPlaceholder } from '../theme/layout';
 import { formatMoney } from '../utils/format';
+import { imageSrcSet, imageUrl } from '../utils/images';
 import { type CatalogProduct, type CatalogVariant, useCartMutations } from './api';
 
 export function variantLabel(variant: CatalogVariant) {
@@ -54,7 +55,15 @@ export default function ProductCard({ product, storeId, onAdded }: { product: Ca
     <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardActionArea component={Link} nativeButton={false} to={href}>
         {image ? (
-          <Box component="img" src={image.url} alt={image.alt_text} loading="lazy" sx={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }} />
+          <Box
+            component="img"
+            src={imageUrl(image.url, 640)}
+            srcSet={imageSrcSet(image.url)}
+            sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 400px"
+            alt={image.alt_text}
+            loading="lazy"
+            sx={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }}
+          />
         ) : (
           <MediaPlaceholder sx={{ height: 220 }}>
             <ImageOutlinedIcon color="disabled" sx={{ fontSize: 48 }} />
