@@ -80,6 +80,9 @@ src/
 - **Permissions** in `session/permissions.ts` only hide controls. The Django API checks
   every role again.
 - **Money** is a decimal string from the API; format it with `utils/format.ts`.
+- **Product images** have WebP renditions (320, 640, 1280 px). Never use an image URL as
+  it is: use `imageUrl(url, width)` for a fixed size, or `imageSrcSet(url)` with `sizes`
+  (`utils/images.ts`). The server sends the original when no rendition fits.
 - **Forms** in dialogs use `components/FormDialog`: throw from `onSubmit` to show the
   API error and keep the dialog open.
 

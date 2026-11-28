@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import useNotifications from '../hooks/useNotifications/useNotifications';
 import { MediaThumb } from '../theme/layout';
 import { formatMoney } from '../utils/format';
+import { imageUrl } from '../utils/images';
 import { useCart, useCartMutations } from './api';
 
 export default function CartDrawer({ storeId, open, onClose }: { storeId: string; open: boolean; onClose: () => void }) {
@@ -55,7 +56,7 @@ export default function CartDrawer({ storeId, open, onClose }: { storeId: string
               <Stack key={item.id} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
                 <MediaThumb
                   sx={{ width: 56, height: 56 }}
-                  style={{ backgroundImage: item.image_url ? `url(${item.image_url})` : undefined }}
+                  style={{ backgroundImage: item.image_url ? `url(${imageUrl(item.image_url, 320)})` : undefined }}
                 />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography noWrap sx={{ fontWeight: 600 }}>

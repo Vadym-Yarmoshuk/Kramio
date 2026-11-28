@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import QueryError from '../components/QueryError';
 import { MediaPlaceholder, ThumbnailButton } from '../theme/layout';
 import { formatMoney } from '../utils/format';
+import { imageSrcSet, imageUrl } from '../utils/images';
 import { type CatalogProduct, useCatalogProduct } from './api';
 import { useVariantSelection, variantLabel } from './ProductCard';
 import type { StorefrontOutletContext } from './StorefrontLayout';
@@ -36,7 +37,14 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
     <Grid container spacing={4}>
       <Grid size={{ xs: 12, md: 6 }}>
         {image ? (
-          <Box component="img" src={image.url} alt={image.alt_text} sx={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 2 }} />
+          <Box
+            component="img"
+            src={imageUrl(image.url, 1280)}
+            srcSet={imageSrcSet(image.url)}
+            sizes="(max-width: 900px) 100vw, 600px"
+            alt={image.alt_text}
+            sx={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 2 }}
+          />
         ) : (
           <MediaPlaceholder sx={{ aspectRatio: '1', borderRadius: 2 }}>
             <ImageOutlinedIcon color="disabled" sx={{ fontSize: 64 }} />
@@ -52,7 +60,7 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
                 aria-label={item.alt_text}
                 aria-pressed={index === imageIndex}
                 selected={index === imageIndex}
-                style={{ backgroundImage: `url(${item.url})` }}
+                style={{ backgroundImage: `url(${imageUrl(item.url, 320)})` }}
               />
             ))}
           </Stack>

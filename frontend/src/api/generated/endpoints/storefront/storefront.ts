@@ -21,7 +21,8 @@ import type {
   StorefrontProduct,
   StorefrontProductPage,
   StorefrontProductsListParams,
-  StorefrontStore
+  StorefrontStore,
+  StorefrontStoresImagesRetrieveParams
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -285,21 +286,30 @@ export const storefrontStoresCheckoutOptionsRetrieve = async (storeId: string, o
 
 
 export const getStorefrontStoresImagesRetrieveUrl = (storeId: string,
-    imageId: string,) => {
+    imageId: string,
+    params?: StorefrontStoresImagesRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/storefront/stores/${storeId}/images/${imageId}/`
+  return stringifiedParams.length > 0 ? `/api/v1/storefront/stores/${storeId}/images/${imageId}/?${stringifiedParams}` : `/api/v1/storefront/stores/${storeId}/images/${imageId}/`
 }
 
 /**
  * @summary Public product image (short cache with ETag)
  */
 export const storefrontStoresImagesRetrieve = async (storeId: string,
-    imageId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+    imageId: string,
+    params?: StorefrontStoresImagesRetrieveParams, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
 
-  return orvalFetch<Blob>(getStorefrontStoresImagesRetrieveUrl(storeId,imageId),
+  return orvalFetch<Blob>(getStorefrontStoresImagesRetrieveUrl(storeId,imageId,params),
   {
     ...options,
     method: 'GET'

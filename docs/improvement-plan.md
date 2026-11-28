@@ -140,7 +140,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
 | U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera | Diagnoza wolnych żądań i zadań | Core | M |
 | U2.6 | **Kopie poza serwerem:** `pg_dump` i pliki do S3, szyfrowanie, retencja, comiesięczny test odtworzenia | Kopia przetrwa utratę serwera | Pro | M |
-| U2.7 | **Miniatury obrazów** (WebP/AVIF, kilka rozmiarów) generowane w workerze | Szybszy sklep, mniej transferu | Core | M |
+| U2.7 | **Miniatury obrazów** (WebP/AVIF, kilka rozmiarów) generowane w workerze — **ukończony 28.11.2026** (WebP) | Szybszy sklep, mniej transferu | Core | M |
 | U2.8 | **Cache katalogu** w Valkey, unieważniany przez zdarzenia outboxa, ETag w API sklepu | Mniej zapytań do bazy przy ruchu w sklepie | Core | M |
 | U2.9 | **Lepsze wyszukiwanie:** `pg_trgm` (literówki) i ranking wyników | Klient znajduje produkt mimo błędu w nazwie | Core | S |
 | U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
@@ -149,6 +149,25 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.7 (28.11.2026):**
+
+- Każde zdjęcie produktu dostaje kopie WebP 320, 640 i 1280 px (`PRODUCT_IMAGE_WIDTHS`), tylko
+  mniejsze od oryginału. Pole `ProductImage.renditions` (migracja 0006).
+- Upload zapisuje zdarzenie `product_image.uploaded` w outboxie; handler w workerze tworzy
+  brakujące kopie i można go powtórzyć. Zdjęcie usunięte w trakcie pracy nie zostawia plików.
+- Adresy zdjęć (sklep i panel) przyjmują `?w=`: najmniejsza pasująca kopia albo oryginał,
+  osobny ETag dla każdej kopii, 400 dla złej wartości. Sklep używa `srcset` i `sizes`
+  (`utils/images.ts`), Open Graph wskazuje kopię 1280 px.
+- Usunięcie zdjęcia i reset demo kasują też kopie. `make_image_renditions` uzupełnia stare
+  zdjęcia; seed demo tworzy kopie od razu.
+- Pomiar na danych demo (zdjęcia 800 px): strona sklepu ładuje kopie 640 px po 4–7 KB
+  zamiast PNG po 21 KB. Przy zdjęciach z aparatu różnica będzie większa.
+- Testy: 6 testów kopii (sklep, upload, usuwanie, brak osieroconych plików), zabezpieczenia
+  sprawdzone mutacjami; sprawdzone na żywo przez outbox i worker.
+- AVIF na później: Pillow 13 go obsługuje, ale wybór formatu wymaga nagłówka `Accept`
+  (i `Vary` dla cache), a kodowanie jest wolniejsze. WebP obsługują wszystkie aktualne
+  przeglądarki. AVIF można dodać jako drugi format.
 
 ## U3 — rozbudowa backendu i frontendu
 

@@ -27,8 +27,8 @@ the panel also lists **Billing**).
   Accountant, Viewer), invitations, many stores per organization. The server selects the
   tenant; every panel endpoint is covered by an automated isolation test.
 - **Catalog and inventory**: products (physical and digital), variants, prices,
-  categories, images in private S3 storage, warehouses, audited stock movements,
-  reservations.
+  categories, images in private S3 storage with WebP renditions made in the background,
+  warehouses, audited stock movements, reservations.
 - **Storefront and checkout**: guest cart, search and category filter, 3-step checkout
   with VAT, shipping methods, bank transfer, idempotent order placement, order status
   page, emails. Its own app and host; product pages carry Open Graph and JSON-LD for

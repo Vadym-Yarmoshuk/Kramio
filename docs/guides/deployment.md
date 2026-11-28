@@ -34,6 +34,13 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
      one Celery Beat.
    - Back up PostgreSQL (both the app and the Keycloak database) and the object storage.
 
+## After an update
+
+Migrations run on start. If the update adds or changes image renditions
+(`PRODUCT_IMAGE_WIDTHS`), make them for existing images once:
+`python manage.py make_image_renditions` (safe to run again; until then the originals are
+served).
+
 ## Before going live
 
 - Replace every development credential and the realm's client secret.

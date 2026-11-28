@@ -24,6 +24,7 @@ import type {
   ProductRequest,
   ProductVariant,
   ProductVariantRequest,
+  ProductsImagesContentRetrieveParams,
   ProductsListParams
 } from '../../model';
 
@@ -475,20 +476,29 @@ export const productsImagesDestroy = async (imageId: string, options?: Parameter
 );}
 
 
-export const getProductsImagesContentRetrieveUrl = (imageId: string,) => {
+export const getProductsImagesContentRetrieveUrl = (imageId: string,
+    params?: ProductsImagesContentRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/products/images/${imageId}/content/`
+  return stringifiedParams.length > 0 ? `/api/v1/products/images/${imageId}/content/?${stringifiedParams}` : `/api/v1/products/images/${imageId}/content/`
 }
 
 /**
  * @summary Download a product image (members only)
  */
-export const productsImagesContentRetrieve = async (imageId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+export const productsImagesContentRetrieve = async (imageId: string,
+    params?: ProductsImagesContentRetrieveParams, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
 
-  return orvalFetch<Blob>(getProductsImagesContentRetrieveUrl(imageId),
+  return orvalFetch<Blob>(getProductsImagesContentRetrieveUrl(imageId,params),
   {
     ...options,
     method: 'GET'

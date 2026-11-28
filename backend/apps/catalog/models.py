@@ -235,6 +235,9 @@ class ProductImage(models.Model):
     height = models.PositiveIntegerField()
     alt_text = models.CharField(max_length=255, blank=True)
     position = models.PositiveIntegerField(default=0)
+    # Smaller WebP copies by width: {"320": {"key", "width", "height", "size"}, ...}.
+    # Made in the background after the upload (catalog/renditions.py).
+    renditions = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

@@ -21,7 +21,8 @@ Więcej zrzutów ekranu jest w [README po angielsku](README.md).
   Accountant, Viewer), zaproszenia, wiele sklepów w organizacji. Tenanta wybiera serwer,
   a automatyczny test izolacji obejmuje każdy endpoint panelu.
 - **Katalog i magazyn:** produkty fizyczne i cyfrowe, warianty, ceny, kategorie, zdjęcia
-  w prywatnym magazynie S3, magazyny, audytowane ruchy stanów, rezerwacje.
+  w prywatnym magazynie S3 z miniaturami WebP tworzonymi w tle, magazyny, audytowane ruchy
+  stanów, rezerwacje.
 - **Sklep i checkout:** koszyk gościa, wyszukiwanie i filtr kategorii, checkout w 3
   krokach z VAT, metody dostawy, przelew, idempotentne składanie zamówień, strona statusu
   zamówienia, e-maile. Osobna aplikacja i host; strony produktów mają Open Graph i JSON-LD

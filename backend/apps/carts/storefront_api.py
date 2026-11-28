@@ -12,8 +12,14 @@ from backend.apps.carts.schemas import (
     StorefrontStoreSerializer,
 )
 from backend.apps.catalog.availability import is_available, variants_in_stock
-from backend.apps.catalog.media import STORAGE_ERRORS, image_response, stream_object
+from backend.apps.catalog.media import (
+    STORAGE_ERRORS,
+    image_response,
+    requested_width,
+    stream_object,
+)
 from backend.apps.catalog.models import Category, Price, Product, ProductImage, ProductVariant
+from backend.apps.catalog.renditions import pick
 from backend.apps.openapi import errors
 from backend.apps.security.storefront import storefront_api
 from backend.apps.stores.models import Store
@@ -206,10 +212,18 @@ def storefront_product_detail(request, store_id, product_slug):
 
 
 @extend_schema(
+    parameters=[
+        OpenApiParameter(
+            "w",
+            int,
+            description="Wanted width in px: the smallest WebP rendition at least this wide, "
+            "or the original",
+        )
+    ],
     responses={
         (200, "image/*"): OpenApiResponse(OpenApiTypes.BINARY, description="The image"),
         304: None,
-        **errors(404),
+        **errors(400, 404),
     },
     summary="Public product image (short cache with ETag)",
     tags=["storefront"],
@@ -227,14 +241,22 @@ def storefront_image(request, store_id, image_id):
     ).first()
     if image is None:
         return JsonResponse({"detail": "Image not found."}, status=404)
+    try:
+        width = requested_width(request)
+    except ValueError as exc:
+        return JsonResponse({"detail": str(exc)}, status=400)
+    rendition = pick(image, width) if width else None
 
-    # Stored objects are never overwritten, so the image ID identifies the content.
-    etag = f'"{image.id.hex}"'
+    # Stored objects are never overwritten, so the image ID (and rendition width)
+    # identifies the content.
+    etag = f'"{image.id.hex}-w{rendition["width"]}"' if rendition else f'"{image.id.hex}"'
     if request.headers.get("If-None-Match") == etag:
         response = HttpResponseNotModified()
     else:
         try:
-            response = image_response(image, cache_control=PUBLIC_IMAGE_CACHE_CONTROL)
+            response = image_response(
+                image, cache_control=PUBLIC_IMAGE_CACHE_CONTROL, rendition=rendition
+            )
         except STORAGE_ERRORS:
             return JsonResponse({"detail": "The image is temporarily unavailable."}, status=503)
         response["Content-Disposition"] = "inline"

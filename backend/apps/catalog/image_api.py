@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from django.db import IntegrityError, transaction
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -17,9 +17,16 @@ from backend.apps.catalog.image_serializers import (
     ProductImageUploadSerializer,
     safe_original_filename,
 )
-from backend.apps.catalog.media import IMAGE_FORMATS, STORAGE_ERRORS, image_response
+from backend.apps.catalog.media import (
+    IMAGE_FORMATS,
+    STORAGE_ERRORS,
+    image_response,
+    requested_width,
+)
 from backend.apps.catalog.models import Product, ProductImage
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
+from backend.apps.catalog.renditions import pick, storage_keys
+from backend.apps.events.services import record_event
 from backend.apps.openapi import errors
 from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember
@@ -95,6 +102,14 @@ def product_images(request, product_id):
                 position=serializer.validated_data.get("position", 0),
                 created_by=request.user,
             )
+            # Renditions (smaller WebP copies) are made in the background.
+            record_event(
+                event_type="product_image.uploaded",
+                aggregate_type="product_image",
+                aggregate_id=image.id,
+                organization_id=tenant.organization_id,
+                store_id=product.store_id,
+            )
     except IntegrityError:
         try:
             delete_private_object(storage_key)
@@ -111,10 +126,20 @@ def product_images(request, product_id):
     )
 
 
+IMAGE_WIDTH_PARAMETER = OpenApiParameter(
+    "w",
+    int,
+    description=(
+        "Wanted width in px: the smallest WebP rendition at least this wide, or the original"
+    ),
+)
+
+
 @extend_schema(
+    parameters=[IMAGE_WIDTH_PARAMETER],
     responses={
         (200, "image/*"): OpenApiResponse(OpenApiTypes.BINARY, description="The image file"),
-        **errors(404, 503),
+        **errors(400, 404, 503),
     },
     summary="Download a product image (members only)",
 )
@@ -125,9 +150,17 @@ def product_image_content(request, image_id):
     image = ProductImage.objects.for_tenant(tenant).filter(id=image_id).first()
     if image is None:
         return Response({"detail": "Product image not found."}, status=status.HTTP_404_NOT_FOUND)
+    try:
+        width = requested_width(request)
+    except ValueError as exc:
+        return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
-        response = image_response(image, cache_control="private, no-store")
+        response = image_response(
+            image,
+            cache_control="private, no-store",
+            rendition=pick(image, width) if width else None,
+        )
     except STORAGE_ERRORS:
         return Response(
             {"detail": "The product image is temporarily unavailable."},
@@ -158,7 +191,8 @@ def product_image_detail(request, image_id):
 
     if request.method == "DELETE":
         try:
-            delete_private_object(image.storage_key)
+            for key in storage_keys(image):  # the original and its renditions
+                delete_private_object(key)
         except STORAGE_ERRORS:
             return Response(
                 {"detail": "The image could not be removed from object storage."},
