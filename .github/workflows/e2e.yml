@@ -42,7 +42,8 @@ jobs:
           for i in $(seq 1 150); do
             api=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/health/ || true)
             spa=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/sign-in || true)
-            shop=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: shop.localhost:8080" http://localhost:8080/store/x/ || true)
+            # Storefront host: Nginx and Django (store pages come from Django; Vite is checked above).
+            shop=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: shop.localhost:8080" http://localhost:8080/robots.txt || true)
             kc=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8081/realms/commerce-platform/.well-known/openid-configuration || true)
             if [ "$api" = 200 ] && [ "$spa" = 200 ] && [ "$shop" = 200 ] && [ "$kc" = 200 ]; then echo "Ready"; exit 0; fi
             sleep 2
