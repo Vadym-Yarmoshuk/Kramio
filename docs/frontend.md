@@ -29,6 +29,18 @@ tools (curl, Node) need `127.0.0.1 shop.localhost` in the hosts file or a `Host`
 
 Every page is loaded lazily (`src/app/lazyPage.ts`), so each page is its own chunk.
 
+### Storefront pages for search engines
+
+Search engines and link previews (Facebook, Slack, messengers) read the HTML without
+running the app. So on the storefront host, Django serves `/store/…` pages
+(`backend/apps/seo`): it loads the built `storefront.html` (`STOREFRONT_HTML_URL`: the Vite
+dev server in development, an internal static site in production) and adds the page's
+title, description, canonical URL, Open Graph tags and JSON-LD (`Product` with offers, or
+`WebSite` for the store home). Checkout and order pages get `noindex`. Merchant text is
+escaped, including inside JSON-LD. The app then starts as usual and keeps the same tab title
+(`useStoreTitle`). `/robots.txt` and `/sitemap.xml` (one sitemap per active store) come from
+Django too; on the panel host `robots.txt` blocks search engines.
+
 ## Routes
 
 | Path | App | Notes |

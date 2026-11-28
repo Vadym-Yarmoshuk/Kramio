@@ -31,12 +31,14 @@ import QueryError from '../components/QueryError';
 import { SidePanel } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { type CheckoutOptions, type GuestOrder, resetCart, storefrontBase, useCart } from './api';
+import { useStoreTitle } from './useStoreTitle';
 
 const emptyAddress = { company: '', line1: '', line2: '', postal_code: '', city: '', country_code: 'PL' };
 
 export default function CheckoutPage() {
   const { t } = useTranslation();
   const { storeId = '' } = useParams();
+  useStoreTitle(storeId);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const cartQuery = useCart(storeId);

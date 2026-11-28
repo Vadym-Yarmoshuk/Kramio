@@ -21,6 +21,7 @@ import { formatMoney } from '../utils/format';
 import { type CatalogProduct, useCatalogProduct } from './api';
 import { useVariantSelection, variantLabel } from './ProductCard';
 import type { StorefrontOutletContext } from './StorefrontLayout';
+import { useStoreTitle } from './useStoreTitle';
 
 function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId: string }) {
   const { t } = useTranslation();
@@ -29,9 +30,7 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
   const [imageIndex, setImageIndex] = React.useState(0);
   const image = product.images[imageIndex];
 
-  React.useEffect(() => {
-    document.title = product.name;
-  }, [product.name]);
+  useStoreTitle(storeId, product.name);
 
   return (
     <Grid container spacing={4}>

@@ -17,7 +17,10 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
      example `app.<domain>` and `shop.<domain>`:
      - panel host: serve `index.html` for unknown paths; proxy `/api/` and `/admin/`;
      - storefront host: serve `storefront.html` for unknown paths; proxy only
-       `/api/v1/storefront/`, `/api/v1/payments/webhooks/` and `/api/health/`.
+       `/api/v1/storefront/`, `/api/v1/payments/webhooks/` and `/api/health/`, and send
+       `/store/*`, `/robots.txt` and `/sitemap.xml` to Django (pages with metadata for
+       search engines). Set `STOREFRONT_HTML_URL` to where Django can read the built
+       `storefront.html` (an internal URL or a file path).
      The panel session cookie then never reaches the storefront. One host still works:
      leave `STOREFRONT_BASE_URL` unset and serve `storefront.html` for `/store/` paths.
    - Keycloak in production mode with your realm (redirect URI

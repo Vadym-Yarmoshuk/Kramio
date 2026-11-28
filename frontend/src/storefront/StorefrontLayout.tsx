@@ -31,10 +31,6 @@ export default function StorefrontLayout() {
   const [cartOpen, setCartOpen] = React.useState(false);
   const count = cartQuery.data?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
-  React.useEffect(() => {
-    if (storeQuery.data) document.title = storeQuery.data.name;
-  }, [storeQuery.data]);
-
   // The store colour replaces the primary colour of the theme (buttons, links, tabs).
   const brandStyles = brandColorStyles(storeQuery.data?.primary_color);
 

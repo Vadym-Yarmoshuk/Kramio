@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import QueryError from '../components/QueryError';
 import { HeroBackdrop } from '../theme/layout';
 import { type CatalogFilters, type CatalogProduct, useCatalog, useCategories, useStorefrontStore } from './api';
+import { useStoreTitle } from './useStoreTitle';
 import ProductCard from './ProductCard';
 import type { StorefrontOutletContext } from './StorefrontLayout';
 
@@ -69,6 +70,7 @@ function CatalogResults({ storeId, filters }: { storeId: string; filters: Catalo
 export default function StorefrontHome() {
   const { t } = useTranslation();
   const { storeId = '' } = useParams();
+  useStoreTitle(storeId);
   const storeQuery = useStorefrontStore(storeId);
   const categoriesQuery = useCategories(storeId);
   const [params, setParams] = useSearchParams();

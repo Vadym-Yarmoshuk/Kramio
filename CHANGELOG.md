@@ -38,6 +38,10 @@ All notable changes to the Kramio Core. The format follows
   `storefront_url` field of stores. `npm run bundle:check` keeps panel code (Data Grid,
   charts) out of the storefront bundle.
 - `docs/improvement-plan.md`: plan after v1.0 (themes, server, new features).
+- Storefront SEO: Django serves store pages with title, description, canonical URL, Open
+  Graph tags and JSON-LD (`Product` with offers), so search engines and link previews see
+  products without running the app; `noindex` for checkout and order pages; `robots.txt`
+  and per-store `sitemap.xml` (`backend/apps/seo`, `STOREFRONT_HTML_URL`).
 
 ### Security
 

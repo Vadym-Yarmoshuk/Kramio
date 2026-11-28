@@ -15,12 +15,14 @@ import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
 import { formatMoney } from '../utils/format';
 import { type CheckoutOptions, type GuestOrder, storefrontBase } from './api';
+import { useStoreTitle } from './useStoreTitle';
 import DownloadsSection from './DownloadsSection';
 
 /** Order status page for guests. Access needs the token from the URL fragment (`#token=`). */
 export default function GuestOrderPage() {
   const { t } = useTranslation();
   const { storeId = '', orderId = '' } = useParams();
+  useStoreTitle(storeId);
   const queryClient = useQueryClient();
   const token = React.useMemo(() => new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '', []);
   const url = `${storefrontBase(storeId)}/orders/${orderId}/`;

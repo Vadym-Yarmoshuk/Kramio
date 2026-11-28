@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "backend.apps.payments.apps.PaymentsConfig",
     "backend.apps.digital.apps.DigitalConfig",
     "backend.apps.demo.apps.DemoConfig",
+    "backend.apps.seo.apps.SeoConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -163,6 +164,13 @@ OIDC_VERIFY_SSL = not DEBUG
 # setup leaves STOREFRONT_BASE_URL unset; it then equals APP_BASE_URL.
 APP_BASE_URL = os.getenv("APP_BASE_URL", "http://localhost:8080").rstrip("/")
 STOREFRONT_BASE_URL = os.getenv("STOREFRONT_BASE_URL", APP_BASE_URL).rstrip("/")
+# Storefront pages get server-side metadata (backend/apps/seo). Django reads the built
+# storefront.html from a URL (the Vite dev server, or an internal static site in
+# production) or a file path, and caches it outside debug.
+STOREFRONT_HTML_URL = os.getenv("STOREFRONT_HTML_URL", "http://frontend:5173/storefront.html")
+STOREFRONT_HTML_CACHE_SECONDS = int(
+    os.getenv("STOREFRONT_HTML_CACHE_SECONDS", "0" if DEBUG else "300")
+)
 # Both public hosts are always allowed, so a new storefront host needs no second setting.
 for _base_url in (APP_BASE_URL, STOREFRONT_BASE_URL):
     _host = urlsplit(_base_url).hostname

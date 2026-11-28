@@ -168,7 +168,7 @@ Po zmianie strona podaje tylko rolę elementu:
 
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
-| U3.8 | **SEO sklepu:** Django wstawia tytuł, opis, Open Graph i JSON-LD `Product` do HTML strony produktu; `sitemap.xml`, `robots.txt` | Core | M |
+| U3.8 | **SEO sklepu:** Django wstawia tytuł, opis, Open Graph i JSON-LD `Product` do HTML strony produktu; `sitemap.xml`, `robots.txt` — **ukończony 28.11.2026** | Core | M |
 | U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) | Core | L |
 | U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie | Core | M |
 | U3.11 | **Opinie o produktach** z moderacją | Core | M |
@@ -177,6 +177,23 @@ Po zmianie strona podaje tylko rolę elementu:
 Uwaga do U3.8: sklep to aplikacja SPA. Wyszukiwarki i podglądy linków (Facebook, Slack)
 nie widzą danych produktu bez tej zmiany. Wstawienie metadanych przez Django jest tańsze
 niż pełny SSR i wystarczy dla większości sklepów.
+
+**Wynik U3.8 (28.11.2026):**
+
+- Nowa aplikacja `backend/apps/seo`. Na hoście sklepu Django serwuje strony `/store/…`:
+  pobiera zbudowany `storefront.html` (`STOREFRONT_HTML_URL`: w dev serwer Vite, na
+  produkcji wewnętrzny port Caddy 8090; cache 5 minut poza trybem debug) i dodaje tytuł,
+  opis, adres kanoniczny, `lang` sklepu, Open Graph z ceną, Twitter card i JSON-LD
+  (`Product` z `Offer` albo `AggregateOffer`, `WebSite` dla strony sklepu).
+- Dane pochodzą z tych samych zapytań co API sklepu: szkice, produkty archiwalne
+  i nieaktywne sklepy dają 404 z `noindex`. Checkout i strona zamówienia mają `noindex`.
+- Tekst sprzedawcy jest escapowany w atrybutach i w JSON-LD (`<`, `>`, `&` jako `<`…).
+  Sprawdzone mutacjami.
+- `robots.txt`: sklep (z `Sitemap:`) albo `Disallow: /` dla panelu; `sitemap.xml` z listą
+  sklepów i `sitemap.xml` każdego sklepu z aktywnymi produktami.
+- Aplikacja ustawia ten sam tytuł karty przy nawigacji (`useStoreTitle`).
+- Testy: 9 w backendzie, e2e dla strony produktu (meta, JSON-LD, tytuł, `robots.txt`).
+- Pro: Caddy kieruje strony sklepu, `robots.txt` i `sitemap.xml` do Django.
 
 ### Panel sprzedawcy
 

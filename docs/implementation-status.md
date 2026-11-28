@@ -384,7 +384,7 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 Ostatnia praca (28 listopada 2026 r.): krok 10 ukończony, rdzeń jest publiczny. Kroki 1–10 i U1 (motywy White i Black) są na `main` w obu repozytoriach.
 
-U4.1 (sklep i panel jako osobne aplikacje) na gałęzi `u4-split-apps` w rdzeniu, U4.2 (wdrożenie z dwiema domenami) w Pro.
+U4 (sklep i panel jako osobne aplikacje, dwie domeny) jest na `main`. U3.8 (SEO sklepu) na gałęziach `u3-8-seo` w rdzeniu i w Pro.
 
 **Następne kroki:** krok 7c (wdrożenie demo) po decyzji D4; kolejne etapy [planu ulepszeń](improvement-plan.md).
 
