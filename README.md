@@ -31,7 +31,8 @@ the panel also lists **Billing**).
   reservations.
 - **Storefront and checkout**: guest cart, search and category filter, 3-step checkout
   with VAT, shipping methods, bank transfer, idempotent order placement, order status
-  page, emails.
+  page, emails. Its own app and host; product pages carry Open Graph and JSON-LD for
+  search engines and link previews, with `robots.txt` and sitemaps.
 - **Payments**: provider interface with signed, de-duplicated webhooks, full and partial
   refunds, retry and expiry of unpaid orders. Bank transfer and a test simulator in the
   Core; Stripe in Pro.

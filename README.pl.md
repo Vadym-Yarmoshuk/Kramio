@@ -24,7 +24,8 @@ Więcej zrzutów ekranu jest w [README po angielsku](README.md).
   w prywatnym magazynie S3, magazyny, audytowane ruchy stanów, rezerwacje.
 - **Sklep i checkout:** koszyk gościa, wyszukiwanie i filtr kategorii, checkout w 3
   krokach z VAT, metody dostawy, przelew, idempotentne składanie zamówień, strona statusu
-  zamówienia, e-maile.
+  zamówienia, e-maile. Osobna aplikacja i host; strony produktów mają Open Graph i JSON-LD
+  dla wyszukiwarek i podglądów linków, do tego `robots.txt` i mapy strony.
 - **Płatności:** interfejs dostawców z podpisanymi webhookami bez duplikatów, pełne
   i częściowe zwroty, ponowienie i wygasanie nieopłaconych zamówień. W rdzeniu: przelew
   i symulator testowy. W Pro: Stripe.

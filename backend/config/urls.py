@@ -36,6 +36,8 @@ urlpatterns = [
     path("api/v1/storefront/", include(digital_urls.storefront_urlpatterns)),
     # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).
     *extension_urlpatterns(),
+    # Storefront pages with metadata, robots.txt and sitemaps (the storefront host).
+    path("", include("backend.apps.seo.urls")),
 ]
 
 if settings.DEBUG:
