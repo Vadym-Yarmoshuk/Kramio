@@ -93,6 +93,7 @@ cp .env.example .env
 just up          # panel: http://localhost:8080, storefront: http://shop.localhost:8080
 just seed-demo   # demo shop; sign in as demo@example.com / kramio-demo
 just check       # lint, type checks and tests
+just storybook   # component catalogue (White and Black themes): http://localhost:6006
 ```
 
 Full setup, Keycloak accounts, the platform owner and all tasks:
@@ -120,6 +121,7 @@ Pro is not on sale yet. **Enterprise** (custom work, support contracts): contact
 - [Architecture](docs/architecture.md) and [events and outbox](docs/events-outbox.md)
 - [Extending Kramio](docs/extensions.md): tenancy helpers, modules, payment providers
 - [Guides](docs/README.md): rebranding, checkout defaults, deployment
+- [Storybook](docs/frontend.md#storybook): components and theme roles in both themes
 - [Security](docs/security.md): security model, review results, known limits
 - [Project status and plan](docs/implementation-status.md) (Polish)
 - [Changelog](CHANGELOG.md)

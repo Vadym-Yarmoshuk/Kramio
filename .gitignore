@@ -21,6 +21,7 @@ Thumbs.db
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
+frontend/storybook-static/
 frontend/e2e/.state/
 
 # Local development setup for modules outside the Core (for example the private Pro

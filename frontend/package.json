@@ -19,6 +19,8 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "theme:check": "node scripts/check-theme.mjs",
     "bundle:check": "node scripts/check-bundles.mjs",
+    "storybook": "storybook dev --port 6006 --host 0.0.0.0 --ci --disable-telemetry",
+    "build-storybook": "storybook build --output-dir storybook-static --disable-telemetry --quiet",
     "api:generate": "orval --config orval.config.mjs",
     "check": "npm run typecheck && npm run lint && npm run i18n:check && npm run test",
     "preview": "vite preview --host 0.0.0.0"
@@ -42,6 +44,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@storybook/react-vite": "^10.6.9",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -55,8 +58,12 @@
     "orval": "^8.49.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2007",
+    "storybook": "^10.6.9",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "@joshwooding/vite-plugin-react-docgen-typescript": "^0.9.1"
   }
 }

@@ -229,9 +229,24 @@ niż pełny SSR i wystarczy dla większości sklepów.
 
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
-| U3.19 | **Storybook** z przełącznikiem motywów: katalog komponentów dla kupujących szablon | Core | M |
+| U3.19 | **Storybook** z przełącznikiem motywów: katalog komponentów dla kupujących szablon — **ukończony 28.11.2026** | Core | M |
 | U3.20 | **Testy dostępności** (axe w Playwright) dla kluczowych stron | Core | S |
 | U3.21 | **Testy wizualne** zrzutów w obu motywach (rozszerzenie testów z U1) | Core | S |
+
+**Wynik U3.19 (28.11.2026):**
+
+- Storybook 10 (`storybook`, `@storybook/react-vite`, bez dodatków). `just storybook` uruchamia
+  go w Dockerze na porcie 6006 (profil `tools`, nie startuje z `just up`).
+- Pasek narzędzi przełącza motyw White/Black i język EN/PL. Dekorator używa `AppProviders`
+  aplikacji, więc historie wyglądają jak aplikacja.
+- 16 historii: role kolorów, typografia, komponenty MUI w motywie, części układu,
+  `StatusChip`, `StatCard`, `ProductCard`, logo. Sprawdzone w przeglądarce w obu motywach,
+  bez błędów w konsoli.
+- CI buduje Storybook (`npm run build-storybook`). Telemetria Storybooka wyłączona.
+- `npm audit` po instalacji: 4 podatności umiarkowane w zależności przechodniej
+  (`glob` i `minimatch` przez starą wtyczkę docgen). Usunięte przez `overrides` na
+  wtyczkę 0.9.1; teraz 0 podatności.
+- Testy wizualne (U3.21) mogą później użyć tych historii.
 
 ## U4 — sklep i panel jako osobne aplikacje, jeden backend
 
@@ -345,6 +360,6 @@ tylko w sieci firmy.
 | P1 | Znaczenie „black and white” | Dwa monochromatyczne schematy: White (jasny) i Black (ciemny), z kolorowymi statusami. Zastępują niebieski motyw szablonu. | **Podjęta 28.11.2026** (U1) |
 | P2 | Podział Core i Pro | Jak w tabelach: integracje dla polskiego rynku (InPost, KSeF), Stripe Connect, domeny i stos monitoringu w Pro. Reszta w Core, bo przyciąga użytkowników. | Otwarta |
 | P3 | Kolejność wobec kroku 10 i wdrożenia demo | Krok 10 jest niezależny i krótki. U1 można zacząć od razu. | **Zamknięta 28.11.2026** (krok 10 i U1 ukończone) |
-| P4 | Storybook | Tak, po U1. Pokazuje oba motywy i pomaga kupującym. | Otwarta |
+| P4 | Storybook | Tak, po U1. Pokazuje oba motywy i pomaga kupującym. | **Podjęta 28.11.2026** (Storybook) |
 | P5 | Sklep i panel: osobne backendy czy osobne frontendy | Dwie aplikacje frontendowe, jeden backend i jedna baza (U4). Osobne procesy backendu tylko w razie potrzeby (U4.3). | **Podjęta 28.11.2026** |
 | P6 | Nazwy hostów | Dev: panel `localhost:8080`, sklep `shop.localhost:8080` (Windows i Node nie rozwiązują `*.localhost`). Produkcja: subdomeny `app.` i `shop.` domeny demo (po D4). | **Podjęta 28.11.2026** |
