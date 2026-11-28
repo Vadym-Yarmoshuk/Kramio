@@ -62,7 +62,7 @@ export default function HeaderControls() {
       )}
       {session.store?.status === 'active' && (
         <Tooltip title={t('layout.openStorefront')}>
-          <IconButton size="small" href={`/store/${session.store.id}`} target="_blank" rel="noreferrer">
+          <IconButton size="small" href={session.store.storefront_url} target="_blank" rel="noreferrer">
             <OpenInNewRoundedIcon fontSize="small" />
           </IconButton>
         </Tooltip>

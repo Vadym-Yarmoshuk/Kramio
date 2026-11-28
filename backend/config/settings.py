@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -157,7 +158,16 @@ OIDC_AUTHENTICATION_CALLBACK_URL = "oidc_authentication_callback"
 LOGIN_REDIRECT_URL = "/"
 LOGIN_REDIRECT_URL_FAILURE = "/?login=failed"
 OIDC_VERIFY_SSL = not DEBUG
+# The merchant panel (sign-in, invitations) and the public storefront are separate apps on
+# separate hosts, so the panel session cookie never reaches the storefront. A single-host
+# setup leaves STOREFRONT_BASE_URL unset; it then equals APP_BASE_URL.
 APP_BASE_URL = os.getenv("APP_BASE_URL", "http://localhost:8080").rstrip("/")
+STOREFRONT_BASE_URL = os.getenv("STOREFRONT_BASE_URL", APP_BASE_URL).rstrip("/")
+# Both public hosts are always allowed, so a new storefront host needs no second setting.
+for _base_url in (APP_BASE_URL, STOREFRONT_BASE_URL):
+    _host = urlsplit(_base_url).hostname
+    if _host and _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
 OBJECT_STORAGE_ENDPOINT_URL = os.getenv("OBJECT_STORAGE_ENDPOINT_URL", "http://object-storage:9000")
 OBJECT_STORAGE_ACCESS_KEY = os.getenv("OBJECT_STORAGE_ACCESS_KEY", "commerce-storage")
 OBJECT_STORAGE_SECRET_KEY = os.getenv("OBJECT_STORAGE_SECRET_KEY", "local-storage-secret-change")

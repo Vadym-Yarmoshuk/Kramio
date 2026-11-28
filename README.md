@@ -52,7 +52,8 @@ the panel also lists **Billing**).
 ```mermaid
 flowchart LR
     browser([Browser]) --> proxy[Nginx / Caddy]
-    proxy --> spa[React SPA<br/>panel + storefront]
+    proxy --> panel[React app<br/>merchant panel]
+    proxy --> shop[React app<br/>storefront, own host]
     proxy --> api[Django + DRF<br/>modular monolith]
     proxy --> kc[Keycloak<br/>OIDC]
     api -- BFF: code flow + PKCE --> kc
@@ -88,7 +89,7 @@ Requirements: Docker Desktop, [`just`](https://just.systems) and Node 26 (for en
 
 ```bash
 cp .env.example .env
-just up          # build and start the stack: http://localhost:8080
+just up          # panel: http://localhost:8080, storefront: http://shop.localhost:8080
 just seed-demo   # demo shop; sign in as demo@example.com / kramio-demo
 just check       # lint, type checks and tests
 ```

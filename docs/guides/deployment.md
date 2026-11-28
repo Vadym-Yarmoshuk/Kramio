@@ -13,13 +13,19 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
 2. **Your own setup** with the Core's production pieces:
    - `backend/Dockerfile` target `prod`: gunicorn, non-root user. Run `migrate` and
      `collectstatic` on start; serve `/static/` from `STATIC_ROOT`.
-   - `npm run build` in `frontend/` gives static files; serve `index.html` for unknown
-     paths (single-page app).
+   - `npm run build` in `frontend/` gives two apps as static files. Use two hosts, for
+     example `app.<domain>` and `shop.<domain>`:
+     - panel host: serve `index.html` for unknown paths; proxy `/api/` and `/admin/`;
+     - storefront host: serve `storefront.html` for unknown paths; proxy only
+       `/api/v1/storefront/`, `/api/v1/payments/webhooks/` and `/api/health/`.
+     The panel session cookie then never reaches the storefront. One host still works:
+     leave `STOREFRONT_BASE_URL` unset and serve `storefront.html` for `/store/` paths.
    - Keycloak in production mode with your realm (redirect URI
-     `https://<domain>/api/v1/identity/auth/oidc/callback/`, a new client secret).
-   - Settings: `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
-     `APP_BASE_URL`, `DJANGO_SECURE_PROXY=1` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://<domain>`
-     behind a TLS proxy, `TRUSTED_PROXY_COUNT`, SMTP (`EMAIL_*`), and never
+     `https://<panel-host>/api/v1/identity/auth/oidc/callback/`, a new client secret).
+   - Settings: `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, `APP_BASE_URL` (panel) and
+     `STOREFRONT_BASE_URL` (storefront; their hosts are added to `ALLOWED_HOSTS`
+     automatically), `DJANGO_SECURE_PROXY=1` and `DJANGO_CSRF_TRUSTED_ORIGINS` with both
+     origins behind a TLS proxy, `TRUSTED_PROXY_COUNT`, SMTP (`EMAIL_*`), and never
      `CHECKOUT_FAKE_PAYMENTS=1`.
    - Celery worker (queues `commerce.default,commerce.outbox,commerce.notifications`) and
      one Celery Beat.

@@ -309,7 +309,7 @@ export default function StoreSettingsPage() {
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <StatusChip kind="store" value={store.status} size="medium" />
             {store.status === 'active' && (
-              <Button href={`/store/${store.id}`} target="_blank" rel="noreferrer" endIcon={<OpenInNewRoundedIcon />}>
+              <Button href={store.storefront_url} target="_blank" rel="noreferrer" endIcon={<OpenInNewRoundedIcon />}>
                 {t('layout.openStorefront')}
               </Button>
             )}

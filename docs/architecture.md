@@ -8,7 +8,8 @@ A hosted SaaS where organizations (tenants) manage their commerce operations, us
 
 ```text
 Browser -> Nginx (dev) / Caddy (Pro production)
-             |-> React SPA (merchant panel + storefront)
+             |-> React app: merchant panel (panel host)
+             |-> React app: storefront (own host, no panel code)
              |-> Django REST API ---> PostgreSQL (source of truth)
              |        |          ---> RustFS / S3 (private files: images, digital products)
              |        |          ---> Valkey (cache, rate limits)

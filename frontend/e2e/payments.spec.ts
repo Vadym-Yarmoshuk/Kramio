@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiPost, newOrganization, signIn } from './merchant';
+import { apiPost, newOrganization, signIn, STOREFRONT_URL } from './merchant';
 
 test('a buyer pays online and the merchant refunds part of it', async ({ page, browser }) => {
   // Merchant: a store with one product in stock.
@@ -29,7 +29,7 @@ test('a buyer pays online and the merchant refunds part of it', async ({ page, b
   });
 
   // Buyer (no session): cart, checkout with the online simulator, payment.
-  const buyerContext = await browser.newContext();
+  const buyerContext = await browser.newContext({ baseURL: STOREFRONT_URL });
   const buyer = await buyerContext.newPage();
   await buyer.goto(`/store/${store.id}/`);
   await buyer.getByRole('button', { name: 'Add to cart' }).click();

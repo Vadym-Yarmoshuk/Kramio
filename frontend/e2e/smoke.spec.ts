@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { STOREFRONT_URL } from './merchant';
 
 test('the API health endpoint answers through Nginx', async ({ request }) => {
   const response = await request.get('/api/health/');
@@ -21,7 +22,7 @@ test('single sign-on opens the Keycloak login form', async ({ page }) => {
 });
 
 test('the storefront reports an unknown store', async ({ page }) => {
-  await page.goto('/store/00000000-0000-4000-8000-000000000000/');
+  await page.goto(`${STOREFRONT_URL}/store/00000000-0000-4000-8000-000000000000/`);
 
   await expect(page.getByRole('alert')).toBeVisible();
 });

@@ -57,7 +57,7 @@ Wymagania: Docker Desktop, [`just`](https://just.systems) i Node 26 (do testów 
 
 ```bash
 cp .env.example .env
-just up          # budowa i start: http://localhost:8080
+just up          # panel: http://localhost:8080, sklep: http://shop.localhost:8080
 just seed-demo   # sklep demo; logowanie: demo@example.com / kramio-demo
 just check       # lint, typy i testy
 ```

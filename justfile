@@ -56,6 +56,7 @@ api-types-check:
 test *args:
     {{backend}} pytest {{args}}
     {{frontend}} npm test
+    {{frontend}} sh -c "npm run build && npm run bundle:check"
 
 # Backend tests with a coverage report.
 coverage:

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiPost, csrfToken, newOrganization, signIn } from './merchant';
+import { apiPost, csrfToken, newOrganization, signIn, STOREFRONT_URL } from './merchant';
 
 test('buyers search the catalog and filter it by category', async ({ page, browser }) => {
   await signIn(page);
@@ -22,7 +22,7 @@ test('buyers search the catalog and filter it by category', async ({ page, brows
     });
   }
 
-  const buyerContext = await browser.newContext();
+  const buyerContext = await browser.newContext({ baseURL: STOREFRONT_URL });
   const buyer = await buyerContext.newPage();
   await buyer.goto(`/store/${store.id}/`);
   const titles = buyer.getByRole('link', { name: /tea|kettle/i });

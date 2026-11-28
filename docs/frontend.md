@@ -4,34 +4,60 @@ React 19, TypeScript 7, Vite 8, Material UI 9, MUI X Data Grid and Charts (MIT),
 React Router 8, TanStack Query 5, i18next. The UI is built on the free MUI templates;
 see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
-## Surfaces and routes
+## Two apps, one codebase
 
-One router (`src/app/router.tsx`) serves three surfaces. Every page is loaded lazily, so the
-storefront never downloads panel code (Data Grid, charts).
+The frontend builds two apps that share the theme, translations, API client and
+components:
 
-| Path | Surface | Notes |
+| App | Entry | Host (development) | Router |
+|---|---|---|---|
+| Merchant panel | `index.html` → `src/main.tsx` | http://localhost:8080 | `src/app/router.tsx` |
+| Public storefront | `storefront.html` → `src/storefront/main.tsx` | http://shop.localhost:8080 | `src/storefront/router.tsx` |
+
+Why two hosts: cookies belong to one host, so the panel session never reaches the
+storefront, and each app can have its own Content-Security-Policy. The storefront loads
+no panel code: Data Grid, charts and their theme overrides and texts come only from
+`src/admin/panelSetup.ts`. `npm run bundle:check` (after `npm run build`; in CI and
+`just test`) fails when a storefront chunk includes panel code.
+
+In development, Nginx sends `X-Kramio-App: storefront` for the storefront host, and a small
+Vite plugin (`vite.config.ts`) answers page requests there with `storefront.html`. On the
+storefront host, Nginx serves only `/api/v1/storefront/`, payment webhooks and health
+checks; the panel API and Django admin return 404. Old `/store/…` links on the panel host
+redirect to the storefront host. Browsers resolve `*.localhost` to this computer; other
+tools (curl, Node) need `127.0.0.1 shop.localhost` in the hosts file or a `Host` header.
+
+Every page is loaded lazily (`src/app/lazyPage.ts`), so each page is its own chunk.
+
+## Routes
+
+| Path | App | Notes |
 |---|---|---|
-| `/sign-in` | Sign-in | Starts the Keycloak (OIDC) redirect; `?next=` accepts same-site paths only |
-| `/`, `/orders`, `/products`, … | Merchant panel | Requires a session; shows onboarding when the user has no organization |
+| `/sign-in` | Panel | Starts the Keycloak (OIDC) redirect; `?next=` accepts same-site paths only |
+| `/`, `/orders`, `/products`, … | Panel | Requires a session; shows onboarding when the user has no organization |
 | `/invite#invite=<token>` | Panel | Accepts an organization invitation (also handles legacy `/#invite=`) |
 | `/store/:storeId` | Storefront | Catalog, product page, cart drawer |
 | `/store/:storeId/checkout` | Storefront | Three-step checkout (MUI Checkout template layout) |
 | `/store/:storeId/order/:orderId#token=` | Storefront | Guest order page; the token never reaches server logs |
 
+The panel links to a store with `store.storefront_url` from the API (built from
+`STOREFRONT_BASE_URL`), so the frontend never hard-codes the storefront host.
+
 ## Folders
 
 ```
 src/
-  app/            providers (theme, React Query, dialogs, notifications) and router
+  app/            shared start-up (bootstrap, providers) and the panel router
   api/            fetch wrapper (CSRF, errors) and API types
   session/        signed-in user, organizations, selected store, role permissions
   i18n/           i18next setup and locales (en.json, pl.json)
   layout/         MUI CRUD dashboard layout (adapted)
-  theme/          MUI shared theme and dashboard customizations (adapted)
+  theme/          White and Black themes (see docs/guides/theming.md)
   hooks/          MUI template dialogs and notifications (adapted)
   components/     shared UI: FormDialog, StatusChip, StatCard, LanguageSwitcher, …
   admin/          panel pages (orders, products, inventory, customers, stores, organization)
-  storefront/     storefront pages and storefront API hooks
+                  and panelSetup.ts (what only the panel loads)
+  storefront/     storefront app: entry, router, pages and storefront API hooks
   auth/           sign-in page
 ```
 

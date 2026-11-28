@@ -26,6 +26,7 @@ export interface Store {
   primary_color: string;
   /** @nullable */
   readonly logo_url: string | null;
+  readonly storefront_url: string;
   readonly created_at: string;
   readonly updated_at: string;
 }

@@ -2,12 +2,18 @@ import re
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from django.conf import settings
 from django.utils.text import slugify
 from rest_framework import serializers
 
 from backend.apps.stores.models import Store
 
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def storefront_url(store) -> str:
+    """Absolute address of the store's public storefront (on the storefront host)."""
+    return f"{settings.STOREFRONT_BASE_URL}/store/{store.id}/"
 
 
 def store_logo_url(store):
@@ -21,6 +27,7 @@ def store_logo_url(store):
 class StoreSerializer(serializers.ModelSerializer):
     slug = serializers.SlugField(max_length=100, required=False, allow_blank=True)
     logo_url = serializers.SerializerMethodField()
+    storefront_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Store
@@ -36,16 +43,27 @@ class StoreSerializer(serializers.ModelSerializer):
             "tagline",
             "primary_color",
             "logo_url",
+            "storefront_url",
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "organization", "logo_url", "created_at", "updated_at")
+        read_only_fields = (
+            "id",
+            "organization",
+            "logo_url",
+            "storefront_url",
+            "created_at",
+            "updated_at",
+        )
         # No automatic unique-together validators: the view sets the tenant/parent fields.
         # Uniqueness is checked in validate() or by the DB constraint (IntegrityError).
         validators: list[Any] = []
 
     def get_logo_url(self, store) -> str | None:
         return store_logo_url(store)
+
+    def get_storefront_url(self, store) -> str:
+        return storefront_url(store)
 
     def validate_primary_color(self, value):
         value = value.strip()

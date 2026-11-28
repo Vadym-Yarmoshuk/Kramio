@@ -47,7 +47,7 @@ export default function StoresPage() {
         width: 100,
         getActions: ({ row }) => [
           ...(row.status === 'active'
-            ? [<GridActionsCellItem key="open" icon={<OpenInNewRoundedIcon />} label={t('layout.openStorefront')} onClick={() => window.open(`/store/${row.id}`, '_blank', 'noopener')} />]
+            ? [<GridActionsCellItem key="open" icon={<OpenInNewRoundedIcon />} label={t('layout.openStorefront')} onClick={() => window.open(row.storefront_url, '_blank', 'noopener')} />]
             : []),
           <GridActionsCellItem key="settings" icon={<SettingsOutlinedIcon />} label={t('storeSettings.title')} onClick={() => void navigate(`/stores/${row.id}`)} />,
         ],

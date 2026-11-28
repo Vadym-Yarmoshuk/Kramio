@@ -110,7 +110,11 @@ when one is missing. In production the docs are visible to staff only, unless
 | Storefront, guest cart, checkout, downloads | `/api/v1/storefront/` | none (CSRF on writes) |
 | Health | `/api/health/live/`, `/api/health/ready/` | none |
 
-A store's public page is `/store/<store-uuid>/`; the panel links to it.
+The panel runs on http://localhost:8080 and the storefront on http://shop.localhost:8080
+(two apps, see [frontend.md](frontend.md)). A store's public page is
+`http://shop.localhost:8080/store/<store-uuid>/`; the panel links to it. Browsers open
+`shop.localhost` without any setup; for curl or Node, add `127.0.0.1 shop.localhost` to the
+hosts file or send a `Host` header.
 
 ## Python outside Docker (optional)
 

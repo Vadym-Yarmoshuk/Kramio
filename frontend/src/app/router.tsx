@@ -1,30 +1,17 @@
-import type * as React from 'react';
 import { createBrowserRouter } from 'react-router';
 // Discovers src/modules/*/ before the routes below are built.
 import '../modules';
 import { moduleRoutes } from '../modules/registry';
-
-/** Loads a page module on demand, so the storefront never downloads panel code. */
-const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
+import { page } from './lazyPage';
 
 /**
- * One router for the three surfaces of the template:
+ * The merchant panel app (index.html, the panel host):
  * - `/sign-in` public sign-in (redirects to Keycloak),
- * - `/store/:storeId/*` the public storefront,
- * - everything else: the merchant panel (requires a session).
+ * - everything else: the panel (requires a session).
+ * The storefront is a separate app on its own host (src/storefront/router.tsx).
  */
 export const router = createBrowserRouter([
   { path: '/sign-in', lazy: page(() => import('../auth/SignInPage')) },
-  {
-    path: '/store/:storeId',
-    lazy: page(() => import('../storefront/StorefrontLayout')),
-    children: [
-      { index: true, lazy: page(() => import('../storefront/StorefrontHome')) },
-      { path: 'product/:slug', lazy: page(() => import('../storefront/ProductPage')) },
-      { path: 'checkout', lazy: page(() => import('../storefront/CheckoutPage')) },
-      { path: 'order/:orderId', lazy: page(() => import('../storefront/GuestOrderPage')) },
-    ],
-  },
   {
     path: '/',
     lazy: page(() => import('../admin/AdminLayout')),

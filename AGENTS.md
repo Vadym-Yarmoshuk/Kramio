@@ -11,7 +11,7 @@ Everything runs in Docker; use `just` (see `justfile`):
 
 | Task | Command |
 |---|---|
-| Start the stack | `just up` (app at http://localhost:8080) |
+| Start the stack | `just up` (panel http://localhost:8080, storefront http://shop.localhost:8080) |
 | All checks (run before you finish) | `just check` |
 | Backend tests only | `just test -k <name>` |
 | End-to-end tests | `just e2e` (stack running) |
@@ -33,6 +33,10 @@ Everything runs in Docker; use `just` (see `justfile`):
   `pl.json` (same keys; Polish plurals need `_one/_few/_many/_other`);
   `npm run i18n:check` fails otherwise.
 - **Lint budget.** Oxlint runs with `--max-warnings=14`; do not add warnings.
+- **Storefront without panel code.** The storefront is a separate app on its own host.
+  Never import src/admin/, Data Grid or charts from src/storefront/ or shared code;
+  
+pm run bundle:check fails otherwise. Link to a store with store.storefront_url.
 - **Colours only in the theme.** Outside `frontend/src/theme/`, never set a colour,
   background or border: use a variant (`<Typography variant="hint">`), a role prop
   (`color="error"`, `color="textSecondary"`) or a part from `theme/layout.tsx`;
@@ -64,8 +68,8 @@ Everything runs in Docker; use `just` (see `justfile`):
 |---|---|
 | `backend/apps/<module>/` | models, `services.py`, `api.py`/`urls.py`, `serializers.py`, `handlers.py`, `tests/` |
 | `backend/config/` | settings, URLs, Celery |
-| `frontend/src/admin/` | merchant panel pages |
-| `frontend/src/storefront/` | public store |
+| `frontend/src/admin/` | merchant panel pages; `panelSetup.ts` holds what only the panel loads |
+| `frontend/src/storefront/` | public storefront app (own entry `storefront.html`, own router) |
 | `frontend/src/api/generated/` | generated client (do not edit; run `just api-types`) |
 | `frontend/src/modules/` | frontend extension point (module folders are git-ignored) |
 | `frontend/src/theme/` | White and Black themes: colour scales, roles, component looks, themed layout parts |

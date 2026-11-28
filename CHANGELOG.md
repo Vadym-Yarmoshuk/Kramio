@@ -31,6 +31,12 @@ All notable changes to the Kramio Core. The format follows
   `hint` typography variant. `npm run theme:check` (lint and CI) fails on colours outside
   the theme; tests check WCAG contrast in both themes. Guide: `docs/guides/theming.md`.
 - Store colours work in both themes and are adjusted to a 3:1 contrast to the page.
+- The storefront and the merchant panel are separate frontend apps on separate hosts
+  (development: `shop.localhost:8080` and `localhost:8080`), with one backend and one
+  database. The panel session cookie never reaches the storefront; the storefront host
+  serves only the storefront API. `STOREFRONT_BASE_URL` sets buyer links and the new
+  `storefront_url` field of stores. `npm run bundle:check` keeps panel code (Data Grid,
+  charts) out of the storefront bundle.
 - `docs/improvement-plan.md`: plan after v1.0 (themes, server, new features).
 
 ### Security

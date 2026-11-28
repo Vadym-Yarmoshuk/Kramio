@@ -2,7 +2,6 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import { enUS as coreEn, plPL as corePl } from '@mui/material/locale';
-import { enUS as gridEn, plPL as gridPl } from '@mui/x-data-grid/locales';
 import en from './locales/en.json';
 import pl from './locales/pl.json';
 
@@ -17,9 +16,10 @@ export const LANGUAGES = [
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
+/** MUI core texts for both apps. The panel adds Data Grid texts (src/admin/panelSetup.ts). */
 export const MUI_LOCALES: Record<LanguageCode, object[]> = {
-  en: [coreEn, gridEn],
-  pl: [corePl, gridPl],
+  en: [coreEn],
+  pl: [corePl],
 };
 
 void i18n
