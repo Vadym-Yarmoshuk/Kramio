@@ -286,7 +286,7 @@ Repozytorium git istnieje od 20.11.2026 (decyzja D2). Ten krok tylko publikuje r
 - **Kod Pro:** w historii rdzenia nie ma plików Pro, a rdzeń nie importuje `kramio_pro`.
 - **Treści wewnętrzne:** poziomy oferty, decyzje o sprzedaży (Stripe, VAT OSS, księgowy, prawnik) i instrukcja dla agenta AI (`example_sso.md`) przeniesione do repozytorium Pro. Wcześniejsze wersje zostają w historii.
 - **`.github/SECURITY.md`:** zgłaszanie podatności przez prywatne zgłoszenie w GitHub (Security Advisories).
-- **Po scaleniu:** opis i tematy repozytorium, zmiana widoczności na publiczną, secret scanning z push protection, ochrona gałęzi `main` (PR i zielone CI).
+- **Publikacja (28.11.2026):** repozytorium rdzenia jest publiczne (https://github.com/Vadym-Yarmoshuk/Kramio), Pro zostaje prywatne. Włączone: opis i tematy, secret scanning z push protection (brak alertów), prywatne zgłaszanie podatności, ochrona `main` (PR i trzy wymagane testy CI: Backend, Frontend, Playwright; bez force-push i usuwania gałęzi).
 
 ### Praca z repozytorium
 
@@ -382,8 +382,8 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 ## Punkt wznowienia
 
-Ostatnia praca (28 listopada 2026 r.): krok 10 (publikacja rdzenia) na gałęziach `step-10-publication`. Kroki 1–9 i U1 (motywy White i Black, [plan ulepszeń](improvement-plan.md)) są na `main` w obu repozytoriach.
+Ostatnia praca (28 listopada 2026 r.): krok 10 ukończony, rdzeń jest publiczny. Kroki 1–10 i U1 (motywy White i Black) są na `main` w obu repozytoriach.
 
-**Następne kroki:** krok 7c (wdrożenie demo) po decyzji D4; kolejne etapy [planu ulepszeń](improvement-plan.md).
+**Następne kroki:** U4.1 (sklep i panel jako osobne aplikacje, [plan ulepszeń](improvement-plan.md)); krok 7c (wdrożenie demo) po decyzji D4.
 
 Do uruchomienia środowiska lokalnego służy instrukcja w [README](../README.md). Specyfikację docelową opisuje [spec.md](spec.md), a decyzje architektoniczne [architecture.md](architecture.md).
