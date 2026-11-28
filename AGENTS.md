@@ -34,9 +34,8 @@ Everything runs in Docker; use `just` (see `justfile`):
   `npm run i18n:check` fails otherwise.
 - **Lint budget.** Oxlint runs with `--max-warnings=14`; do not add warnings.
 - **Storefront without panel code.** The storefront is a separate app on its own host.
-  Never import src/admin/, Data Grid or charts from src/storefront/ or shared code;
-  
-pm run bundle:check fails otherwise. Link to a store with store.storefront_url.
+  Never import `src/admin/`, Data Grid or charts from `src/storefront/` or shared code;
+  `npm run bundle:check` fails otherwise. Link to a store with `store.storefront_url`.
 - **Colours only in the theme.** Outside `frontend/src/theme/`, never set a colour,
   background or border: use a variant (`<Typography variant="hint">`), a role prop
   (`color="error"`, `color="textSecondary"`) or a part from `theme/layout.tsx`;
