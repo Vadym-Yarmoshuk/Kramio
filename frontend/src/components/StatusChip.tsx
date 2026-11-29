@@ -1,7 +1,7 @@
 import Chip, { type ChipProps } from '@mui/material/Chip';
 import { useTranslation } from 'react-i18next';
 
-type Kind = 'order' | 'payment' | 'product' | 'store' | 'member' | 'refund';
+type Kind = 'order' | 'payment' | 'product' | 'store' | 'member' | 'refund' | 'shipment';
 
 const COLORS: Record<string, ChipProps['color']> = {
   active: 'success',
@@ -20,6 +20,11 @@ const COLORS: Record<string, ChipProps['color']> = {
   refunded: 'default',
   archived: 'default',
   not_required: 'default',
+  created: 'primary',
+  in_transit: 'info',
+  ready_for_pickup: 'info',
+  delivered: 'success',
+  returned: 'default',
 };
 
 /** Translated, colour-coded status. Labels live under `status.<kind>.<value>`. */

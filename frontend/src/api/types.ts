@@ -50,6 +50,11 @@ export type Order = Api.Order;
 export type OrderStats = Api.OrderStats;
 export type Refund = Api.Refund;
 
+export type Carrier = Api.Carrier;
+export type Shipment = Api.Shipment;
+export type ShipmentStatus = Api.ShipmentStatusEnum;
+export type ShipmentOptions = Api.ShipmentOptions;
+
 export type DigitalAsset = Api.DigitalAsset;
 export type DigitalDelivery = Api.DigitalDelivery;
 export type DigitalDeliveryDetail = Api.DigitalDeliveryDetail;

@@ -29,6 +29,7 @@ import { vatByRate } from '../../../utils/vat';
 import InvoiceCard from './InvoiceCard';
 import RefundsCard from './RefundsCard';
 import DigitalDeliveriesCard from './DigitalDeliveriesCard';
+import ShipmentsCard from './ShipmentsCard';
 
 /** Mirrors ALLOWED_TRANSITIONS in backend/apps/orders/services.py. */
 const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
@@ -250,6 +251,7 @@ export default function OrderDetailPage() {
                   </Stack>
                 </CardContent>
               </Card>
+              <ShipmentsCard order={order} onChanged={() => void queryClient.invalidateQueries({ queryKey })} />
               <InvoiceCard order={order} onIssued={() => void queryClient.invalidateQueries({ queryKey })} />
               <RefundsCard order={order} onRefunded={() => void queryClient.invalidateQueries({ queryKey })} />
               <DigitalDeliveriesCard order={order} />

@@ -30,6 +30,7 @@ from backend.apps.checkout.services import (
     order_access_token,
     place_order,
     quote,
+    shipping_method,
 )
 from backend.apps.checkout.store_settings import checkout_settings, payment_methods
 from backend.apps.openapi import errors
@@ -47,6 +48,12 @@ from backend.apps.payments.services import (
 )
 from backend.apps.security.ratelimit import rate_limit
 from backend.apps.security.storefront import storefront_api
+from backend.apps.shipping.services import (
+    ShipmentError,
+    needs_pickup_point,
+    resolve_pickup_point,
+    shipment_summary,
+)
 from backend.apps.tenancy.capabilities import Capability
 from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember, allows
@@ -94,6 +101,12 @@ def public_order_data(order):
         "vat_rate_percent": str(order.tax_rate_percent.normalize()),
         "total": str(order.grand_total),
         "shipping_address": order.shipping_address,
+        "pickup_point": order.pickup_point or None,
+        "shipments": [
+            shipment_summary(shipment)
+            for shipment in order.shipments.all()
+            if shipment.status not in ("pending", "failed")
+        ],
         "invoice_requested": order.invoice_requested,
         "invoice": invoice_summary(invoice) if (invoice := order_invoice(order)) else None,
         "created_at": order.created_at.isoformat(),
@@ -194,12 +207,22 @@ def checkout(request, store_id):
     cart = _cart_from_cookie(request, store)
     if cart is None:
         return JsonResponse({"detail": "Your cart is empty."}, status=409)
+    data = dict(serializer.validated_data)
+    method = shipping_method(store, data.get("shipping_method", ""))
+    if method is not None and needs_pickup_point(method):
+        # A network call to the carrier: here, before any lock is taken.
+        try:
+            data["pickup_point"] = resolve_pickup_point(
+                store, method, data.get("pickup_point_id", "")
+            )
+        except ShipmentError as exc:
+            return JsonResponse({"pickup_point_id": [str(exc)]}, status=400)
 
     try:
         order, created = place_order(
             store=store,
             cart=cart,
-            data=serializer.validated_data,
+            data=data,
             idempotency_key=idempotency_key,
         )
     except CheckoutError as exc:

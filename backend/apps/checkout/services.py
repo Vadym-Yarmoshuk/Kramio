@@ -25,6 +25,7 @@ from backend.apps.orders.services import (
     reserve_stock,
 )
 from backend.apps.payments.services import start_payment
+from backend.apps.shipping.services import method_available, needs_pickup_point
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0.00")
@@ -54,7 +55,8 @@ def shipping_cost(method, items_total, discount=None):
 
 
 def shipping_method(store, code):
-    return ShippingMethod.objects.filter(store=store, code=code, is_active=True).first()
+    method = ShippingMethod.objects.filter(store=store, code=code, is_active=True).first()
+    return method if method is not None and method_available(method, store) else None
 
 
 # --- Guest order access -------------------------------------------------------------
@@ -169,6 +171,7 @@ def quote(store, cart, discount: AppliedDiscount | None = None):
                 "price": str(method.price),
                 "free_from": str(method.free_from) if method.free_from is not None else None,
                 "cost": str(shipping_cost(method, items_total - discount_total, discount)),
+                "pickup_point": needs_pickup_point(method),
             }
             for method in methods
         ],
@@ -285,9 +288,20 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
             raise CheckoutError("A shipping address is required.", field="shipping_address")
         if shipping_address["country_code"] not in settings_row.shipping_countries:
             raise CheckoutError("We do not ship to this country yet.", field="shipping_address")
+        pickup_point = data.get("pickup_point") or {}
+        if needs_pickup_point(method):
+            # Resolved at the carrier by the view, before this transaction.
+            if pickup_point.get("carrier") != method.carrier:
+                raise CheckoutError("Choose a pickup point.", field="pickup_point_id")
+            if not (data.get("phone") or shipping_address.get("phone")):
+                raise CheckoutError(
+                    "A phone number is required for delivery to a pickup point.", field="phone"
+                )
+        else:
+            pickup_point = {}
         shipping_total = shipping_cost(method, items_total - discount_total, discount)
     else:
-        method, shipping_total, shipping_address = None, ZERO, None
+        method, shipping_total, shipping_address, pickup_point = None, ZERO, None, {}
 
     billing_address = data.get("billing_address") or shipping_address
     if data.get("invoice_requested") and not billing_address:
@@ -323,6 +337,9 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         billing_address=_address_snapshot(billing_address),
         shipping_method=method.code if method else "",
         shipping_method_name=method.name if method else "",
+        shipping_carrier=method.carrier if method else "",
+        shipping_service=method.service if method else "",
+        pickup_point=pickup_point,
         shipping_total=shipping_total,
         discount=discount.discount if discount else None,
         discount_code=discount.code if discount else "",

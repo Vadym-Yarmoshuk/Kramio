@@ -38,4 +38,6 @@ export interface CheckoutRequest {
   accept_digital_delivery?: boolean;
   /** @maxLength 40 */
   discount_code?: string;
+  /** @maxLength 64 */
+  pickup_point_id?: string;
 }

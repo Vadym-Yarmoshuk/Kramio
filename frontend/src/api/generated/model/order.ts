@@ -12,6 +12,7 @@ import type { OrderItem } from './orderItem.ts';
 import type { OrderSourceEnum } from './orderSourceEnum.ts';
 import type { OrderStatusEnum } from './orderStatusEnum.ts';
 import type { PaymentStatusEnum } from './paymentStatusEnum.ts';
+import type { PickupPoint } from './pickupPoint.ts';
 import type { StatusChange } from './statusChange.ts';
 import type { TaxRow } from './taxRow.ts';
 
@@ -36,6 +37,9 @@ export interface Order {
   shipping_method: string;
   /** @maxLength 100 */
   shipping_method_name: string;
+  readonly shipping_carrier: string;
+  readonly shipping_service: string;
+  readonly pickup_point: PickupPoint | null;
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   shipping_total: string;
   /** @maxLength 40 */

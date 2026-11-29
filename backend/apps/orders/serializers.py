@@ -119,6 +119,16 @@ class TaxRowSerializer(serializers.Serializer):
     vat = serializers.DecimalField(max_digits=14, decimal_places=2)
 
 
+class PickupPointSerializer(serializers.Serializer):
+    """A carrier's pickup point (parcel locker, shop), as chosen at checkout."""
+
+    id = serializers.CharField()
+    name = serializers.CharField()
+    address = serializers.ListField(child=serializers.CharField())
+    description = serializers.CharField(allow_blank=True)
+    opening_hours = serializers.CharField(allow_blank=True)
+
+
 class OrderInvoiceCorrectionSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
@@ -197,6 +207,9 @@ class OrderSerializer(serializers.ModelSerializer):
     status_history = serializers.SerializerMethodField()
     refundable_amount = serializers.SerializerMethodField()
     digital_delivery_consent_at = serializers.DateTimeField(read_only=True, allow_null=True)
+    shipping_carrier = serializers.CharField(read_only=True)
+    shipping_service = serializers.CharField(read_only=True)
+    pickup_point = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -216,6 +229,9 @@ class OrderSerializer(serializers.ModelSerializer):
             "items",
             "shipping_method",
             "shipping_method_name",
+            "shipping_carrier",
+            "shipping_service",
+            "pickup_point",
             "shipping_total",
             "discount_code",
             "discount_total",
@@ -240,6 +256,11 @@ class OrderSerializer(serializers.ModelSerializer):
 
         payment = order.payments.filter(status=Payment.Status.PAID).order_by("-paid_at").first()
         return str(refundable_amount(payment).quantize(CENT)) if payment else "0.00"
+
+    @extend_schema_field(PickupPointSerializer(allow_null=True))
+    def get_pickup_point(self, order):
+        """The pickup point the buyer chose, or null."""
+        return order.pickup_point or None
 
     @extend_schema_field(OrderInvoiceSerializer(allow_null=True))
     def get_invoice(self, order):

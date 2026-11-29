@@ -10,6 +10,7 @@ from backend.apps.extensions.urls import extension_urlpatterns
 from backend.apps.invoices import urls as invoice_urls
 from backend.apps.observability import health
 from backend.apps.payments import urls as payment_urls
+from backend.apps.shipping import urls as shipping_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -32,11 +33,14 @@ urlpatterns = [
     path("api/v1/orders/", include(payment_urls.staff_urlpatterns)),
     path("api/v1/orders/", include(digital_urls.order_urlpatterns)),
     path("api/v1/orders/", include(invoice_urls.order_urlpatterns)),
+    path("api/v1/orders/", include(shipping_urls.order_urlpatterns)),
     path("api/v1/payments/", include(payment_urls.webhook_urlpatterns)),
+    path("api/v1/shipping/", include(shipping_urls.urlpatterns)),
     path("api/v1/storefront/", include("backend.apps.carts.urls")),
     path("api/v1/storefront/", include(checkout_urls.storefront_urlpatterns)),
     path("api/v1/storefront/", include(digital_urls.storefront_urlpatterns)),
     path("api/v1/storefront/", include(invoice_urls.storefront_urlpatterns)),
+    path("api/v1/storefront/", include(shipping_urls.storefront_urlpatterns)),
     # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).
     *extension_urlpatterns(),
     # Storefront pages with metadata, robots.txt and sitemaps (the storefront host).

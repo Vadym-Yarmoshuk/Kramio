@@ -31,8 +31,12 @@ def checkout_settings(store):
 
 
 def active_shipping_methods(store):
+    """Active methods the store can offer (a method's carrier must be set up for it)."""
+    from backend.apps.shipping.services import method_available
+
     checkout_settings(store)  # makes sure defaults exist
-    return list(ShippingMethod.objects.filter(store=store, is_active=True))
+    methods = ShippingMethod.objects.filter(store=store, is_active=True)
+    return [method for method in methods if method_available(method, store)]
 
 
 def payment_methods(settings_row):

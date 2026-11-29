@@ -108,6 +108,16 @@
       "pending": "Pending",
       "succeeded": "Refunded",
       "failed": "Failed"
+    },
+    "shipment": {
+      "pending": "Being created",
+      "failed": "Not created",
+      "created": "Label ready",
+      "in_transit": "In transit",
+      "ready_for_pickup": "Ready for pickup",
+      "delivered": "Delivered",
+      "returned": "Returned",
+      "cancelled": "Cancelled"
     }
   },
   "payment": {
@@ -464,7 +474,11 @@
     "freeFrom": "Free from",
     "freeFromHint": "Order value that makes delivery free. Leave empty to always charge.",
     "active": "Active",
-    "deleteConfirm": "Delete {{name}}? Existing orders keep its name."
+    "deleteConfirm": "Delete {{name}}? Existing orders keep its name.",
+    "carrier": "Carrier",
+    "carrierHint": "With a carrier, the panel creates shipments and labels and follows the tracking.",
+    "noCarrier": "None (tracking number by hand)",
+    "service": "Service"
   },
   "discounts": {
     "hint": "Buyers enter a code at checkout. One code per order; it lowers the products, not the delivery.",
@@ -599,5 +613,27 @@
   "demo": {
     "notice": "This is a demo. Data is reset every night; emails go only to example.com addresses.",
     "credentials": "Demo account:"
+  },
+  "pickupPoints": {
+    "title": "Pickup point",
+    "search": "City, postal code or point",
+    "placeholder": "Warszawa",
+    "find": "Find",
+    "none": "No pickup points found. Try another city or postal code.",
+    "chosen": "Pickup point: {{point}}"
+  },
+  "shipments": {
+    "title": "Shipments",
+    "parcel": "Parcel size",
+    "trackingNumber": "Tracking number",
+    "trackingUrl": "Tracking link",
+    "create": "Create shipment",
+    "record": "Record shipment",
+    "created": "Shipment created",
+    "failed": "The carrier did not create the shipment: {{reason}}",
+    "label": "Label (PDF)",
+    "refresh": "Refresh tracking",
+    "markDelivered": "Mark delivered",
+    "parcelLine": "{{carrier}}: {{status}}"
   }
 }

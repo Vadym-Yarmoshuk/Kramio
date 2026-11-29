@@ -21,4 +21,6 @@ export interface ShippingOption {
      * @pattern ^-?\d{0,12}(?:\.\d{0,2})?$
      */
   cost: string;
+  /** The buyer chooses a pickup point (search: pickup-points endpoint). */
+  pickup_point: boolean;
 }

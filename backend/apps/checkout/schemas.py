@@ -11,7 +11,12 @@ from rest_framework import serializers
 
 from backend.apps.discounts.models import DiscountCode
 from backend.apps.orders.models import Order
-from backend.apps.orders.serializers import AddressSnapshotSerializer, TaxRowSerializer
+from backend.apps.orders.serializers import (
+    AddressSnapshotSerializer,
+    PickupPointSerializer,
+    TaxRowSerializer,
+)
+from backend.apps.shipping.serializers import ShipmentSummarySerializer
 
 
 def money(**kwargs: Any) -> serializers.DecimalField:
@@ -25,6 +30,9 @@ class ShippingOptionSerializer(serializers.Serializer):
     price = money()
     free_from = money(allow_null=True)
     cost = money(help_text="Cost for the current cart.")
+    pickup_point = serializers.BooleanField(
+        help_text="The buyer chooses a pickup point (search: pickup-points endpoint)."
+    )
 
 
 class PaymentOptionSerializer(serializers.Serializer):
@@ -144,6 +152,10 @@ class PublicOrderSerializer(serializers.Serializer):
     vat_rate_percent = serializers.CharField()
     total = money()
     shipping_address = AddressSnapshotSerializer()
+    pickup_point = PickupPointSerializer(
+        allow_null=True, help_text="The pickup point the buyer chose, if any."
+    )
+    shipments = ShipmentSummarySerializer(many=True, help_text="Parcels on their way.")
     invoice_requested = serializers.BooleanField()
     invoice = PublicInvoiceSerializer(allow_null=True, help_text="Issued invoice, if any.")
     created_at = serializers.DateTimeField()

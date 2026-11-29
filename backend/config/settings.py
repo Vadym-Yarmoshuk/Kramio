@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "backend.apps.checkout.apps.CheckoutConfig",
     "backend.apps.discounts.apps.DiscountsConfig",
     "backend.apps.invoices.apps.InvoicesConfig",
+    "backend.apps.shipping.apps.ShippingConfig",
     "backend.apps.payments.apps.PaymentsConfig",
     "backend.apps.digital.apps.DigitalConfig",
     "backend.apps.demo.apps.DemoConfig",
@@ -217,6 +218,8 @@ RATE_LIMITS = {
     "storefront_write": os.getenv("RATE_LIMIT_STOREFRONT_WRITE", "120/min"),
     "checkout": os.getenv("RATE_LIMIT_CHECKOUT", "10/min"),
     "sensitive": os.getenv("RATE_LIMIT_SENSITIVE", "20/min"),
+    # Pickup point search: each request may call the carrier.
+    "pickup_points": os.getenv("RATE_LIMIT_PICKUP_POINTS", "60/min"),
 }
 
 REST_FRAMEWORK = {
@@ -273,6 +276,8 @@ SPECTACULAR_SETTINGS = {
         "OrderSourceEnum": "backend.apps.orders.models.Order.Source",
         "PaymentStatusEnum": "backend.apps.orders.models.Order.PaymentStatus",
         "DigitalDeliveryStatusEnum": "backend.apps.digital.models.DigitalDelivery.Status",
+        "ShipmentStatusEnum": "backend.apps.shipping.models.Shipment.Status",
+        "ManualShipmentStatusEnum": "backend.apps.shipping.serializers.MANUAL_STATUS_CHOICES",
         "DigitalDeliveryActionEnum": "backend.apps.digital.serializers.DELIVERY_ACTIONS",
         "DownloadUnavailableReasonEnum": "backend.apps.digital.serializers.UNAVAILABLE_REASONS",
     },
@@ -325,10 +330,19 @@ CELERY_BEAT_SCHEDULE = {
     "expire-unpaid-orders": {"task": "payments.expire_unpaid_orders", "schedule": 60 * 60},
     # Delete expired, empty and old converted guest carts.
     "purge-carts": {"task": "carts.purge", "schedule": 24 * 60 * 60},
+    # Read tracking of open shipments from their carriers (webhooks may not reach us).
+    "refresh-shipments": {"task": "shipping.refresh_shipments", "schedule": 15 * 60},
 }
 
 # Simulated online payment gateway for local development only. Never enable in production.
 CHECKOUT_FAKE_PAYMENTS = os.getenv("CHECKOUT_FAKE_PAYMENTS", "1" if DEBUG else "0") == "1"
+
+# Simulated parcel carrier (lockers, courier, labels, tracking) for local development only.
+SHIPPING_FAKE_CARRIER = (
+    os.getenv("SHIPPING_FAKE_CARRIER", "1" if CHECKOUT_FAKE_PAYMENTS else "0") == "1"
+)
+# Open shipments are checked at their carrier at most this often.
+SHIPPING_REFRESH_MINUTES = int(os.getenv("SHIPPING_REFRESH_MINUTES", "30"))
 
 # Unpaid checkout orders are cancelled (stock released) after the payment deadline:
 # bank transfer = the store's due days + this grace; online providers = this timeout.

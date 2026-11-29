@@ -5,6 +5,7 @@ export * from './orders/orders.ts';
 export * from './organizations/organizations.ts';
 export * from './payments/payments.ts';
 export * from './products/products.ts';
+export * from './shipping/shipping.ts';
 export * from './storefront/storefront.ts';
 export * from './stores/stores.ts';
 export * from './warehouses/warehouses.ts';

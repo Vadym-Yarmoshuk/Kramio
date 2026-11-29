@@ -67,6 +67,14 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Shipments and shipping carriers (`backend/apps/shipping`): a carrier extension point
+  (services, pickup points, shipments, labels, tracking by polling and webhooks); delivery
+  methods name a carrier and a service; pickup point search at checkout (phone required);
+  shipments in the panel (parcel size, label PDF, tracking events, refresh) and on the
+  buyer's order page; the order moves to shipped and completed with its shipments; the
+  "shipped" email lists the tracking numbers, and a "ready for pickup" email. Core carriers:
+  `manual` (tracking number by hand) and a test simulator (`SHIPPING_FAKE_CARRIER`). Guide:
+  `docs/guides/shipping.md`. InPost comes as a Pro module.
 - VAT rates per product (empty: the store's rate). Order items keep their rate; orders keep
   a VAT breakdown per rate (`tax_breakdown`: gross, net, VAT; the discount is split over
   the rates in proportion, shipping uses the store's rate). The checkout, the order pages

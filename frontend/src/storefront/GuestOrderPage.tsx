@@ -8,6 +8,7 @@ import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,7 @@ import { vatByRate } from '../utils/vat';
 import { type CheckoutOptions, type GuestOrder, storefrontBase } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import DownloadsSection from './DownloadsSection';
+import { pointLabel } from './PickupPointPicker';
 
 /** Order status page for guests. Access needs the token from the URL fragment (`#token=`). */
 export default function GuestOrderPage() {
@@ -136,6 +138,28 @@ export default function GuestOrderPage() {
             {(order.payment_status === 'paid' || order.payment_status === 'partially_refunded') && (
               <DownloadsSection orderUrl={url} token={token} />
             )}
+            {order.pickup_point && (
+              <Typography variant="body2">{t('pickupPoints.chosen', { point: pointLabel(order.pickup_point) })}</Typography>
+            )}
+            {order.shipments.map((shipment) => (
+              <Alert key={shipment.id} severity="info" icon={<LocalShippingOutlinedIcon />}>
+                <Typography variant="body2">
+                  {t('shipments.parcelLine', { carrier: shipment.carrier_name, status: t(`status.shipment.${shipment.status}`) })}
+                </Typography>
+                {shipment.tracking_number && (
+                  <Typography variant="body2">
+                    {t('shipments.trackingNumber')}:{' '}
+                    {shipment.tracking_url ? (
+                      <a href={shipment.tracking_url} target="_blank" rel="noreferrer">
+                        {shipment.tracking_number}
+                      </a>
+                    ) : (
+                      shipment.tracking_number
+                    )}
+                  </Typography>
+                )}
+              </Alert>
+            ))}
 
             <Divider />
             <Stack spacing={1}>

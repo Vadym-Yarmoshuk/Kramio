@@ -108,6 +108,16 @@
       "pending": "W toku",
       "succeeded": "Zwrócone",
       "failed": "Nieudany"
+    },
+    "shipment": {
+      "pending": "W trakcie tworzenia",
+      "failed": "Nieutworzona",
+      "created": "Etykieta gotowa",
+      "in_transit": "W drodze",
+      "ready_for_pickup": "Do odbioru",
+      "delivered": "Doręczona",
+      "returned": "Zwrócona",
+      "cancelled": "Anulowana"
     }
   },
   "payment": {
@@ -470,7 +480,11 @@
     "freeFrom": "Gratis od",
     "freeFromHint": "Wartość zamówienia, od której dostawa jest darmowa. Zostaw puste, aby zawsze pobierać opłatę.",
     "active": "Aktywna",
-    "deleteConfirm": "Usunąć {{name}}? Istniejące zamówienia zachowają jej nazwę."
+    "deleteConfirm": "Usunąć {{name}}? Istniejące zamówienia zachowają jej nazwę.",
+    "carrier": "Przewoźnik",
+    "carrierHint": "Z przewoźnikiem panel tworzy przesyłki i etykiety oraz śledzi paczkę.",
+    "noCarrier": "Brak (numer przesyłki ręcznie)",
+    "service": "Usługa"
   },
   "discounts": {
     "hint": "Kupujący wpisuje kod w kasie. Jeden kod na zamówienie; obniża cenę produktów, nie dostawy.",
@@ -611,5 +625,27 @@
   "demo": {
     "notice": "To jest demo. Dane wracają do stanu początkowego co noc; e-maile trafiają tylko na adresy example.com.",
     "credentials": "Konto demo:"
+  },
+  "pickupPoints": {
+    "title": "Punkt odbioru",
+    "search": "Miasto, kod pocztowy lub punkt",
+    "placeholder": "Warszawa",
+    "find": "Szukaj",
+    "none": "Nie znaleziono punktów. Spróbuj innego miasta lub kodu.",
+    "chosen": "Punkt odbioru: {{point}}"
+  },
+  "shipments": {
+    "title": "Przesyłki",
+    "parcel": "Gabaryt paczki",
+    "trackingNumber": "Numer przesyłki",
+    "trackingUrl": "Link do śledzenia",
+    "create": "Utwórz przesyłkę",
+    "record": "Zapisz przesyłkę",
+    "created": "Przesyłka utworzona",
+    "failed": "Przewoźnik nie utworzył przesyłki: {{reason}}",
+    "label": "Etykieta (PDF)",
+    "refresh": "Odśwież śledzenie",
+    "markDelivered": "Oznacz jako doręczoną",
+    "parcelLine": "{{carrier}}: {{status}}"
   }
 }
