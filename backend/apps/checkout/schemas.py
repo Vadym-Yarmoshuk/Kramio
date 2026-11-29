@@ -9,6 +9,7 @@ from typing import Any
 from drf_spectacular.utils import PolymorphicProxySerializer
 from rest_framework import serializers
 
+from backend.apps.discounts.models import DiscountCode
 from backend.apps.orders.models import Order
 from backend.apps.orders.serializers import AddressSnapshotSerializer
 
@@ -31,10 +32,21 @@ class PaymentOptionSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
+class AppliedDiscountSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    kind = serializers.ChoiceField(choices=DiscountCode.Kind.choices)
+    amount = money(help_text="Taken off the items total.")
+    free_shipping = serializers.BooleanField()
+
+
 class CheckoutOptionsSerializer(serializers.Serializer):
     currency = serializers.CharField()
     checkout_available = serializers.BooleanField()
     items_total = money()
+    discount = AppliedDiscountSerializer(
+        allow_null=True, help_text="The applied discount code, if any."
+    )
+    discount_total = money()
     requires_shipping = serializers.BooleanField()
     has_digital_items = serializers.BooleanField()
     shipping_countries = serializers.ListField(child=serializers.CharField())
@@ -99,6 +111,8 @@ class PublicOrderSerializer(serializers.Serializer):
     email = serializers.EmailField()
     items = PublicOrderItemSerializer(many=True)
     items_total = money()
+    discount_code = serializers.CharField(help_text="Empty when no code was used.")
+    discount_total = money()
     shipping_method = ShippingChoiceSerializer(allow_null=True)
     shipping_total = money()
     tax_total = money()

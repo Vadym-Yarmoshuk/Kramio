@@ -14,6 +14,7 @@ from backend.apps.checkout.store_settings import (
     checkout_settings,
     payment_methods,
 )
+from backend.apps.discounts.services import AppliedDiscount, DiscountError, apply_code
 from backend.apps.events.services import record_event
 from backend.apps.orders.models import Customer, Order, OrderItem
 from backend.apps.orders.services import (
@@ -25,6 +26,7 @@ from backend.apps.orders.services import (
 from backend.apps.payments.services import start_payment
 
 CENT = Decimal("0.01")
+ZERO = Decimal("0.00")
 
 
 class CheckoutError(Exception):
@@ -46,9 +48,12 @@ def vat_included(gross, rate):
     return (gross * rate / (Decimal("100") + rate)).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def shipping_cost(method, items_total):
+def shipping_cost(method, items_total, discount=None):
+    """Cost of a method for items worth `items_total` after the discount."""
+    if discount is not None and discount.free_shipping:
+        return ZERO
     if method.free_from is not None and items_total >= method.free_from:
-        return Decimal("0.00")
+        return ZERO
     return method.price
 
 
@@ -121,9 +126,25 @@ def cart_lines(cart, *, strict):
     return lines
 
 
-def quote(store, cart):
+def lines_total(lines):
+    return sum((line.unit_price * line.quantity for line in lines), start=Decimal("0"))
+
+
+def apply_discount_to_cart(store, cart, code) -> AppliedDiscount:
+    """Check a code against the current cart (before the buyer gives an email)."""
     lines = cart_lines(cart, strict=False) if cart else []
-    items_total = sum((line.unit_price * line.quantity for line in lines), start=Decimal("0"))
+    if not lines:
+        raise CheckoutError("Your cart is empty.", status=409)
+    try:
+        return apply_code(store, code, lines_total(lines))
+    except DiscountError as exc:
+        raise CheckoutError(str(exc), field="discount_code") from None
+
+
+def quote(store, cart, discount: AppliedDiscount | None = None):
+    lines = cart_lines(cart, strict=False) if cart else []
+    items_total = lines_total(lines)
+    discount_total = discount.amount if discount else ZERO
     requires_shipping = any(line.product.product_type == "physical" for line in lines)
     has_digital_items = any(line.product.product_type == "digital" for line in lines)
     settings_row = checkout_settings(store)
@@ -134,6 +155,8 @@ def quote(store, cart):
         # Checkout needs a payment method, and a delivery method for physical goods.
         "checkout_available": bool(payments) and (bool(methods) or not requires_shipping),
         "items_total": str(items_total.quantize(CENT)),
+        "discount": discount.as_dict() if discount else None,
+        "discount_total": str(discount_total),
         "requires_shipping": requires_shipping,
         "has_digital_items": has_digital_items,
         "shipping_countries": list(settings_row.shipping_countries),
@@ -143,7 +166,7 @@ def quote(store, cart):
                 "name": method.name,
                 "price": str(method.price),
                 "free_from": str(method.free_from) if method.free_from is not None else None,
-                "cost": str(shipping_cost(method, items_total)),
+                "cost": str(shipping_cost(method, items_total - discount_total, discount)),
             }
             for method in methods
         ],
@@ -226,7 +249,17 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
             "Contact the store for larger orders.",
             field="items",
         )
-    items_total = sum((line.unit_price * line.quantity for line in lines), start=Decimal("0"))
+    items_total = lines_total(lines)
+    discount = None
+    if data.get("discount_code"):
+        try:
+            # Locked until the order is saved: parallel orders cannot pass the limits.
+            discount = apply_code(
+                store, data["discount_code"], items_total, email=data["email"], lock=True
+            )
+        except DiscountError as exc:
+            raise CheckoutError(str(exc), field="discount_code") from None
+    discount_total = discount.amount if discount else ZERO
 
     requires_shipping = any(line.product.product_type == "physical" for line in lines)
     has_digital_items = any(line.product.product_type == "digital" for line in lines)
@@ -245,9 +278,9 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
             raise CheckoutError("A shipping address is required.", field="shipping_address")
         if shipping_address["country_code"] not in settings_row.shipping_countries:
             raise CheckoutError("We do not ship to this country yet.", field="shipping_address")
-        shipping_total = shipping_cost(method, items_total)
+        shipping_total = shipping_cost(method, items_total - discount_total, discount)
     else:
-        method, shipping_total, shipping_address = None, Decimal("0.00"), None
+        method, shipping_total, shipping_address = None, ZERO, None
 
     billing_address = data.get("billing_address") or shipping_address
     if data.get("invoice_requested") and not billing_address:
@@ -278,8 +311,13 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         shipping_method=method.code if method else "",
         shipping_method_name=method.name if method else "",
         shipping_total=shipping_total,
+        discount=discount.discount if discount else None,
+        discount_code=discount.code if discount else "",
+        discount_total=discount_total,
         tax_rate_percent=settings_row.vat_rate_percent,
-        tax_total=vat_included(items_total + shipping_total, settings_row.vat_rate_percent),
+        tax_total=vat_included(
+            items_total - discount_total + shipping_total, settings_row.vat_rate_percent
+        ),
         invoice_requested=bool(data.get("invoice_requested")),
         buyer_tax_id=data.get("buyer_tax_id", "") if data.get("invoice_requested") else "",
         terms_version=settings_row.terms_version,
@@ -324,6 +362,8 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
             "payment_method": data["payment_method"],
             "shipping_method": order.shipping_method,
             "items_total": str(items_total),
+            "discount_code": order.discount_code,
+            "discount_total": str(discount_total),
             "shipping_total": str(shipping_total),
             "tax_total": str(order.tax_total),
             "currency": order.currency,

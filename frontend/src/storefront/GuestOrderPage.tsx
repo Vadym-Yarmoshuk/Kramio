@@ -139,6 +139,14 @@ export default function GuestOrderPage() {
                   <Typography>{formatMoney(item.line_total, order.currency)}</Typography>
                 </Stack>
               ))}
+              {Number(order.discount_total) > 0 && (
+                <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+                  <Typography variant="hint">
+                    {t('checkout.discount.line')}: {order.discount_code}
+                  </Typography>
+                  <Typography>−{formatMoney(order.discount_total, order.currency)}</Typography>
+                </Stack>
+              )}
               {order.shipping_method && (
                 <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
                   <Typography variant="hint">

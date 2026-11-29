@@ -217,7 +217,7 @@ Digital products must support downloadable assets and configurable delivery poli
 
 ## 3.6 Pricing
 
-**Status:** Prices per currency and per-store VAT are Done. Per-product tax rates, discounts and promotional pricing: v2.
+**Status:** Prices per currency, per-store VAT and discount codes (percent, amount, free shipping; limits and dates) are Done. Per-product tax rates and automatic promotional pricing: v2.
 
 Responsibilities:
 - Product prices.

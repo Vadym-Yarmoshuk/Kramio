@@ -214,7 +214,8 @@
       "cancelled": "Anulować to zamówienie? Zarezerwowany towar wróci do magazynu, a oczekująca płatność zostanie anulowana.",
       "refunded": "Oznaczyć zamówienie jako zwrócone? Najpierw oddaj pieniądze klientowi poza platformą."
     },
-    "digitalConsent": "Zgoda na natychmiastową dostawę cyfrową: {{date}}"
+    "digitalConsent": "Zgoda na natychmiastową dostawę cyfrową: {{date}}",
+    "discount": "Rabat"
   },
   "products": {
     "title": "Produkty",
@@ -383,7 +384,13 @@
     "placeOrder": "Zamawiam i płacę {{total}}",
     "placing": "Składanie zamówienia…",
     "unavailable": "Checkout działa tylko dla sklepów w walucie checkoutu. Ten sklep używa {{currency}}.",
-    "acceptDigitalDelivery": "Proszę o natychmiastowe dostarczenie produktów cyfrowych i przyjmuję do wiadomości, że z chwilą rozpoczęcia dostawy tracę prawo odstąpienia od umowy dla tych produktów."
+    "acceptDigitalDelivery": "Proszę o natychmiastowe dostarczenie produktów cyfrowych i przyjmuję do wiadomości, że z chwilą rozpoczęcia dostawy tracę prawo odstąpienia od umowy dla tych produktów.",
+    "discount": {
+      "label": "Kod rabatowy",
+      "apply": "Zastosuj",
+      "remove": "Usuń kod {{code}}",
+      "line": "Rabat"
+    }
   },
   "guestOrder": {
     "thanks": "Dziękujemy za zamówienie",
@@ -412,7 +419,8 @@
       "general": "Ogólne",
       "branding": "Wygląd",
       "checkout": "Zamówienia i płatności",
-      "shipping": "Metody dostawy"
+      "shipping": "Metody dostawy",
+      "discounts": "Kody rabatowe"
     }
   },
   "branding": {
@@ -460,6 +468,37 @@
     "freeFromHint": "Wartość zamówienia, od której dostawa jest darmowa. Zostaw puste, aby zawsze pobierać opłatę.",
     "active": "Aktywna",
     "deleteConfirm": "Usunąć {{name}}? Istniejące zamówienia zachowają jej nazwę."
+  },
+  "discounts": {
+    "hint": "Kupujący wpisuje kod w kasie. Jeden kod na zamówienie; obniża cenę produktów, nie dostawy.",
+    "create": "Nowy kod rabatowy",
+    "edit": "Edytuj kod rabatowy",
+    "code": "Kod",
+    "codeHint": "Litery, cyfry, - i _. Wielkość liter nie ma znaczenia.",
+    "kind": "Rodzaj",
+    "kinds": {
+      "percent": "Procent od produktów",
+      "amount": "Kwota od produktów",
+      "free_shipping": "Darmowa dostawa"
+    },
+    "percent": "Procent",
+    "amount": "Kwota",
+    "discount": "Rabat",
+    "percentOff": "{{value}}% taniej",
+    "amountOff": "{{amount}} taniej",
+    "minItemsTotal": "Minimalne zamówienie",
+    "minItemsTotalHint": "Wartość produktów. Puste pole: każde zamówienie.",
+    "startsAt": "Ważny od",
+    "endsAt": "Ważny do",
+    "valid": "Ważność",
+    "always": "Zawsze",
+    "usageLimit": "Limit użyć",
+    "usageLimitHint": "Puste pole: bez limitu. Anulowane zamówienia się nie liczą.",
+    "usageLimitPerCustomer": "Limit na klienta",
+    "usageLimitPerCustomerHint": "Liczone po adresie e-mail.",
+    "used": "Użyto",
+    "active": "Aktywny",
+    "deleteConfirm": "Usunąć kod {{code}}? Kodów użytych w zamówieniach nie można usunąć; wyłącz je zamiast tego."
   },
   "refunds": {
     "title": "Zwroty",

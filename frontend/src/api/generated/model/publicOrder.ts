@@ -23,6 +23,10 @@ export interface PublicOrder {
   items: PublicOrderItem[];
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   items_total: string;
+  /** Empty when no code was used. */
+  discount_code: string;
+  /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
+  discount_total: string;
   shipping_method: ShippingChoice | null;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   shipping_total: string;

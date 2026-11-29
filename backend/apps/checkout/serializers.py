@@ -53,6 +53,7 @@ class CheckoutSerializer(serializers.Serializer):
     accept_terms = serializers.BooleanField()
     # Required when the cart has digital products (checked in place_order).
     accept_digital_delivery = serializers.BooleanField(default=False)
+    discount_code = serializers.CharField(max_length=40, required=False, allow_blank=True)
 
     def validate_email(self, value):
         return value.strip().lower()
@@ -70,6 +71,10 @@ class CheckoutSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"buyer_tax_id": "Enter a valid Polish NIP."})
         attrs["buyer_tax_id"] = tax_id
         return attrs
+
+
+class DiscountCodeRequestSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=40)
 
 
 class PaymentRetrySerializer(serializers.Serializer):

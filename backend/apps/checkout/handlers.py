@@ -37,6 +37,11 @@ def send_order_confirmation(event):
         f"{_money(item.unit_price * item.quantity, currency)}"
         for item in order.items.all()
     ]
+    if order.discount_total:
+        lines.append(
+            f"- Discount ({_single_line(order.discount_code)}): "
+            f"-{_money(order.discount_total, currency)}"
+        )
     if order.shipping_method:
         lines.append(
             f"- Shipping ({order.shipping_method_name}): {_money(order.shipping_total, currency)}"

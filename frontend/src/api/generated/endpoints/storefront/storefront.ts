@@ -11,6 +11,7 @@ import type {
   CheckoutOptions,
   CheckoutRequest,
   CheckoutResult,
+  DiscountCodeRequestRequest,
   DownloadLink,
   PatchedCartItemUpdateRequest,
   PaymentRetryRequest,
@@ -258,6 +259,31 @@ export const storefrontStoresCheckoutCreate = async (storeId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(checkoutRequest)
+  }
+);}
+
+
+export const getStorefrontStoresCheckoutDiscountCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/checkout/discount/`
+}
+
+/**
+ * Returns the checkout options with the discount applied. Send the code again with the order; it is checked again then, with the buyer's email.
+ * @summary Check a discount code against the cart
+ */
+export const storefrontStoresCheckoutDiscountCreate = async (storeId: string,
+    discountCodeRequestRequest: DiscountCodeRequestRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<CheckoutOptions> => {
+
+  return orvalFetch<CheckoutOptions>(getStorefrontStoresCheckoutDiscountCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(discountCodeRequestRequest)
   }
 );}
 

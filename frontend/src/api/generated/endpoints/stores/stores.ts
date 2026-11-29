@@ -7,7 +7,10 @@
  */
 import type {
   CheckoutSettings,
+  DiscountCode,
+  DiscountCodeRequest,
   PatchedCheckoutSettingsRequest,
+  PatchedDiscountCodeRequest,
   PatchedShippingMethodRequest,
   PatchedStoreRequest,
   ShippingMethod,
@@ -175,6 +178,104 @@ export const storesCheckoutSettingsPartialUpdate = async (storeId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(patchedCheckoutSettingsRequest)
+  }
+);}
+
+
+export const getStoresDiscountCodesListUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/discount-codes/`
+}
+
+/**
+ * @summary List a store's discount codes
+ */
+export const storesDiscountCodesList = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DiscountCode[]> => {
+
+  return orvalFetch<DiscountCode[]>(getStoresDiscountCodesListUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStoresDiscountCodesCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/discount-codes/`
+}
+
+/**
+ * @summary Add a discount code
+ */
+export const storesDiscountCodesCreate = async (storeId: string,
+    discountCodeRequest: DiscountCodeRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DiscountCode> => {
+
+  return orvalFetch<DiscountCode>(getStoresDiscountCodesCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(discountCodeRequest)
+  }
+);}
+
+
+export const getStoresDiscountCodesPartialUpdateUrl = (storeId: string,
+    discountId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/discount-codes/${discountId}/`
+}
+
+/**
+ * @summary Update a discount code
+ */
+export const storesDiscountCodesPartialUpdate = async (storeId: string,
+    discountId: string,
+    patchedDiscountCodeRequest?: PatchedDiscountCodeRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DiscountCode> => {
+
+  return orvalFetch<DiscountCode>(getStoresDiscountCodesPartialUpdateUrl(storeId,discountId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedDiscountCodeRequest)
+  }
+);}
+
+
+export const getStoresDiscountCodesDestroyUrl = (storeId: string,
+    discountId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/discount-codes/${discountId}/`
+}
+
+/**
+ * @summary Delete a discount code that no order used
+ */
+export const storesDiscountCodesDestroy = async (storeId: string,
+    discountId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+  return orvalFetch<void>(getStoresDiscountCodesDestroyUrl(storeId,discountId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
   }
 );}
 

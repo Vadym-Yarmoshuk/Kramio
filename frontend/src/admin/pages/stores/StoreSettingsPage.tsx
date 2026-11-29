@@ -29,9 +29,10 @@ import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { BRAND_COLOR_EXAMPLE, isHexColor } from '../../../theme/branding';
 import { ColorSwatchInput, FramedArea } from '../../../theme/layout';
 import { moduleStoreSettingsTabs } from '../../../modules/registry';
+import DiscountCodesPanel from './DiscountCodesPanel';
 import ShippingMethodsPanel from './ShippingMethodsPanel';
 
-const CORE_TABS = ['general', 'branding', 'checkout', 'shipping'] as const;
+const CORE_TABS = ['general', 'branding', 'checkout', 'shipping', 'discounts'] as const;
 
 type StoreChange = { kind: 'patch'; body: Partial<Store> } | { kind: 'logo'; file: File } | { kind: 'removeLogo' };
 
@@ -333,6 +334,7 @@ export default function StoreSettingsPage() {
           {tab === 'branding' && <BrandingPanel key={store.updated_at} store={store} editable={editable} />}
           {tab === 'checkout' && <CheckoutPanel store={store} editable={editable} />}
           {tab === 'shipping' && <ShippingMethodsPanel store={store} editable={editable} />}
+          {tab === 'discounts' && <DiscountCodesPanel store={store} editable={editable} />}
           {extraTab && <extraTab.component store={store} editable={editable} />}
         </Stack>
       )}
