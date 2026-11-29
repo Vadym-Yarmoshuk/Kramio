@@ -160,6 +160,7 @@ export * from './shippingChoice.ts';
 export * from './shippingMethod.ts';
 export * from './shippingMethodRequest.ts';
 export * from './shippingOption.ts';
+export * from './shippingWebhookCheck.ts';
 export * from './shippingWebhookReceived.ts';
 export * from './shippingWebhooksCreateBodyOne.ts';
 export * from './shippingWebhooksCreateBodyThree.ts';

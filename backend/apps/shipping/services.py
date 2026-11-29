@@ -263,13 +263,24 @@ def apply_updates(shipment: Shipment, updates: list[TrackingUpdate]) -> bool:
                     )
             except IntegrityError:
                 continue  # already stored: carriers repeat updates
+        fields = ["checked_at"]
+        number = next(
+            (update.tracking_number for update in reversed(updates) if update.tracking_number),
+            "",
+        )[:100]
+        if number and number != shipment.tracking_number:
+            # Carriers that create shipments asynchronously give the number later.
+            shipment.tracking_number = number
+            carrier = get_carrier(shipment.carrier)
+            shipment.tracking_url = (carrier.tracking_url(shipment) if carrier else "")[:500]
+            fields += ["tracking_number", "tracking_url", "updated_at"]
         latest = shipment.events.order_by("-occurred_at", "-created_at").first()
         if latest is None or latest.status == shipment.status:
-            shipment.save(update_fields=("checked_at",))
+            shipment.save(update_fields=fields)
             return False
         old_status = shipment.status
         shipment.status = latest.status
-        shipment.save(update_fields=("status", "checked_at", "updated_at"))
+        shipment.save(update_fields={*fields, "status", "updated_at"})
         _status_event(shipment, old_status)
         _follow_order(order, shipment)
     return True

@@ -5226,6 +5226,49 @@
             }
         },
         "/api/v1/shipping/webhooks/{carrier_code}/": {
+            "get": {
+                "operationId": "shipping_webhooks_retrieve",
+                "description": "Some carriers (InPost) check the webhook address with a GET request.",
+                "summary": "Answer a carrier's address check",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "carrier_code",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shipping"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShippingWebhookCheck"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
             "post": {
                 "operationId": "shipping_webhooks_create",
                 "description": "The carrier's adapter verifies the request. Each update is applied once.",
@@ -12801,7 +12844,7 @@
                     "cancelled"
                 ],
                 "type": "string",
-                "description": "* `pending` - Being created\n* `failed` - Not created\n* `created` - Label ready\n* `in_transit` - In transit\n* `ready_for_pickup` - Ready for pickup\n* `delivered` - Delivered\n* `returned` - Returned to sender\n* `cancelled` - Cancelled"
+                "description": "* `pending` - Being created\n* `failed` - Not created\n* `created` - Created\n* `in_transit` - In transit\n* `ready_for_pickup` - Ready for pickup\n* `delivered` - Delivered\n* `returned` - Returned to sender\n* `cancelled` - Cancelled"
             },
             "ShipmentStatusRequest": {
                 "type": "object",
@@ -13031,6 +13074,17 @@
                     "name",
                     "pickup_point",
                     "price"
+                ]
+            },
+            "ShippingWebhookCheck": {
+                "type": "object",
+                "properties": {
+                    "ok": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "ok"
                 ]
             },
             "ShippingWebhookReceived": {

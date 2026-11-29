@@ -92,8 +92,8 @@ def shipment_data(shipment: Shipment) -> dict:
         "has_label": bool(
             carrier
             and carrier.labels
-            and shipment.reference
             and shipment.status not in (Shipment.Status.PENDING, Shipment.Status.FAILED)
+            and carrier.label_ready(shipment)
         ),
         "manual_status": bool(carrier and carrier.manual_status),
         "events": [
@@ -285,6 +285,19 @@ def pickup_points(request, store_id):
 
 
 @extend_schema(
+    methods=["GET"],
+    responses={
+        200: inline_serializer(
+            name="ShippingWebhookCheck", fields={"ok": serializers.BooleanField()}
+        ),
+        **errors(404),
+    },
+    summary="Answer a carrier's address check",
+    description="Some carriers (InPost) check the webhook address with a GET request.",
+    tags=["shipping"],
+)
+@extend_schema(
+    methods=["POST"],
     request=OpenApiTypes.OBJECT,
     responses={
         200: inline_serializer(
@@ -296,7 +309,7 @@ def pickup_points(request, store_id):
     description="The carrier's adapter verifies the request. Each update is applied once.",
     tags=["shipping"],
 )
-@api_view(["POST"])
+@api_view(["GET", "POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
 @throttle_classes([])  # carriers retry on their own schedule; the adapter guards access
@@ -304,6 +317,8 @@ def carrier_webhook(request, carrier_code):
     carrier = get_carrier(carrier_code)
     if carrier is None:
         return Response({"detail": "Unknown carrier."}, status=status.HTTP_404_NOT_FOUND)
+    if request.method == "GET":
+        return Response({"ok": True})
     try:
         changed = process_webhook(carrier, request._request)
     except InvalidWebhook as exc:
