@@ -114,6 +114,18 @@ class Order(models.Model):
     shipping_method_name = models.CharField(max_length=100, blank=True)
     tax_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     shipping_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    # Discount code used at checkout: a snapshot of the code and the amount taken off the
+    # items. The link counts the code's uses. RESTRICT: a used code cannot be deleted on
+    # its own, but deleting the whole organization (orders and codes together) works.
+    discount = models.ForeignKey(
+        "discounts.DiscountCode",
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    discount_code = models.CharField(max_length=40, blank=True)
+    discount_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     tax_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     invoice_requested = models.BooleanField(default=False)
     buyer_tax_id = models.CharField(max_length=20, blank=True)
@@ -136,7 +148,10 @@ class Order(models.Model):
                 fields=("store", "checkout_idempotency_key"),
                 condition=~models.Q(checkout_idempotency_key=""),
                 name="order_unique_checkout_idempotency_key",
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(discount_total__gte=0), name="order_discount_nonnegative"
+            ),
         ]
 
     @property
@@ -150,7 +165,7 @@ class Order(models.Model):
 
     @property
     def grand_total(self):
-        return self.items_total + self.shipping_total
+        return self.items_total - self.discount_total + self.shipping_total
 
 
 class OrderItem(models.Model):

@@ -34,6 +34,7 @@ from backend.apps.catalog.models import (
 )
 from backend.apps.checkout.models import ShippingMethod
 from backend.apps.digital.models import DigitalAsset, DigitalDelivery
+from backend.apps.discounts.models import DiscountCode
 from backend.apps.extensions.base import extension_configs
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
@@ -62,6 +63,8 @@ ENDPOINTS = (
     Endpoint("store-checkout-settings", ("GET", "PATCH"), ("store_id",)),
     Endpoint("store-shipping-methods", ("GET", "POST"), ("store_id",)),
     Endpoint("store-shipping-method-detail", ("PATCH", "DELETE"), ("store_id", "method_id")),
+    Endpoint("store-discount-codes", ("GET", "POST"), ("store_id",)),
+    Endpoint("store-discount-code-detail", ("PATCH", "DELETE"), ("store_id", "discount_id")),
     Endpoint("product-list-create", ("GET", "POST")),
     Endpoint("product-detail", ("GET", "PATCH", "DELETE"), ("product_id",)),
     Endpoint("product-variants", ("GET", "POST"), ("product_id",)),
@@ -170,6 +173,13 @@ def build_graph(organization, owner, prefix):
     method = ShippingMethod.objects.create(
         store=store, code=f"{prefix}-courier", name="Courier", price=Decimal("15.00")
     )
+    discount = DiscountCode.objects.create(
+        organization=organization,
+        store=store,
+        code=f"{prefix}-TEN".upper(),
+        kind=DiscountCode.Kind.PERCENT,
+        value=Decimal("10"),
+    )
     item = OrderItem.objects.create(
         order=order,
         variant=variant,
@@ -206,6 +216,7 @@ def build_graph(organization, owner, prefix):
         "address_id": address.id,
         "order_id": order.id,
         "method_id": method.id,
+        "discount_id": discount.id,
         "asset_id": asset.id,
         "delivery_id": delivery.id,
     }

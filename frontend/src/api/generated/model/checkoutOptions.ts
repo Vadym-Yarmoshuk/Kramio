@@ -5,6 +5,7 @@
  * Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie and the organization selected on the server; storefront endpoints are public.
  * OpenAPI spec version: 1.0.0
  */
+import type { AppliedDiscount } from './appliedDiscount.ts';
 import type { PaymentOption } from './paymentOption.ts';
 import type { ShippingOption } from './shippingOption.ts';
 
@@ -13,6 +14,10 @@ export interface CheckoutOptions {
   checkout_available: boolean;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   items_total: string;
+  /** The applied discount code, if any. */
+  discount: AppliedDiscount | null;
+  /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
+  discount_total: string;
   requires_shipping: boolean;
   has_digital_items: boolean;
   shipping_countries: string[];

@@ -187,6 +187,14 @@ export default function OrderDetailPage() {
                   </TableBody>
                 </Table>
                 <Stack spacing={0.5} sx={{ mt: 2, ml: 'auto', maxWidth: 320 }}>
+                  {Number(order.discount_total) > 0 && (
+                    <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+                      <Typography variant="hint">
+                        {t('orders.discount')} ({order.discount_code})
+                      </Typography>
+                      <Typography>−{formatMoney(order.discount_total, order.currency)}</Typography>
+                    </Stack>
+                  )}
                   {order.source === 'checkout' && (
                     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
                       <Typography variant="hint">

@@ -164,6 +164,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "shipping_method",
             "shipping_method_name",
             "shipping_total",
+            "discount_code",
+            "discount_total",
             "tax_total",
             "total",
             "invoice_requested",

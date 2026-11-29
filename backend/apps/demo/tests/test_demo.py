@@ -11,6 +11,7 @@ from backend.apps.catalog.models import Product, ProductImage
 from backend.apps.demo.mail import DemoSafeEmailBackend, allowed
 from backend.apps.demo.services import demo_account, reset_demo
 from backend.apps.digital.models import DigitalAsset, DigitalDelivery
+from backend.apps.discounts.models import DiscountCode
 from backend.apps.identity.models import ExternalIdentity
 from backend.apps.orders.models import Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
@@ -36,6 +37,14 @@ class SeedTests(TestCase):
         self.assertEqual(products.count(), 14)
         self.assertEqual(ProductImage.objects.filter(organization=organization).count(), 14)
         self.assertEqual(DigitalAsset.objects.filter(organization=organization).count(), 2)
+        self.assertEqual(
+            set(
+                DiscountCode.objects.filter(organization=organization).values_list(
+                    "code", flat=True
+                )
+            ),
+            {"WELCOME10", "FREESHIP"},
+        )
         self.assertEqual(upload.call_count, 16)  # 14 images + 2 PDFs
 
         orders = Order.objects.filter(organization=organization)

@@ -19,11 +19,13 @@ from backend.apps.checkout.schemas import (
 )
 from backend.apps.checkout.serializers import (
     CheckoutSerializer,
+    DiscountCodeRequestSerializer,
     PaymentRetrySerializer,
     PaymentSimulationSerializer,
 )
 from backend.apps.checkout.services import (
     CheckoutError,
+    apply_discount_to_cart,
     check_order_access,
     order_access_token,
     place_order,
@@ -79,6 +81,8 @@ def public_order_data(order):
             for item in items
         ],
         "items_total": str(order.items_total),
+        "discount_code": order.discount_code,
+        "discount_total": str(order.discount_total),
         "shipping_method": (
             {"code": order.shipping_method, "name": order.shipping_method_name}
             if order.shipping_method
@@ -120,6 +124,34 @@ def checkout_options(request, store_id):
     if cart is not None and cart.status != Cart.Status.ACTIVE:
         cart = None
     return JsonResponse(quote(store, cart))
+
+
+# A stranger could try many codes: limited like other sensitive storefront actions.
+@rate_limit("sensitive")
+@extend_schema(
+    request=DiscountCodeRequestSerializer,
+    responses={200: CheckoutOptionsSerializer, **errors(400, 403, 404, 409, 429)},
+    summary="Check a discount code against the cart",
+    description="Returns the checkout options with the discount applied. Send the code again "
+    "with the order; it is checked again then, with the buyer's email.",
+    tags=["storefront"],
+)
+@storefront_api(["POST"])
+def checkout_discount(request, store_id):
+    store = _store_or_404(store_id)
+    if store is None:
+        return JsonResponse({"detail": "Store not found."}, status=404)
+    serializer = DiscountCodeRequestSerializer(data=_json_body(request) or {})
+    if not serializer.is_valid():
+        return JsonResponse(serializer.errors, status=400)
+    cart = _cart_from_cookie(request, store)
+    if cart is not None and cart.status != Cart.Status.ACTIVE:
+        cart = None
+    try:
+        discount = apply_discount_to_cart(store, cart, serializer.validated_data["code"])
+    except CheckoutError as exc:
+        return JsonResponse(exc.as_dict(), status=exc.status)
+    return JsonResponse(quote(store, cart, discount))
 
 
 @rate_limit("checkout")

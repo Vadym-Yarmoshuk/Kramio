@@ -101,6 +101,24 @@ class PanelApiTests(TestCase):
             data["top_products"][0], {"product_name": "Kubek", "quantity": 3, "revenue": "30.00"}
         )
 
+    def test_stats_subtract_order_discounts(self):
+        self.make_order(
+            self.alice,
+            quantity=2,
+            shipping_total=Decimal("5.00"),
+            discount_code="TEN",
+            discount_total=Decimal("3.00"),
+        )
+
+        response = self.client.get(
+            "/api/v1/orders/stats/", {"store_id": str(self.store.id), "days": 7}
+        )
+
+        self.assertEqual(response.data["current"]["revenue"], "22.00")
+        self.assertEqual(response.data["series"][-1]["revenue"], "22.00")
+        # Product revenue stays at item prices (before order discounts).
+        self.assertEqual(response.data["top_products"][0]["revenue"], "20.00")
+
     def test_stats_reject_a_store_of_another_organization(self):
         foreign = Store.objects.create(organization=self.other_org, name="X", slug="x")
         response = self.client.get("/api/v1/orders/stats/", {"store_id": str(foreign.id)})

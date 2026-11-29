@@ -5,6 +5,7 @@ from backend.apps.checkout.settings_api import (
     store_shipping_method_detail,
     store_shipping_methods,
 )
+from backend.apps.discounts.api import store_discount_code_detail, store_discount_codes
 from backend.apps.stores.api import store_detail, store_logo, stores
 
 urlpatterns = [
@@ -25,5 +26,15 @@ urlpatterns = [
         "<uuid:store_id>/shipping-methods/<uuid:method_id>/",
         store_shipping_method_detail,
         name="store-shipping-method-detail",
+    ),
+    path(
+        "<uuid:store_id>/discount-codes/",
+        store_discount_codes,
+        name="store-discount-codes",
+    ),
+    path(
+        "<uuid:store_id>/discount-codes/<uuid:discount_id>/",
+        store_discount_code_detail,
+        name="store-discount-code-detail",
     ),
 ]

@@ -36,6 +36,10 @@ export interface Order {
   shipping_method_name: string;
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   shipping_total: string;
+  /** @maxLength 40 */
+  discount_code: string;
+  /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
+  discount_total: string;
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   tax_total: string;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */

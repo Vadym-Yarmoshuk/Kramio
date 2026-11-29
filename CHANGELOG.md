@@ -52,6 +52,15 @@ All notable changes to the Kramio Core. The format follows
   `1.2` and `latest` with provenance and a build attestation, and a GitHub Release with the
   CHANGELOG section and the SBOM. `scripts/release_notes.py` checks that the tag, the
   project versions and the CHANGELOG agree. Guide: `docs/guides/releasing.md`.
+- Discount codes per store (`backend/apps/discounts`): percent or amount off the products,
+  or free delivery; minimum order, start and end dates, a total limit and a limit per
+  customer email. One code per order. The order keeps the code and the amount
+  (`discount_code`, `discount_total`); totals, VAT, the payment, emails and sales
+  statistics include it. Uses are orders that are not cancelled, checked under a row lock,
+  so an expired unpaid order gives its use back. Panel: a Discount codes tab in the store
+  settings; storefront: a code field in the checkout summary
+  (`POST /api/v1/storefront/stores/{id}/checkout/discount/`, rate limited). Used codes
+  cannot be deleted, only turned off. The demo has `WELCOME10` and `FREESHIP`.
 - Storefront SEO: Django serves store pages with title, description, canonical URL, Open
   Graph tags and JSON-LD (`Product` with offers), so search engines and link previews see
   products without running the app; `noindex` for checkout and order pages; `robots.txt`

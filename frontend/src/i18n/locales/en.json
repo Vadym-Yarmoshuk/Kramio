@@ -208,7 +208,8 @@
       "cancelled": "Cancel this order? Reserved stock goes back to the warehouse and a pending payment is cancelled.",
       "refunded": "Mark this order as refunded? Return the money to the customer outside the platform first."
     },
-    "digitalConsent": "Consent to immediate digital delivery: {{date}}"
+    "digitalConsent": "Consent to immediate digital delivery: {{date}}",
+    "discount": "Discount"
   },
   "products": {
     "title": "Products",
@@ -377,7 +378,13 @@
     "placeOrder": "Order with obligation to pay {{total}}",
     "placing": "Placing the order…",
     "unavailable": "Checkout works only for stores priced in the checkout currency. This store uses {{currency}}.",
-    "acceptDigitalDelivery": "I ask for immediate delivery of the digital products and acknowledge that I lose my right of withdrawal for them once the delivery starts."
+    "acceptDigitalDelivery": "I ask for immediate delivery of the digital products and acknowledge that I lose my right of withdrawal for them once the delivery starts.",
+    "discount": {
+      "label": "Discount code",
+      "apply": "Apply",
+      "remove": "Remove code {{code}}",
+      "line": "Discount"
+    }
   },
   "guestOrder": {
     "thanks": "Thank you for your order",
@@ -406,7 +413,8 @@
       "general": "General",
       "branding": "Branding",
       "checkout": "Checkout and payments",
-      "shipping": "Delivery methods"
+      "shipping": "Delivery methods",
+      "discounts": "Discount codes"
     }
   },
   "branding": {
@@ -454,6 +462,37 @@
     "freeFromHint": "Order value that makes delivery free. Leave empty to always charge.",
     "active": "Active",
     "deleteConfirm": "Delete {{name}}? Existing orders keep its name."
+  },
+  "discounts": {
+    "hint": "Buyers enter a code at checkout. One code per order; it lowers the products, not the delivery.",
+    "create": "New discount code",
+    "edit": "Edit discount code",
+    "code": "Code",
+    "codeHint": "Letters, digits, - and _. Buyers can type it in any case.",
+    "kind": "Type",
+    "kinds": {
+      "percent": "Percent off products",
+      "amount": "Amount off products",
+      "free_shipping": "Free delivery"
+    },
+    "percent": "Percent",
+    "amount": "Amount",
+    "discount": "Discount",
+    "percentOff": "{{value}}% off",
+    "amountOff": "{{amount}} off",
+    "minItemsTotal": "Minimum order",
+    "minItemsTotalHint": "Value of the products. Leave empty for any order.",
+    "startsAt": "Valid from",
+    "endsAt": "Valid until",
+    "valid": "Valid",
+    "always": "Always",
+    "usageLimit": "Total uses",
+    "usageLimitHint": "Empty: no limit. Cancelled orders do not count.",
+    "usageLimitPerCustomer": "Uses per customer",
+    "usageLimitPerCustomerHint": "Counted by email address.",
+    "used": "Used",
+    "active": "Active",
+    "deleteConfirm": "Delete the code {{code}}? Codes that orders used cannot be deleted; turn them off instead."
   },
   "refunds": {
     "title": "Refunds",

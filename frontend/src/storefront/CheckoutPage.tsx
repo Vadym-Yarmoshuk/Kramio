@@ -32,6 +32,7 @@ import { SidePanel } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { type CheckoutOptions, type GuestOrder, resetCart, storefrontBase, useCart } from './api';
 import { useStoreTitle } from './useStoreTitle';
+import DiscountCodeForm from './DiscountCodeForm';
 
 const emptyAddress = { company: '', line1: '', line2: '', postal_code: '', city: '', country_code: 'PL' };
 
@@ -56,10 +57,12 @@ export default function CheckoutPage() {
   const [acceptDigital, setAcceptDigital] = React.useState(false);
   const [error, setError] = React.useState('');
   const [busy, setBusy] = React.useState(false);
+  // Options with a discount code applied (checked by the server), or null without a code.
+  const [discounted, setDiscounted] = React.useState<CheckoutOptions | null>(null);
   // One key per checkout attempt: a double click or a lost response cannot create two orders.
   const idempotencyKey = React.useRef(crypto.randomUUID());
 
-  const options = optionsQuery.data;
+  const options = discounted ?? optionsQuery.data;
   const cart = cartQuery.data;
   React.useEffect(() => {
     if (!options) return;
@@ -77,7 +80,8 @@ export default function CheckoutPage() {
   }
 
   const shipping = options.requires_shipping ? options.shipping_methods.find((method) => method.code === shippingMethod) : undefined;
-  const total = Number(options.items_total) + Number(shipping?.cost ?? 0);
+  const discount = options.discount;
+  const total = Number(options.items_total) - Number(options.discount_total) + Number(shipping?.cost ?? 0);
   const currency = options.currency;
   const needsAddress = options.requires_shipping || invoice.requested;
   const steps = [t('checkout.steps.details'), t('checkout.steps.delivery'), t('checkout.steps.review')];
@@ -110,6 +114,7 @@ export default function CheckoutPage() {
           buyer_tax_id: invoice.requested ? invoice.taxId : '',
           accept_terms: acceptTerms,
           accept_digital_delivery: options.has_digital_items && acceptDigital,
+          discount_code: discount?.code ?? '',
         },
       });
       resetCart(queryClient, storeId);
@@ -146,6 +151,12 @@ export default function CheckoutPage() {
             <Typography sx={{ fontWeight: 'medium' }}>{formatMoney(item.line_total, item.currency)}</Typography>
           </ListItem>
         ))}
+        {discount && Number(options.discount_total) > 0 && (
+          <ListItem sx={{ py: 1, px: 0 }}>
+            <ListItemText primary={t('checkout.discount.line')} secondary={discount.code} />
+            <Typography sx={{ fontWeight: 'medium' }}>−{formatMoney(options.discount_total, currency)}</Typography>
+          </ListItem>
+        )}
         {shipping && (
           <ListItem sx={{ py: 1, px: 0 }}>
             <ListItemText primary={t('checkout.delivery')} secondary={shippingName(shipping.code, shipping.name)} />
@@ -153,6 +164,9 @@ export default function CheckoutPage() {
           </ListItem>
         )}
       </List>
+      <Box sx={{ mt: 1, mb: 1.5 }}>
+        <DiscountCodeForm storeId={storeId} applied={discount} onApplied={setDiscounted} />
+      </Box>
       <Typography variant="caption">
         {t('checkout.vatNote', { rate: Number(options.vat_rate_percent) })}
       </Typography>

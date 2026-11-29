@@ -19,20 +19,24 @@ from backend.apps.tenancy.context import current_tenant
 from backend.apps.tenancy.permissions import TenantMember
 
 # Draft orders are not sales yet; cancelled orders never became sales.
+# Revenue = items - discounts + shipping (what buyers pay). Top products use item prices
+# before order discounts.
 EXCLUDED_STATUSES = (Order.Status.DRAFT, Order.Status.CANCELLED)
 MONEY = DecimalField(max_digits=14, decimal_places=2)
 ZERO = Decimal("0.00")
+# Amounts on the order itself, added to the sum of the order lines.
+ORDER_LEVEL_AMOUNT = F("shipping_total") - F("discount_total")
 
 
 def _totals(orders):
     items = OrderItem.objects.filter(order__in=orders).aggregate(
         revenue=Coalesce(Sum(F("quantity") * F("unit_price"), output_field=MONEY), ZERO)
     )
-    shipping = orders.aggregate(
-        shipping=Coalesce(Sum("shipping_total", output_field=MONEY), ZERO), count=Count("id")
+    order_level = orders.aggregate(
+        amount=Coalesce(Sum(ORDER_LEVEL_AMOUNT, output_field=MONEY), ZERO), count=Count("id")
     )
-    revenue = items["revenue"] + shipping["shipping"]
-    count = shipping["count"]
+    revenue = items["revenue"] + order_level["amount"]
+    count = order_level["count"]
     return {
         "orders": count,
         "revenue": str(revenue),
@@ -111,13 +115,13 @@ def order_stats(request):
         row["day"]: row
         for row in current.annotate(day=TruncDate("created_at"))
         .values("day")
-        .annotate(count=Count("id"), shipping=Sum("shipping_total", output_field=MONEY))
+        .annotate(count=Count("id"), order_level=Sum(ORDER_LEVEL_AMOUNT, output_field=MONEY))
     }
     series = []
     for offset in range(days):
         day = start + timedelta(days=offset)
         orders_row = order_days.get(day, {})
-        revenue = item_days.get(day, ZERO) + (orders_row.get("shipping") or ZERO)
+        revenue = item_days.get(day, ZERO) + (orders_row.get("order_level") or ZERO)
         series.append(
             {"date": day.isoformat(), "orders": orders_row.get("count", 0), "revenue": str(revenue)}
         )

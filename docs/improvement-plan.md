@@ -134,7 +134,7 @@ Po zmianie strona podaje tylko rolę elementu:
 
 | # | Ulepszenie | Po co | Core/Pro | Rozmiar |
 |---|---|---|---|---|
-| U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM — **Core ukończony 28.11.2026**, Pro w następnym kroku | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
+| U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM — **ukończony 29.11.2026** (Core i Pro) | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
 | U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG — **ukończony 28.11.2026** | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
 | U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
 | U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
@@ -193,10 +193,13 @@ Po zmianie strona podaje tylko rolę elementu:
   budowaniu i usunięcie `pip`. Przy okazji z obrazu zniknął cache uv (148 MB) i warstwa
   `chown -R` (196 MB). W obrazie prod kod i pakiety należą do roota, a aplikacja zapisuje
   tylko `staticfiles/` i `media/`.
-- **Część Pro (następny krok):** CI w repozytorium Pro buduje `kramio-pro-backend`
-  (na bazie obrazu Core z GHCR, bez checkoutu Core) i obraz Caddy z frontendem. Serwer
-  pobiera obrazy z prywatnego GHCR (token `read:packages`). Wymaga obrazu Core w GHCR, więc
-  po scaleniu tego kroku.
+- **Część Pro (ukończona 29.11.2026):** CI w Pro buduje `kramio-pro-backend` (na obrazie
+  Core `sha-<commit>` z `deploy/core-ref`), `kramio-pro-web` (Caddy z frontendem tego
+  samego commitu Core) i `kramio-pro-db-backup`, ze skanem Trivy i SBOM, do prywatnego
+  GHCR. Serwer tylko pobiera obrazy (`KRAMIO_VERSION`, token `read:packages`) i nie
+  potrzebuje repozytorium Core; `compose.build.yaml` buduje na serwerze (demo). Skan
+  wymusił: Caddy 2.11.9 przebudowany z `golang.org/x/net` 0.62.0, obraz kopii na Alpine
+  z samym klientem PostgreSQL (297 MB zamiast 689 MB). Dependabot w Pro.
 - **Pierwsze wydanie `v1.0.0`:** decyzja właściciela (zmiana wersji z 0.1.0, data
   w CHANGELOG, tag).
 
@@ -206,13 +209,37 @@ Po zmianie strona podaje tylko rolę elementu:
 
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
-| U3.1 | **Kody rabatowe i promocje:** procent, kwota, darmowa dostawa, limity użyć, daty (z Roadmap v2) | Core | M |
+| U3.1 | **Kody rabatowe i promocje:** procent, kwota, darmowa dostawa, limity użyć, daty (z Roadmap v2) — **kody ukończone 29.11.2026** | Core | M |
 | U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) | Core | S |
 | U3.3 | **Faktury PDF** z numeracją per sklep | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
 | U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki | Pro | L |
 | U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
+
+**Wynik U3.1 (29.11.2026):**
+
+- Aplikacja `discounts`: kod na sklep (wielkość liter bez znaczenia), rodzaje: procent od
+  produktów, kwota od produktów (najwyżej wartość produktów), darmowa dostawa. Opcje:
+  minimalna wartość produktów, daty od–do, limit wszystkich użyć, limit na klienta (po
+  e-mailu), włączony/wyłączony. Jeden kod na zamówienie.
+- Zamówienie zapisuje kopię kodu i kwotę (`discount_code`, `discount_total`, migracja
+  `orders.0010`). Suma = produkty − rabat + dostawa; od tej sumy liczony jest VAT,
+  płatność (także Stripe w Pro, bez zmian w Pro), e-mail i przychód w statystykach.
+  Próg darmowej dostawy liczy wartość produktów po rabacie.
+- Użycia = zamówienia z kodem bez anulowanych, sprawdzane pod blokadą wiersza kodu. Nieopłacone
+  zamówienie, które wygaśnie, oddaje użycie. Użytego kodu nie można usunąć (RESTRICT),
+  tylko wyłączyć; usunięcie całej organizacji działa.
+- Sklep: pole kodu w podsumowaniu checkoutu, `POST …/checkout/discount/` (limit
+  `sensitive`), jeden komunikat dla nieznanego, wyłączonego i nieważnego kodu (bez
+  podpowiedzi przy zgadywaniu). Kod jest sprawdzany jeszcze raz przy zamówieniu, z e-mailem.
+- Panel: zakładka „Kody rabatowe” w ustawieniach sklepu (uprawnienie `manageStores`),
+  licznik użyć „1 / 100”. Rabat widoczny w zamówieniu w panelu i na stronie zamówienia.
+- Demo: `WELCOME10` (10%) i `FREESHIP` (darmowa dostawa od 100 zł).
+- Testy: 22 nowe w backendzie (zabezpieczenia sprawdzone 6 mutacjami: sklep, daty,
+  aktywność, limit, limit na klienta, anulowane), test e2e (panel → sklep → zamówienie).
+- Na później: rabaty na wybrane produkty lub kategorie, automatyczne promocje bez kodu,
+  kilka kodów w jednym zamówieniu, kody jednorazowe generowane seriami.
 
 ### Klient i sklep
 

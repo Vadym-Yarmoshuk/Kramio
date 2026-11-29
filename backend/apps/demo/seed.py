@@ -37,6 +37,7 @@ from backend.apps.catalog.renditions import make_renditions, storage_keys
 from backend.apps.checkout.store_settings import checkout_settings
 from backend.apps.digital.models import DigitalAsset
 from backend.apps.digital.services import grant_for_order
+from backend.apps.discounts.models import DiscountCode
 from backend.apps.orders.models import Customer, Order, OrderItem, OrderStatusHistory
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.payments.models import Payment
@@ -314,6 +315,13 @@ def remove_organization(organization: Organization) -> int:
 # --- Creating it ---------------------------------------------------------------------
 
 
+# Codes visitors can try at checkout: (code, kind, value, minimum items total).
+DISCOUNT_CODES = (
+    ("WELCOME10", "percent", "10", None),
+    ("FREESHIP", "free_shipping", "0", "100.00"),
+)
+
+
 def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
     rng = rng or random.Random(42)
     organization = Organization.objects.create(name="Kramio Demo", slug=slug, status="active")
@@ -328,6 +336,15 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
         tagline="Fresh specialty coffee, roasted every Monday in Warsaw.",
     )
     checkout_settings(store)  # default shipping methods and checkout rules
+    for code, kind, value, min_total in DISCOUNT_CODES:
+        DiscountCode.objects.create(
+            organization=organization,
+            store=store,
+            code=code,
+            kind=kind,
+            value=Decimal(value),
+            min_items_total=Decimal(min_total) if min_total else None,
+        )
     warehouse = Warehouse.objects.create(organization=organization, name="Warsaw", slug="warsaw")
 
     categories: dict[str, Category] = {}
