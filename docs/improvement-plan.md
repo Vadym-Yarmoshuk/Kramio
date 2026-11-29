@@ -360,7 +360,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
 | U3.8 | **SEO sklepu:** Django wstawia tytuł, opis, Open Graph i JSON-LD `Product` do HTML strony produktu; `sitemap.xml`, `robots.txt` — **ukończony 28.11.2026** | Core | M |
-| U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **U3.9a ukończony 29.11.2026** (logowanie, historia, checkout); U3.9b (adresy, koszyk na koncie) następny | Core | L |
+| U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **ukończony 29.11.2026** (U3.9a: logowanie, historia, checkout; U3.9b: adresy, koszyk na koncie) | Core | L |
 | U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie | Core | M |
 | U3.11 | **Opinie o produktach** z moderacją | Core | M |
 | U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) | Pro | L |
@@ -368,6 +368,22 @@ Po zmianie strona podaje tylko rolę elementu:
 Uwaga do U3.8: sklep to aplikacja SPA. Wyszukiwarki i podglądy linków (Facebook, Slack)
 nie widzą danych produktu bez tej zmiany. Wstawienie metadanych przez Django jest tańsze
 niż pełny SSR i wystarczy dla większości sklepów.
+
+**Wynik U3.9b — adresy i koszyk na koncie (29.11.2026):**
+
+- Zapisane adresy (`BuyerAddress`) osobno dla każdej organizacji, jak zamówienia: najwyżej
+  20, jeden domyślny, bez duplikatów. Strona „Moje konto”: lista, domyślny, usuwanie,
+  dodawanie. Checkout: wybór zapisanego adresu (domyślny wypełnia pola i telefon) oraz
+  „Zapisz ten adres na moim koncie” (zapis po złożeniu zamówienia).
+- Koszyk na koncie (`Cart.buyer_account`): koszyk zalogowanego kupującego należy do konta
+  i wraca na innym urządzeniu. Koszyk gościa z przeglądarki łączy się z koszykiem konta
+  przy logowaniu (ilości się sumują). Po wylogowaniu przeglądarka pokazuje pusty koszyk,
+  a drugi kupujący w tej samej przeglądarce nie dostaje koszyka pierwszego.
+- Testy: 12 nowych w backendzie (zabezpieczenia sprawdzone mutacjami: koszyk po
+  wylogowaniu, koszyk innego kupującego, adresy innego kupującego, adresy innej
+  organizacji) i test e2e (koszyk po wylogowaniu i ponownym logowaniu, zapis adresu,
+  wypełniony checkout).
+- Wdrożenie Pro: realm kupujących w `deploy/keycloak` (Kramio-pro PR #13).
 
 **Wynik U3.9a — konta kupujących (29.11.2026):**
 
@@ -389,7 +405,7 @@ niż pełny SSR i wystarczy dla większości sklepów.
 - Testy: 13 w backendzie (zabezpieczenia sprawdzone mutacjami: weryfikacja e-maila, sklep,
   `state`, ścieżka powrotu, nowy klucz sesji) i test e2e (zamówienie gościa → logowanie
   w Keycloak → historia → zamówienie z kontem → wylogowanie).
-- **U3.9b (następny krok):** zapisane adresy, koszyk na koncie (łączony przy logowaniu).
+- **U3.9b:** zapisane adresy, koszyk na koncie — wynik powyżej.
 
 **Wynik U3.8 (28.11.2026):**
 

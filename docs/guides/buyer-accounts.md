@@ -18,8 +18,15 @@ and the checkout fills in their name and email.
   while signed in and, when Keycloak has verified the email, the orders placed earlier as
   a guest with the same email. Each order opens its order status page.
 - **Sign-out** ends the storefront session and the Keycloak session.
-
-Saved addresses and a cart kept on the account are the next step (U3.9b).
+- **Saved addresses** (My account → Saved addresses, or "Save this address in my account"
+  at checkout): kept per organization, like the orders, at most 20. The default address
+  (the first one, or the one chosen) fills the checkout; the buyer can pick another saved
+  address or type a new one. The same address is not saved twice.
+- **The cart follows the account.** A cart filled while signed in belongs to the account
+  and comes back on another device after sign-in. A guest cart in the browser joins the
+  account's cart at sign-in (quantities add up). After sign-out the browser shows an empty
+  cart: the next person on a shared computer never sees the account's cart, and a second
+  buyer signing in on the same browser does not get it either.
 
 ## Security
 

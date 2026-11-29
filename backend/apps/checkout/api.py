@@ -1,4 +1,3 @@
-import hashlib
 import uuid
 
 from django.conf import settings
@@ -10,7 +9,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from backend.apps.buyers.oidc import current_buyer
-from backend.apps.carts.api import _cookie_name, _json_body, _store_or_404
+from backend.apps.buyers.services import AddressError, save_address
+from backend.apps.carts.api import _cookie_name, _json_body, _store_or_404, checkout_cart
 from backend.apps.carts.models import Cart
 from backend.apps.checkout import config
 from backend.apps.checkout.schemas import (
@@ -61,12 +61,9 @@ from backend.apps.tenancy.permissions import TenantMember, allows
 
 
 def _cart_from_cookie(request, store):
-    """The guest's cart in any status (a converted cart is needed for safe replays)."""
-    raw_token = request.COOKIES.get(_cookie_name(store.id))
-    if not raw_token:
-        return None
-    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-    return Cart.objects.filter(store=store, guest_token_hash=token_hash).first()
+    """The cart to check out: the signed-in buyer's or the guest's (any status, so a
+    replayed checkout finds the cart it converted)."""
+    return checkout_cart(request, store)
 
 
 def public_order_data(order):
@@ -229,6 +226,13 @@ def checkout(request, store_id):
         )
     except CheckoutError as exc:
         return JsonResponse(exc.as_dict(), status=exc.status)
+
+    address = order.shipping_address or order.billing_address
+    if created and data["buyer_account"] and data.get("save_address") and address:
+        try:
+            save_address(data["buyer_account"], store.organization_id, address)
+        except AddressError:
+            pass  # the limit is reached: the order matters, the saved address does not
 
     order = _load_order(order.pk)
     response = JsonResponse(

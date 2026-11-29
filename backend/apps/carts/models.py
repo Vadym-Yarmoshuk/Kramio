@@ -19,6 +19,15 @@ class Cart(models.Model):
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="carts")
     store = models.ForeignKey(Store, on_delete=models.CASCADE, related_name="carts")
     guest_token_hash = models.CharField(max_length=64, unique=True)
+    # The signed-in buyer's cart: it follows the account to other devices and is never
+    # shown to a guest (for example after sign-out on a shared computer).
+    buyer_account = models.ForeignKey(
+        "buyers.BuyerAccount",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="carts",
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     expires_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)

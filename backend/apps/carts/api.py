@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema
 
+from backend.apps.buyers.oidc import current_buyer
 from backend.apps.carts.models import Cart, CartItem
 from backend.apps.carts.schemas import (
     CartItemAddSerializer,
@@ -34,17 +35,75 @@ def _cookie_name(store_id):
     return f"commerce_cart_{store_id.hex}"
 
 
-def _cart_for_request(request, store, create=False):
+def cookie_cart(request, store):
+    """The cart of this browser's cookie, in any status (or None)."""
     raw_token = request.COOKIES.get(_cookie_name(store.id))
-    if raw_token:
-        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-        cart = Cart.objects.filter(store=store, guest_token_hash=token_hash).first()
-        if cart:
-            if cart.status == Cart.Status.ACTIVE and cart.expires_at > timezone.now():
-                return cart, None
-            if cart.status == Cart.Status.ACTIVE:
-                cart.status = Cart.Status.EXPIRED
-                cart.save(update_fields=("status", "updated_at"))
+    if not raw_token:
+        return None
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    return Cart.objects.filter(store=store, guest_token_hash=token_hash).first()
+
+
+def _alive(cart):
+    """Active and not expired; an active cart past its time is marked expired."""
+    if cart.status == Cart.Status.ACTIVE and cart.expires_at > timezone.now():
+        return True
+    if cart.status == Cart.Status.ACTIVE:
+        cart.status = Cart.Status.EXPIRED
+        cart.save(update_fields=("status", "updated_at"))
+    return False
+
+
+def _merge(source, target):
+    """Move the guest cart's lines into the account's cart; the guest cart ends."""
+    with transaction.atomic():
+        source = Cart.objects.select_for_update().get(pk=source.pk)
+        if source.status != Cart.Status.ACTIVE:
+            return  # merged by a parallel request
+        for item in source.items.all():
+            line, created = CartItem.objects.get_or_create(
+                cart=target, variant=item.variant, defaults={"quantity": item.quantity}
+            )
+            if not created:
+                line.quantity = min(9999, line.quantity + item.quantity)
+                line.save(update_fields=("quantity", "updated_at"))
+        source.status = Cart.Status.EXPIRED
+        source.save(update_fields=("status", "updated_at"))
+        _refresh(target)
+
+
+def _cart_for_request(request, store, create=False):
+    """The cart to use: the signed-in buyer's (a guest cart from this browser joins it) or
+    the guest's own. A guest never gets a cart that belongs to an account."""
+    buyer = current_buyer(request)
+    guest = cookie_cart(request, store)
+    if guest is not None and not _alive(guest):
+        guest = None
+    if buyer is None:
+        if guest is not None and guest.buyer_account_id is None:
+            return guest, None
+    else:
+        if guest is not None and guest.buyer_account_id not in (None, buyer.id):
+            guest = None
+        account_cart = (
+            Cart.objects.filter(
+                store=store,
+                buyer_account=buyer,
+                status=Cart.Status.ACTIVE,
+                expires_at__gt=timezone.now(),
+            )
+            .order_by("-updated_at")
+            .first()
+        )
+        if account_cart is None and guest is not None:
+            Cart.objects.filter(pk=guest.pk, buyer_account__isnull=True).update(buyer_account=buyer)
+            guest.refresh_from_db()
+            if guest.buyer_account_id == buyer.id:
+                return guest, None
+        elif account_cart is not None:
+            if guest is not None and guest.pk != account_cart.pk:
+                _merge(guest, account_cart)
+            return account_cart, None
     if not create:
         return None, None
 
@@ -54,9 +113,23 @@ def _cart_for_request(request, store, create=False):
         organization=store.organization,
         store=store,
         guest_token_hash=token_hash,
+        buyer_account=buyer,
         expires_at=timezone.now() + timedelta(days=30),
     )
     return cart, raw_token
+
+
+def checkout_cart(request, store):
+    """The cart for checkout: the usable cart, or for a replayed checkout the cart this
+    browser just converted (never another buyer's)."""
+    cart, _ = _cart_for_request(request, store)
+    if cart is not None:
+        return cart
+    cart = cookie_cart(request, store)
+    buyer = current_buyer(request)
+    if cart is not None and cart.buyer_account_id in (None, buyer.id if buyer else None):
+        return cart
+    return None
 
 
 def _set_cart_cookie(response, store, token):

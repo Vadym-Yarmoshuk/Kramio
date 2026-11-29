@@ -663,6 +663,14 @@
     "orderLine": "Zamówienie {{number}}, {{date}}",
     "scope": "Ten sklep widzi tylko zamówienia złożone u niego. Logowanie działa też w innych sklepach tej platformy.",
     "haveAccount": "Masz konto?",
-    "signedInAs": "Zalogowano jako {{email}}."
+    "signedInAs": "Zalogowano jako {{email}}.",
+    "addresses": "Zapisane adresy",
+    "noAddresses": "Brak zapisanych adresów.",
+    "default": "Domyślny",
+    "makeDefault": "Ustaw jako domyślny",
+    "addAddress": "Dodaj adres",
+    "savedAddress": "Zapisany adres",
+    "newAddress": "Nowy adres",
+    "saveAddress": "Zapisz ten adres na moim koncie"
   }
 }

@@ -40,4 +40,5 @@ export interface CheckoutRequest {
   discount_code?: string;
   /** @maxLength 64 */
   pickup_point_id?: string;
+  save_address?: boolean;
 }

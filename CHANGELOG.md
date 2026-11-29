@@ -67,6 +67,11 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Saved addresses and a cart on the buyer account (plan U3.9b): addresses per
+  organization (at most 20, a default one, no duplicates) on the account page and at
+  checkout ("Save this address in my account", a saved-address picker); the cart of a
+  signed-in buyer belongs to the account, follows it to other devices and takes in the
+  browser's guest cart at sign-in; after sign-out the browser never shows it.
 - Buyer accounts (plan U3.9a, `backend/apps/buyers`): sign-up and sign-in in the
   storefront through a separate Keycloak realm (`kramio-buyers`, email verification,
   password reset); buyers are not Django users and never reach the panel. One sign-in for
