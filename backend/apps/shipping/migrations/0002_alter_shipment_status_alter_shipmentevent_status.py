@@ -4,20 +4,44 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('shipping', '0001_initial'),
+        ("shipping", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='shipment',
-            name='status',
-            field=models.CharField(choices=[('pending', 'Being created'), ('failed', 'Not created'), ('created', 'Created'), ('in_transit', 'In transit'), ('ready_for_pickup', 'Ready for pickup'), ('delivered', 'Delivered'), ('returned', 'Returned to sender'), ('cancelled', 'Cancelled')], default='pending', max_length=20),
+            model_name="shipment",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("pending", "Being created"),
+                    ("failed", "Not created"),
+                    ("created", "Created"),
+                    ("in_transit", "In transit"),
+                    ("ready_for_pickup", "Ready for pickup"),
+                    ("delivered", "Delivered"),
+                    ("returned", "Returned to sender"),
+                    ("cancelled", "Cancelled"),
+                ],
+                default="pending",
+                max_length=20,
+            ),
         ),
         migrations.AlterField(
-            model_name='shipmentevent',
-            name='status',
-            field=models.CharField(choices=[('pending', 'Being created'), ('failed', 'Not created'), ('created', 'Created'), ('in_transit', 'In transit'), ('ready_for_pickup', 'Ready for pickup'), ('delivered', 'Delivered'), ('returned', 'Returned to sender'), ('cancelled', 'Cancelled')], max_length=20),
+            model_name="shipmentevent",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("pending", "Being created"),
+                    ("failed", "Not created"),
+                    ("created", "Created"),
+                    ("in_transit", "In transit"),
+                    ("ready_for_pickup", "Ready for pickup"),
+                    ("delivered", "Delivered"),
+                    ("returned", "Returned to sender"),
+                    ("cancelled", "Cancelled"),
+                ],
+                max_length=20,
+            ),
         ),
     ]
