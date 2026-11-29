@@ -18,8 +18,25 @@ export type GuestOrder = Api.PublicOrder;
 export type PickupPoint = Api.PickupPoint;
 export type PublicDownload = Api.PublicDownload;
 export type DownloadLink = Api.DownloadLink;
+export type AccountState = Api.AccountState;
+export type AccountOrder = Api.AccountOrder;
 
 export const storefrontBase = (storeId: string) => `/api/v1/storefront/stores/${storeId}`;
+
+/** The signed-in buyer (or null) and whether buyer accounts are switched on. */
+export function useBuyerAccount(storeId: string) {
+  return useQuery({
+    queryKey: ['storefront', storeId, 'account'],
+    queryFn: () => api<AccountState>(`${storefrontBase(storeId)}/account/`),
+    staleTime: 60_000,
+  });
+}
+
+/** Full-page URL that starts sign-in (or sign-up) at Keycloak and comes back to `next`. */
+export function accountLoginUrl(storeId: string, next: string, register = false): string {
+  const query = new URLSearchParams({ next, ...(register ? { mode: 'register' } : {}) });
+  return `${storefrontBase(storeId)}/account/login/?${query.toString()}`;
+}
 
 export function useStorefrontStore(storeId: string) {
   return useQuery({

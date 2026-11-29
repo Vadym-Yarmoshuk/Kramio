@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from backend.apps.buyers import urls as buyer_urls
 from backend.apps.checkout import urls as checkout_urls
 from backend.apps.digital import urls as digital_urls
 from backend.apps.extensions.urls import extension_urlpatterns
@@ -41,6 +42,7 @@ urlpatterns = [
     path("api/v1/storefront/", include(digital_urls.storefront_urlpatterns)),
     path("api/v1/storefront/", include(invoice_urls.storefront_urlpatterns)),
     path("api/v1/storefront/", include(shipping_urls.storefront_urlpatterns)),
+    path("api/v1/storefront/", include(buyer_urls.storefront_urlpatterns)),
     # Modules from KRAMIO_EXTENSIONS that declare `api_urls` (see backend/apps/extensions).
     *extension_urlpatterns(),
     # Storefront pages with metadata, robots.txt and sitemaps (the storefront host).

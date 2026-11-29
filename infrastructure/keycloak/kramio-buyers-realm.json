@@ -1,0 +1,42 @@
+{
+  "realm": "kramio-buyers",
+  "enabled": true,
+  "displayName": "Kramio shops (local)",
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": true,
+  "bruteForceProtected": true,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "no-reply@kramio.local",
+    "fromDisplayName": "Kramio shops"
+  },
+  "clients": [
+    {
+      "clientId": "kramio-storefront",
+      "name": "Kramio storefront: buyer accounts (local development)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "local-development-only-storefront-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://shop.localhost:8080/api/v1/storefront/auth/callback/"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://shop.localhost:8080/*"
+      }
+    }
+  ]
+}

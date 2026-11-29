@@ -360,7 +360,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
 | U3.8 | **SEO sklepu:** Django wstawia tytuł, opis, Open Graph i JSON-LD `Product` do HTML strony produktu; `sitemap.xml`, `robots.txt` — **ukończony 28.11.2026** | Core | M |
-| U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) | Core | L |
+| U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **U3.9a ukończony 29.11.2026** (logowanie, historia, checkout); U3.9b (adresy, koszyk na koncie) następny | Core | L |
 | U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie | Core | M |
 | U3.11 | **Opinie o produktach** z moderacją | Core | M |
 | U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) | Pro | L |
@@ -368,6 +368,28 @@ Po zmianie strona podaje tylko rolę elementu:
 Uwaga do U3.8: sklep to aplikacja SPA. Wyszukiwarki i podglądy linków (Facebook, Slack)
 nie widzą danych produktu bez tej zmiany. Wstawienie metadanych przez Django jest tańsze
 niż pełny SSR i wystarczy dla większości sklepów.
+
+**Wynik U3.9a — konta kupujących (29.11.2026):**
+
+- Decyzje właściciela: osobny realm Keycloak `kramio-buyers` (rejestracja, weryfikacja
+  e-maila, reset hasła), żeby kupujący nigdy nie weszli do panelu; jedno logowanie dla
+  całej platformy, dane osobno dla każdego sklepu; zamówienia gościa widoczne po
+  weryfikacji e-maila; podział na U3.9a i U3.9b.
+- Aplikacja `buyers`: własny przepływ OIDC (kod + PKCE + `state`, wymiana kodu i userinfo
+  serwer–serwer) na hoście sklepu. Kupujący to `BuyerAccount`, nie użytkownik Django.
+  Nowy klucz sesji przy logowaniu, ścieżka powrotu tylko `/store/...`, CSRF przy
+  wylogowaniu, limit przy starcie logowania. Wylogowanie kończy też sesję w Keycloak.
+- Zamówienie złożone po zalogowaniu wiąże się z kontem (`Order.buyer_account`). Historia
+  w sklepie: zamówienia z kontem i, przy zweryfikowanym e-mailu, zamówienia gościa z tym
+  samym e-mailem. Każde otwiera stronę statusu zamówienia.
+- Sklep: przycisk „Zaloguj się” i menu konta w nagłówku, strona „Moje konto”, checkout
+  wypełniony danymi konta i link „Masz konto?”.
+- W produkcji wyłączone, dopóki nie ma realmu (`BUYER_ACCOUNTS_ENABLED=1`). Wdrożenie Pro
+  dostanie realm w osobnym kroku.
+- Testy: 13 w backendzie (zabezpieczenia sprawdzone mutacjami: weryfikacja e-maila, sklep,
+  `state`, ścieżka powrotu, nowy klucz sesji) i test e2e (zamówienie gościa → logowanie
+  w Keycloak → historia → zamówienie z kontem → wylogowanie).
+- **U3.9b (następny krok):** zapisane adresy, koszyk na koncie (łączony przy logowaniu).
 
 **Wynik U3.8 (28.11.2026):**
 

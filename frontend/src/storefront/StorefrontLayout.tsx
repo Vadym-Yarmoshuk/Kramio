@@ -16,6 +16,7 @@ import { FloatingToolbar } from '../theme/layout';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import QueryError from '../components/QueryError';
 import { useCart, useStorefrontStore } from './api';
+import AccountMenu from './AccountMenu';
 import CartDrawer from './CartDrawer';
 import { DemoNotice } from '../demo';
 
@@ -56,6 +57,7 @@ export default function StorefrontLayout() {
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
               <LanguageSwitcher />
               <ColorModeMenu size="medium" />
+              {storeQuery.data && <AccountMenu storeId={storeId} />}
               <Button
                 variant="contained"
                 size="small"

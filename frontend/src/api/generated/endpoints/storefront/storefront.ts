@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  AccountOrder,
+  AccountState,
   Cart,
   CartItemAddRequest,
   CheckoutOptions,
@@ -24,6 +26,7 @@ import type {
   StorefrontProductPage,
   StorefrontProductsListParams,
   StorefrontStore,
+  StorefrontStoresAccountLogoutCreate200,
   StorefrontStoresImagesRetrieveParams,
   StorefrontStoresPickupPointsListParams
 } from '../../model';
@@ -88,6 +91,75 @@ export const getStorefrontStoresRetrieveUrl = (storeId: string,) => {
 export const storefrontStoresRetrieve = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StorefrontStore> => {
 
   return orvalFetch<StorefrontStore>(getStorefrontStoresRetrieveUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountRetrieveUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/`
+}
+
+/**
+ * @summary The signed-in buyer, if any
+ */
+export const storefrontStoresAccountRetrieve = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<AccountState> => {
+
+  return orvalFetch<AccountState>(getStorefrontStoresAccountRetrieveUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountLogoutCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/logout/`
+}
+
+/**
+ * @summary Sign the buyer out (here and at Keycloak)
+ */
+export const storefrontStoresAccountLogoutCreate = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StorefrontStoresAccountLogoutCreate200> => {
+
+  return orvalFetch<StorefrontStoresAccountLogoutCreate200>(getStorefrontStoresAccountLogoutCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountOrdersListUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/orders/`
+}
+
+/**
+ * @summary The signed-in buyer's orders in this store
+ */
+export const storefrontStoresAccountOrdersList = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<AccountOrder[]> => {
+
+  return orvalFetch<AccountOrder[]>(getStorefrontStoresAccountOrdersListUrl(storeId),
   {
     ...options,
     method: 'GET'

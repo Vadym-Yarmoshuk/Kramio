@@ -14,6 +14,7 @@ export const storefrontRouter = createBrowserRouter([
       { path: 'product/:slug', lazy: page(() => import('./ProductPage')) },
       { path: 'checkout', lazy: page(() => import('./CheckoutPage')) },
       { path: 'order/:orderId', lazy: page(() => import('./GuestOrderPage')) },
+      { path: 'account', lazy: page(() => import('./AccountPage')) },
     ],
   },
   { path: '*', lazy: page(() => import('../app/NotFoundPage')) },

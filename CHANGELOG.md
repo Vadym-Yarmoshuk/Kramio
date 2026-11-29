@@ -67,6 +67,13 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Buyer accounts (plan U3.9a, `backend/apps/buyers`): sign-up and sign-in in the
+  storefront through a separate Keycloak realm (`kramio-buyers`, email verification,
+  password reset); buyers are not Django users and never reach the panel. One sign-in for
+  every store; each store shows the buyer's orders placed while signed in and, with a
+  verified email, earlier guest orders. The checkout is prefilled for signed-in buyers;
+  sign-out ends the Keycloak session too. Off in production until
+  `BUYER_ACCOUNTS_ENABLED=1`. Guide: `docs/guides/buyer-accounts.md`.
 - Shipments and shipping carriers (`backend/apps/shipping`): a carrier extension point
   (services, pickup points, shipments, labels, tracking by polling and webhooks); delivery
   methods name a carrier and a service; pickup point search at checkout (phone required);

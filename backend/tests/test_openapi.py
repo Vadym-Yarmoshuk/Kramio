@@ -8,6 +8,8 @@ NOT_IN_SCHEMA = {
     "api/v1/identity/auth/login/": "redirect to Keycloak (OIDC)",
     "api/v1/identity/auth/oidc/callback/": "redirect back from Keycloak (OIDC)",
     "api/v1/identity/auth/csrf/": "sets the CSRF cookie for the SPA",
+    "api/v1/storefront/stores/<uuid:store_id>/account/login/": "buyer: redirect to Keycloak",
+    "api/v1/storefront/auth/callback/": "buyer: redirect back from Keycloak",
 }
 
 

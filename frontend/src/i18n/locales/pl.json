@@ -647,5 +647,22 @@
     "refresh": "Odśwież śledzenie",
     "markDelivered": "Oznacz jako doręczoną",
     "parcelLine": "{{carrier}}: {{status}}"
+  },
+  "account": {
+    "title": "Moje konto",
+    "menu": "Konto",
+    "signIn": "Zaloguj się",
+    "register": "Załóż konto",
+    "signOut": "Wyloguj się",
+    "signInHint": "Zaloguj się, aby zobaczyć swoje zamówienia. Jedno konto działa we wszystkich sklepach tej platformy.",
+    "signInFailed": "Logowanie się nie powiodło. Spróbuj ponownie.",
+    "disabled": "Konta nie są dostępne w tym sklepie. Możesz zamówić jako gość.",
+    "unverified": "Potwierdź adres e-mail (wiadomość po rejestracji), aby widzieć też zamówienia złożone jako gość.",
+    "orders": "Twoje zamówienia w {{store}}",
+    "noOrders": "Brak zamówień.",
+    "orderLine": "Zamówienie {{number}}, {{date}}",
+    "scope": "Ten sklep widzi tylko zamówienia złożone u niego. Logowanie działa też w innych sklepach tej platformy.",
+    "haveAccount": "Masz konto?",
+    "signedInAs": "Zalogowano jako {{email}}."
   }
 }

@@ -10,6 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Grid from '@mui/material/Grid';
+import Link from '@mui/material/Link';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -24,19 +25,35 @@ import Typography from '@mui/material/Typography';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, Link as RouterLink, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import { SidePanel } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { ratesList } from '../utils/vat';
-import { type CheckoutOptions, type GuestOrder, type PickupPoint, resetCart, storefrontBase, useCart } from './api';
+import {
+  type CheckoutOptions,
+  type GuestOrder,
+  type PickupPoint,
+  accountLoginUrl,
+  resetCart,
+  storefrontBase,
+  useBuyerAccount,
+  useCart,
+} from './api';
 import { useStoreTitle } from './useStoreTitle';
 import DiscountCodeForm from './DiscountCodeForm';
 import PickupPointPicker, { pointLabel } from './PickupPointPicker';
 
 const emptyAddress = { company: '', line1: '', line2: '', postal_code: '', city: '', country_code: 'PL' };
+
+interface Contact {
+  email: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+}
 
 export default function CheckoutPage() {
   const { t } = useTranslation();
@@ -50,7 +67,16 @@ export default function CheckoutPage() {
     queryFn: () => api<CheckoutOptions>(`${storefrontBase(storeId)}/checkout/options/`),
   });
   const [step, setStep] = React.useState(0);
-  const [contact, setContact] = React.useState({ email: '', first_name: '', last_name: '', phone: '' });
+  const buyer = useBuyerAccount(storeId).data;
+  // Fields the buyer has not touched show the signed-in account's details.
+  const [edited, setContact] = React.useState<Partial<Contact>>({});
+  const account = buyer?.account;
+  const contact: Contact = {
+    email: edited.email ?? account?.email ?? '',
+    first_name: edited.first_name ?? account?.first_name ?? '',
+    last_name: edited.last_name ?? account?.last_name ?? '',
+    phone: edited.phone ?? '',
+  };
   const [address, setAddress] = React.useState(emptyAddress);
   const [shippingMethod, setShippingMethod] = React.useState('');
   const [pickupPoint, setPickupPoint] = React.useState<PickupPoint | null>(null);
@@ -200,6 +226,20 @@ export default function CheckoutPage() {
           {step === 0 && (
             <>
               <Typography variant="h6">{t('checkout.contact')}</Typography>
+              {buyer?.enabled && !account && (
+                <Typography variant="body2">
+                  {t('account.haveAccount')}{' '}
+                  <Link href={accountLoginUrl(storeId, `/store/${storeId}/checkout`)}>{t('account.signIn')}</Link>
+                </Typography>
+              )}
+              {account && (
+                <Typography variant="body2">
+                  {t('account.signedInAs', { email: account.email })}{' '}
+                  <Link component={RouterLink} to={`/store/${storeId}/account`}>
+                    {t('account.title')}
+                  </Link>
+                </Typography>
+              )}
               {field(contact.email, (email) => setContact({ ...contact, email }), t('common.email'), { type: 'email', required: true, autoComplete: 'email' })}
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                 {field(contact.first_name, (first_name) => setContact({ ...contact, first_name }), t('common.firstName'), { required: true, autoComplete: 'given-name' })}
