@@ -136,7 +136,7 @@ Po zmianie strona podaje tylko rolę elementu:
 |---|---|---|---|---|
 | U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM — **ukończony 29.11.2026** (Core i Pro) | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
 | U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG — **ukończony 28.11.2026** | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
-| U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
+| U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) — **Core ukończony 29.11.2026** | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
 | U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
 | U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera | Diagnoza wolnych żądań i zadań | Core | M |
 | U2.6 | **Kopie poza serwerem:** `pg_dump` i pliki do S3, szyfrowanie, retencja, comiesięczny test odtworzenia | Kopia przetrwa utratę serwera | Pro | M |
@@ -149,6 +149,21 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.3 w Core (29.11.2026):**
+
+- Decyzja właściciela: po U3.9 najpierw raportowanie błędów i kopie poza serwerem
+  (U2.3, U2.6).
+- `sentry-sdk` (MIT) z integracjami Django i Celery, włączany przez `SENTRY_DSN` (Sentry
+  albo GlitchTip). Zdarzenia mają ID żądania, środowisko i wersję (`kramio@<wersja>`).
+  Śledzenie wydajności domyślnie wyłączone (`SENTRY_TRACES_SAMPLE_RATE`).
+- Dane osobowe i sekrety nie opuszczają serwera: ustawienia zbierania danych SDK
+  (bez danych użytkownika, ciasteczek, treści żądań, parametrów adresu, zmiennych
+  lokalnych, parametrów SQL; nagłówki tylko z listy dozwolonych), a potem `before_send`
+  sprawdza każde zdarzenie jeszcze raz.
+- Testy: filtr zdarzeń, brak raportowania bez DSN, pełna ścieżka z SDK (błąd w żądaniu
+  Django bez ciasteczka, tokenu zamówienia i klucza z adresu).
+- Następnie: konfiguracja w Pro (zmienne w `compose.prod.yaml`) razem z U2.6.
 
 **Wynik U2.7 (28.11.2026):**
 

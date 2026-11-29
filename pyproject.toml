@@ -15,6 +15,7 @@ dependencies = [
     "psycopg[binary]>=3.3,<4",
     "redis>=8.1,<9",
     "reportlab>=5.1,<6",
+    "sentry-sdk>=2.40,<3",
 ]
 
 [dependency-groups]

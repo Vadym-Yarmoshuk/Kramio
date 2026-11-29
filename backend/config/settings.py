@@ -1,10 +1,12 @@
 import os
+import tomllib
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
 from backend.apps.extensions.env import extension_apps_from_env
+from backend.apps.observability.errors import init_error_reporting
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -440,3 +442,12 @@ if not DEBUG:
             "Production settings use public development defaults; set real values for: "
             + ", ".join(_unsafe)
         )
+
+# Error reporting to Sentry or a compatible service (GlitchTip): on when SENTRY_DSN is set.
+# Personal data and secrets are removed before sending (backend/apps/observability/errors).
+try:
+    with open(BASE_DIR / "pyproject.toml", "rb") as _pyproject:
+        APP_VERSION = tomllib.load(_pyproject)["project"]["version"]
+except OSError, KeyError:
+    APP_VERSION = "unknown"
+ERROR_REPORTING = init_error_reporting(debug=DEBUG, version=APP_VERSION)
