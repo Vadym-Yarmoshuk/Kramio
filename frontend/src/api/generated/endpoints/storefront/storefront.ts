@@ -16,11 +16,14 @@ import type {
   DiscountCodeRequestRequest,
   DownloadLink,
   PatchedCartItemUpdateRequest,
+  PatchedSavedAddressInputRequest,
   PaymentRetryRequest,
   PaymentSimulationRequest,
   PickupPoint,
   PublicDownload,
   PublicOrder,
+  SavedAddress,
+  SavedAddressInputRequest,
   StorefrontCategory,
   StorefrontProduct,
   StorefrontProductPage,
@@ -117,6 +120,104 @@ export const storefrontStoresAccountRetrieve = async (storeId: string, options?:
   {
     ...options,
     method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountAddressesListUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/addresses/`
+}
+
+/**
+ * @summary The signed-in buyer's saved addresses (this store's organization)
+ */
+export const storefrontStoresAccountAddressesList = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<SavedAddress[]> => {
+
+  return orvalFetch<SavedAddress[]>(getStorefrontStoresAccountAddressesListUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountAddressesCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/addresses/`
+}
+
+/**
+ * @summary Save an address
+ */
+export const storefrontStoresAccountAddressesCreate = async (storeId: string,
+    savedAddressInputRequest: SavedAddressInputRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<SavedAddress> => {
+
+  return orvalFetch<SavedAddress>(getStorefrontStoresAccountAddressesCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(savedAddressInputRequest)
+  }
+);}
+
+
+export const getStorefrontStoresAccountAddressesPartialUpdateUrl = (storeId: string,
+    addressId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/addresses/${addressId}/`
+}
+
+/**
+ * @summary Change a saved address or make it the default
+ */
+export const storefrontStoresAccountAddressesPartialUpdate = async (storeId: string,
+    addressId: string,
+    patchedSavedAddressInputRequest?: PatchedSavedAddressInputRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<SavedAddress> => {
+
+  return orvalFetch<SavedAddress>(getStorefrontStoresAccountAddressesPartialUpdateUrl(storeId,addressId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedSavedAddressInputRequest)
+  }
+);}
+
+
+export const getStorefrontStoresAccountAddressesDestroyUrl = (storeId: string,
+    addressId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/addresses/${addressId}/`
+}
+
+/**
+ * @summary Delete a saved address
+ */
+export const storefrontStoresAccountAddressesDestroy = async (storeId: string,
+    addressId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+  return orvalFetch<void>(getStorefrontStoresAccountAddressesDestroyUrl(storeId,addressId),
+  {
+    ...options,
+    method: 'DELETE'
 
 
   }

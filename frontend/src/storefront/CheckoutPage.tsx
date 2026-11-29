@@ -11,6 +11,7 @@ import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Grid from '@mui/material/Grid';
 import Link from '@mui/material/Link';
+import MenuItem from '@mui/material/MenuItem';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -39,14 +40,21 @@ import {
   accountLoginUrl,
   resetCart,
   storefrontBase,
+  addressLine,
   useBuyerAccount,
   useCart,
+  useSavedAddresses,
 } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import DiscountCodeForm from './DiscountCodeForm';
 import PickupPointPicker, { pointLabel } from './PickupPointPicker';
 
 const emptyAddress = { company: '', line1: '', line2: '', postal_code: '', city: '', country_code: 'PL' };
+
+function savedAddressPhone(saved: { id: string; phone: string; is_default: boolean }[], savedId: string | null): string | undefined {
+  if (savedId === '') return undefined;
+  return (saved.find((item) => item.id === savedId) ?? saved.find((item) => item.is_default))?.phone || undefined;
+}
 
 interface Contact {
   email: string;
@@ -71,13 +79,30 @@ export default function CheckoutPage() {
   // Fields the buyer has not touched show the signed-in account's details.
   const [edited, setContact] = React.useState<Partial<Contact>>({});
   const account = buyer?.account;
+  // Saved addresses (signed in): the default one, or the one chosen, fills the untouched fields.
+  const saved = useSavedAddresses(storeId, !!account).data ?? [];
+  const [savedId, setSavedId] = React.useState<string | null>(null);
+  const savedAddress = savedId === '' ? undefined : (saved.find((item) => item.id === savedId) ?? saved.find((item) => item.is_default));
+  const [editedAddress, setAddress] = React.useState<Partial<typeof emptyAddress>>({});
+  const address = {
+    ...emptyAddress,
+    ...(savedAddress && {
+      company: savedAddress.company,
+      line1: savedAddress.line1,
+      line2: savedAddress.line2,
+      postal_code: savedAddress.postal_code,
+      city: savedAddress.city,
+      country_code: savedAddress.country_code,
+    }),
+    ...editedAddress,
+  };
+  const [saveAddress, setSaveAddress] = React.useState(true);
   const contact: Contact = {
     email: edited.email ?? account?.email ?? '',
     first_name: edited.first_name ?? account?.first_name ?? '',
     last_name: edited.last_name ?? account?.last_name ?? '',
-    phone: edited.phone ?? '',
+    phone: edited.phone ?? savedAddressPhone(saved, savedId) ?? '',
   };
-  const [address, setAddress] = React.useState(emptyAddress);
   const [shippingMethod, setShippingMethod] = React.useState('');
   const [pickupPoint, setPickupPoint] = React.useState<PickupPoint | null>(null);
   const [paymentMethod, setPaymentMethod] = React.useState('');
@@ -145,6 +170,7 @@ export default function CheckoutPage() {
           accept_digital_delivery: options.has_digital_items && acceptDigital,
           discount_code: discount?.code ?? '',
           pickup_point_id: shipping?.pickup_point ? (pickupPoint?.id ?? '') : '',
+          save_address: !!account && needsAddress && saveAddress,
         },
       });
       resetCart(queryClient, storeId);
@@ -254,6 +280,26 @@ export default function CheckoutPage() {
               {needsAddress && (
                 <>
                   <Typography variant="h6">{options.requires_shipping ? t('checkout.deliveryAddress') : t('checkout.billingAddress')}</Typography>
+                  {saved.length > 0 && (
+                    <TextField
+                      select
+                      fullWidth
+                      size="small"
+                      label={t('account.savedAddress')}
+                      value={savedAddress?.id ?? ''}
+                      onChange={(event) => {
+                        setSavedId(event.target.value);
+                        setAddress({});
+                      }}
+                    >
+                      {saved.map((item) => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {addressLine(item)}
+                        </MenuItem>
+                      ))}
+                      <MenuItem value="">{t('account.newAddress')}</MenuItem>
+                    </TextField>
+                  )}
                   {field(address.company, (company) => setAddress({ ...address, company }), t('address.company'), { autoComplete: 'organization' })}
                   {field(address.line1, (line1) => setAddress({ ...address, line1 }), t('address.line1'), { required: true, autoComplete: 'address-line1' })}
                   {field(address.line2, (line2) => setAddress({ ...address, line2 }), t('address.line2'), { autoComplete: 'address-line2' })}
@@ -264,6 +310,12 @@ export default function CheckoutPage() {
                   <Typography variant="caption">
                     {t('checkout.countries', { countries: options.shipping_countries.join(', ') })}
                   </Typography>
+                  {account && (
+                    <FormControlLabel
+                      control={<Checkbox checked={saveAddress} onChange={(event) => setSaveAddress(event.target.checked)} />}
+                      label={t('account.saveAddress')}
+                    />
+                  )}
                 </>
               )}
             </>

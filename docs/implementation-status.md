@@ -384,7 +384,7 @@ Zadania są w [`justfile`](../justfile) i opisane w [README](../README.md#develo
 
 Ostatnia praca (28 listopada 2026 r.): krok 10 ukończony, rdzeń jest publiczny. Kroki 1–10 i U1 (motywy White i Black) są na `main` w obu repozytoriach.
 
-U4 (sklep i panel jako osobne aplikacje, dwie domeny), U3.8 (SEO sklepu), U2.7 (miniatury zdjęć) i U3.19 (Storybook) są na `main`. U2.1–U2.2 (obrazy w GHCR ze skanem Trivy i SBOM w Core i Pro, wydania z tagów) są na `main`. U3.1 (kody rabatowe) jest na `main`. U3.2 (stawki VAT per produkt) jest na `main`. U3.3 (faktury PDF) i U3.3a (faktury korygujące) są na `main`. U3.5 (przesyłki i przewoźnicy w Core, moduł InPost w Pro) jest na `main` w obu repozytoriach. U3.9a (konta kupujących: logowanie, historia, checkout) na gałęzi `u3-9a-buyer-accounts`; następnie U3.9b (adresy, koszyk na koncie).
+U4 (sklep i panel jako osobne aplikacje, dwie domeny), U3.8 (SEO sklepu), U2.7 (miniatury zdjęć) i U3.19 (Storybook) są na `main`. U2.1–U2.2 (obrazy w GHCR ze skanem Trivy i SBOM w Core i Pro, wydania z tagów) są na `main`. U3.1 (kody rabatowe) jest na `main`. U3.2 (stawki VAT per produkt) jest na `main`. U3.3 (faktury PDF) i U3.3a (faktury korygujące) są na `main`. U3.5 (przesyłki i przewoźnicy w Core, moduł InPost w Pro) jest na `main` w obu repozytoriach. U3.9a (konta kupujących) jest na `main`. U3.9b (adresy, koszyk na koncie) na gałęzi `u3-9b-addresses-cart`.
 
 **Następne kroki:** krok 7c (wdrożenie demo) po decyzji D4; kolejne etapy [planu ulepszeń](improvement-plan.md).
 

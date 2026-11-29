@@ -1,6 +1,8 @@
 from django.urls import path
 
 from backend.apps.buyers.api import (
+    account_address_detail,
+    account_addresses,
     account_login,
     account_logout,
     account_order_list,
@@ -18,5 +20,15 @@ storefront_urlpatterns = [
         "stores/<uuid:store_id>/account/orders/",
         account_order_list,
         name="buyer-account-orders",
+    ),
+    path(
+        "stores/<uuid:store_id>/account/addresses/",
+        account_addresses,
+        name="buyer-account-addresses",
+    ),
+    path(
+        "stores/<uuid:store_id>/account/addresses/<uuid:address_id>/",
+        account_address_detail,
+        name="buyer-account-address-detail",
     ),
 ]

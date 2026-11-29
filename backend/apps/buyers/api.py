@@ -2,13 +2,16 @@
 
 from django.conf import settings
 from django.db.models import Q
-from django.http import HttpResponseRedirect, JsonResponse
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers
 
 from backend.apps.buyers import oidc
-from backend.apps.carts.api import _store_or_404
+from backend.apps.buyers.models import BuyerAddress
+from backend.apps.buyers.services import AddressError, save_address, set_default
+from backend.apps.carts.api import _json_body, _store_or_404
+from backend.apps.checkout.serializers import AddressSerializer
 from backend.apps.openapi import errors
 from backend.apps.orders.models import Order
 from backend.apps.security.ratelimit import rate_limit
@@ -172,3 +175,108 @@ def account_order_list(request, store_id):
         ],
         safe=False,
     )
+
+
+# --- Saved addresses --------------------------------------------------------------------
+
+
+class SavedAddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BuyerAddress
+        fields = ("id", *BuyerAddress.FIELDS, "is_default", "updated_at")
+
+
+class SavedAddressInputSerializer(AddressSerializer):
+    is_default = serializers.BooleanField(required=False, default=False)
+
+
+def _signed_in_store(request, store_id):
+    """(store, buyer, error response)."""
+    store = _store_or_404(store_id)
+    if store is None:
+        return None, None, JsonResponse({"detail": "Store not found."}, status=404)
+    buyer = oidc.current_buyer(request)
+    if buyer is None:
+        return store, None, JsonResponse({"detail": "Sign in first."}, status=401)
+    return store, buyer, None
+
+
+def _addresses(buyer, store):
+    return BuyerAddress.objects.filter(buyer=buyer, organization_id=store.organization_id)
+
+
+@extend_schema(
+    methods=["GET"],
+    responses={200: SavedAddressSerializer(many=True), **errors(401, 404)},
+    summary="The signed-in buyer's saved addresses (this store's organization)",
+    tags=["storefront"],
+)
+@extend_schema(
+    methods=["POST"],
+    request=SavedAddressInputSerializer,
+    responses={201: SavedAddressSerializer, **errors(400, 401, 403, 404, 429)},
+    summary="Save an address",
+    tags=["storefront"],
+)
+@rate_limit("storefront_write")
+@storefront_api(["GET", "POST"])
+def account_addresses(request, store_id):
+    store, buyer, error = _signed_in_store(request, store_id)
+    if error:
+        return error
+    if request.method == "GET":
+        return JsonResponse(
+            SavedAddressSerializer(_addresses(buyer, store), many=True).data, safe=False
+        )
+    serializer = SavedAddressInputSerializer(data=_json_body(request) or {})
+    if not serializer.is_valid():
+        return JsonResponse(serializer.errors, status=400)
+    data = dict(serializer.validated_data)
+    make_default = data.pop("is_default", False)
+    try:
+        address = save_address(buyer, store.organization_id, data, make_default=make_default)
+    except AddressError as exc:
+        return JsonResponse({"detail": str(exc)}, status=400)
+    return JsonResponse(SavedAddressSerializer(address).data, status=201)
+
+
+@extend_schema(
+    methods=["PATCH"],
+    request=SavedAddressInputSerializer,
+    responses={200: SavedAddressSerializer, **errors(400, 401, 403, 404, 429)},
+    summary="Change a saved address or make it the default",
+    tags=["storefront"],
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={204: None, **errors(401, 403, 404, 429)},
+    summary="Delete a saved address",
+    tags=["storefront"],
+)
+@rate_limit("storefront_write")
+@storefront_api(["PATCH", "DELETE"])
+def account_address_detail(request, store_id, address_id):
+    store, buyer, error = _signed_in_store(request, store_id)
+    if error:
+        return error
+    address = _addresses(buyer, store).filter(pk=address_id).first()
+    if address is None:
+        return JsonResponse({"detail": "Address not found."}, status=404)
+    if request.method == "DELETE":
+        was_default = address.is_default
+        address.delete()
+        if was_default and (successor := _addresses(buyer, store).first()) is not None:
+            set_default(successor)
+        return HttpResponse(status=204)
+    current = {field: getattr(address, field) for field in BuyerAddress.FIELDS}
+    serializer = SavedAddressInputSerializer(data={**current, **(_json_body(request) or {})})
+    if not serializer.is_valid():
+        return JsonResponse(serializer.errors, status=400)
+    data = dict(serializer.validated_data)
+    make_default = data.pop("is_default", False)
+    for field in BuyerAddress.FIELDS:
+        setattr(address, field, str(data.get(field, "")).strip())
+    address.save()
+    if make_default:
+        set_default(address)
+    return JsonResponse(SavedAddressSerializer(address).data)

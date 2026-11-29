@@ -56,6 +56,8 @@ class CheckoutSerializer(serializers.Serializer):
     discount_code = serializers.CharField(max_length=40, required=False, allow_blank=True)
     # For delivery methods with pickup points (parcel lockers): the point the buyer chose.
     pickup_point_id = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    # Signed-in buyers: keep the delivery (or billing) address in the account.
+    save_address = serializers.BooleanField(default=False)
 
     def validate_email(self, value):
         return value.strip().lower()

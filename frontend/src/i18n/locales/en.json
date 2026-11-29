@@ -651,6 +651,14 @@
     "orderLine": "Order {{number}}, {{date}}",
     "scope": "This shop sees only the orders placed here. Your sign-in works in other shops on this platform too.",
     "haveAccount": "Have an account?",
-    "signedInAs": "Signed in as {{email}}."
+    "signedInAs": "Signed in as {{email}}.",
+    "addresses": "Saved addresses",
+    "noAddresses": "No saved addresses.",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "addAddress": "Add an address",
+    "savedAddress": "Saved address",
+    "newAddress": "A new address",
+    "saveAddress": "Save this address in my account"
   }
 }

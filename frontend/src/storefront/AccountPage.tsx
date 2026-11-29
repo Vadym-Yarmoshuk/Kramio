@@ -16,6 +16,7 @@ import StatusChip from '../components/StatusChip';
 import { formatDate, formatMoney } from '../utils/format';
 import { type AccountOrder, accountLoginUrl, storefrontBase, useBuyerAccount, useStorefrontStore } from './api';
 import { useStoreTitle } from './useStoreTitle';
+import AccountAddresses from './AccountAddresses';
 
 /** The buyer's account in this store: who is signed in and the orders placed here. */
 export default function AccountPage() {
@@ -91,6 +92,8 @@ export default function AccountPage() {
                   <Typography>{formatMoney(order.total, order.currency)}</Typography>
                 </Stack>
               ))}
+              <Divider />
+              <AccountAddresses storeId={storeId} />
               <Typography variant="caption">{t('account.scope')}</Typography>
             </>
           )}

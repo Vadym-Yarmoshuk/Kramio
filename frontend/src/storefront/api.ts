@@ -20,6 +20,7 @@ export type PublicDownload = Api.PublicDownload;
 export type DownloadLink = Api.DownloadLink;
 export type AccountState = Api.AccountState;
 export type AccountOrder = Api.AccountOrder;
+export type SavedAddress = Api.SavedAddress;
 
 export const storefrontBase = (storeId: string) => `/api/v1/storefront/stores/${storeId}`;
 
@@ -30,6 +31,20 @@ export function useBuyerAccount(storeId: string) {
     queryFn: () => api<AccountState>(`${storefrontBase(storeId)}/account/`),
     staleTime: 60_000,
   });
+}
+
+/** The signed-in buyer's saved addresses for this store's organization (default first). */
+export function useSavedAddresses(storeId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['storefront', storeId, 'account', 'addresses'],
+    queryFn: () => api<SavedAddress[]>(`${storefrontBase(storeId)}/account/addresses/`),
+    enabled,
+  });
+}
+
+/** One line for an address: "ul. Nowa 5, 00-001 Warszawa". */
+export function addressLine(address: Pick<SavedAddress, 'company' | 'line1' | 'line2' | 'postal_code' | 'city'>): string {
+  return [address.company, address.line1, address.line2, `${address.postal_code} ${address.city}`].filter(Boolean).join(', ');
 }
 
 /** Full-page URL that starts sign-in (or sign-up) at Keycloak and comes back to `next`. */
