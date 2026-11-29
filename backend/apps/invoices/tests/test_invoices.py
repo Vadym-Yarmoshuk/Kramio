@@ -11,15 +11,17 @@ from rest_framework.test import APIClient
 from backend.apps.accounts.models import User
 from backend.apps.catalog.inventory_models import StockItem
 from backend.apps.catalog.models import Price, Product, ProductVariant
+from backend.apps.checkout.tax import vat_included
 from backend.apps.checkout.tests.test_checkout import ADDRESS, deliver_inline
 from backend.apps.discounts.models import DiscountCode
 from backend.apps.discounts.tests.test_discounts import DiscountTestCase
 from backend.apps.events import services as events
-from backend.apps.invoices.models import Invoice, InvoiceSettings
-from backend.apps.invoices.services import InvoiceError, issue_invoice
+from backend.apps.invoices.models import Invoice, InvoiceCorrection, InvoiceSettings
+from backend.apps.invoices.services import InvoiceError, correct_refund, issue_invoice
 from backend.apps.orders.models import Order
 from backend.apps.organizations.models import Membership, Organization
-from backend.apps.payments.services import mark_paid
+from backend.apps.payments.models import Refund
+from backend.apps.payments.services import mark_paid, request_refund
 from backend.apps.stores.models import Store
 
 SELLER = {
@@ -333,3 +335,144 @@ class AccessTests(InvoiceTestCase):
         )
         response = self.panel.patch(url, SELLER, format="json")
         self.assertTrue(response.data["complete"])
+
+
+class CorrectionTests(InvoiceTestCase):
+    """The order: mug 100.00 (23 %), book 30.00 (5 %), courier 16.99 (23 %) = 146.99."""
+
+    def refund(self, order, amount, reason="Damaged mug"):
+        return request_refund(order, amount=Decimal(amount), reason=reason, actor=self.owner)
+
+    def test_partial_refund_gets_a_correction_by_email(self):
+        self.configure()
+        order, _ = self.order()
+        self.deliver()  # the invoice
+        mail.outbox.clear()
+
+        self.refund(order, "50.00")
+        self.deliver()
+
+        correction = InvoiceCorrection.objects.get()
+        self.assertRegex(correction.number, r"^KOR/1/\d{4}$")
+        self.assertEqual(correction.invoice.order, order)
+        self.assertEqual(correction.reason, "Damaged mug")
+        self.assertEqual(correction.total_gross, Decimal("-50.00"))
+        by_rate = {row["rate"]: row for row in correction.rows}
+        # Split in proportion to the gross left per rate: 116.99 and 30.00 of 146.99.
+        self.assertEqual(by_rate["23.00"]["gross"], "-39.80")
+        self.assertEqual(by_rate["5.00"]["gross"], "-10.20")
+        self.assertEqual(by_rate["23.00"]["after_gross"], "77.19")
+        # The VAT change makes the invoice plus the correction equal the VAT of what is left.
+        self.assertEqual(
+            Decimal(by_rate["23.00"]["vat"]),
+            vat_included(Decimal("77.19"), Decimal("23")) - Decimal("21.88"),
+        )
+        self.assertEqual(correction.total_net + correction.total_vat, correction.total_gross)
+        message = next(m for m in mail.outbox if m.subject.startswith("Correction invoice"))
+        self.assertEqual(message.to, ["anna@example.com"])
+        name, content, _ = message.attachments[0]
+        self.assertEqual(name, correction.number.replace("/", "-") + ".pdf")
+        self.assertTrue(content.startswith(b"%PDF"))
+
+    def test_refunding_the_rest_corrects_every_rate_to_zero(self):
+        self.configure()
+        order, _ = self.order()
+        invoice, _ = issue_invoice(order)
+
+        self.refund(order, "0.07")
+        self.refund(order, "146.92")
+        self.deliver()
+
+        first, second = InvoiceCorrection.objects.order_by("sequence")
+        self.assertEqual([first.sequence, second.sequence], [1, 2])
+        self.assertTrue(all(row["after_gross"] == "0.00" for row in second.rows))
+        self.assertEqual(first.total_gross + second.total_gross, -invoice.total_gross)
+        self.assertEqual(first.total_vat + second.total_vat, -invoice.total_vat)
+
+    def test_refund_before_the_invoice_is_corrected_when_the_invoice_is_issued(self):
+        self.configure()
+        order, _ = self.order(invoice=False)
+        self.refund(order, "10.00")
+        self.deliver()
+        self.assertFalse(InvoiceCorrection.objects.exists())
+
+        invoice, _ = issue_invoice(order)
+
+        correction = invoice.corrections.get()
+        self.assertEqual(correction.total_gross, Decimal("-10.00"))
+        self.assertGreater(correction.created_at, invoice.created_at)
+
+    def test_correcting_again_returns_the_same_correction(self):
+        self.configure()
+        order, _ = self.order()
+        issue_invoice(order)
+        refund = self.refund(order, "20.00")
+
+        first = correct_refund(refund)
+        again = correct_refund(refund)
+
+        self.assertEqual(first, again)
+        self.assertEqual(InvoiceCorrection.objects.count(), 1)
+
+    def test_failed_refund_gets_no_correction(self):
+        self.configure()
+        order, _ = self.order()
+        issue_invoice(order)
+        refund = self.refund(order, "20.00")
+        Refund.objects.filter(pk=refund.pk).update(status=Refund.Status.FAILED)
+
+        self.assertIsNone(correct_refund(refund))
+        self.assertFalse(InvoiceCorrection.objects.exists())
+
+    def test_correction_numbers_have_their_own_series(self):
+        self.configure(correction_prefix="FK")
+        order, _ = self.order()
+        issue_invoice(order)
+        self.refund(order, "5.00")
+        self.deliver()
+        other, _ = self.order(email="ben@example.com")
+
+        self.assertTrue(InvoiceCorrection.objects.get().number.startswith("FK/1/"))
+        self.assertTrue(issue_invoice(other)[0].number.startswith("FV/2/"))
+
+    def test_order_lists_the_corrections_and_offers_their_pdf(self):
+        self.configure()
+        order, token = self.order()
+        issue_invoice(order)
+        self.refund(order, "5.00")
+        self.deliver()
+        correction = InvoiceCorrection.objects.get()
+
+        panel = self.panel.get(f"/api/v1/orders/{order.id}/").data
+        guest = Client().get(f"{self.base}/orders/{order.id}/", HTTP_X_ORDER_TOKEN=token).json()
+        self.assertEqual(panel["invoice"]["corrections"][0]["number"], correction.number)
+        self.assertEqual(guest["invoice"]["corrections"][0]["total_gross"], "-5.00")
+
+        pdf = self.panel.get(f"/api/v1/orders/{order.id}/invoice/corrections/{correction.id}/pdf/")
+        self.assertEqual(pdf.status_code, 200)
+        self.assertEqual(pdf["Content-Type"], "application/pdf")
+        guest_url = f"{self.base}/orders/{order.id}/invoice/corrections/{correction.id}/"
+        self.assertEqual(Client().get(guest_url, HTTP_X_ORDER_TOKEN=token).status_code, 200)
+        self.assertEqual(Client().get(guest_url, HTTP_X_ORDER_TOKEN="wrong").status_code, 404)
+
+    def test_correction_of_another_order_is_not_found(self):
+        self.configure()
+        order, _ = self.order()
+        issue_invoice(order)
+        self.refund(order, "5.00")
+        self.deliver()
+        other, other_token = self.order(email="ben@example.com")
+        correction = InvoiceCorrection.objects.get()
+
+        url = f"/api/v1/orders/{other.id}/invoice/corrections/{correction.id}/pdf/"
+        self.assertEqual(self.panel.get(url).status_code, 404)
+        guest_url = f"{self.base}/orders/{other.id}/invoice/corrections/{correction.id}/"
+        self.assertEqual(Client().get(guest_url, HTTP_X_ORDER_TOKEN=other_token).status_code, 404)
+
+    def test_correction_prefix_must_differ_from_the_invoice_prefix(self):
+        url = f"/api/v1/stores/{self.store.id}/invoice-settings/"
+
+        response = self.panel.patch(url, {"correction_prefix": "fv"}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("correction_prefix", response.data)

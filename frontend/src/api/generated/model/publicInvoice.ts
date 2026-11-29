@@ -5,8 +5,12 @@
  * Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie and the organization selected on the server; storefront endpoints are public.
  * OpenAPI spec version: 1.0.0
  */
+import type { PublicInvoiceCorrection } from './publicInvoiceCorrection.ts';
 
 export interface PublicInvoice {
+  id: string;
   number: string;
   issue_date: string;
+  /** Correction invoices for refunds, oldest first. */
+  corrections: PublicInvoiceCorrection[];
 }

@@ -10,11 +10,11 @@ import { api } from '../../../api/client';
 import type { Order } from '../../../api/types';
 import { useSession } from '../../../session/SessionProvider';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatMoney } from '../../../utils/format';
 
 const INVOICEABLE = new Set(['paid', 'partially_refunded']);
 
-/** The order's invoice: download it, or issue it once the order is paid. */
+/** The order's invoice and its corrections: download them, or issue the invoice once the order is paid. */
 export default function InvoiceCard({ order, onIssued }: { order: Order; onIssued: () => void }) {
   const { t } = useTranslation();
   const { can } = useSession();
@@ -49,6 +49,26 @@ export default function InvoiceCard({ order, onIssued }: { order: Order; onIssue
               >
                 {t('invoices.downloadPdf')}
               </Button>
+              {order.invoice.corrections.map((correction) => (
+                <Stack key={correction.id} spacing={0.5}>
+                  <Typography variant="body2">
+                    {t('invoices.correction', {
+                      number: correction.number,
+                      date: formatDate(correction.issue_date),
+                      amount: formatMoney(correction.total_gross, order.currency),
+                    })}
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<ReceiptLongOutlinedIcon />}
+                    href={`/api/v1/orders/${order.id}/invoice/corrections/${correction.id}/pdf/`}
+                    sx={{ alignSelf: 'start' }}
+                  >
+                    {t('invoices.downloadCorrection', { number: correction.number })}
+                  </Button>
+                </Stack>
+              ))}
             </>
           ) : (
             <>

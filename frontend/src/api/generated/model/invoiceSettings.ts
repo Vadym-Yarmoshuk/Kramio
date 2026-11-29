@@ -16,6 +16,8 @@ export interface InvoiceSettings {
   place_of_issue: string;
   /** @pattern ^[A-Za-z0-9-]{1,20}$ */
   number_prefix: string;
+  /** @pattern ^[A-Za-z0-9-]{1,20}$ */
+  correction_prefix: string;
   footer: string;
   /** Seller name, address and tax ID are filled in. */
   readonly complete: boolean;

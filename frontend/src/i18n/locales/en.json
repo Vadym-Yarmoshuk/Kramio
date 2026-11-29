@@ -506,7 +506,9 @@
     "issued": "Invoice issued",
     "requested": "The buyer asked for an invoice.",
     "none": "No invoice yet.",
-    "refundWarning": "This order has invoice {{number}}. Kramio does not make correction invoices yet: issue one in your accounting system.",
+    "refundCorrection": "This order has invoice {{number}}. After the refund succeeds, Kramio issues a correction invoice and sends it to the buyer.",
+    "correction": "Correction {{number}}, {{date}}: {{amount}}",
+    "downloadCorrection": "Download correction {{number}}",
     "settings": {
       "hint": "Printed on every invoice of this store. Issued invoices keep the values they had.",
       "incomplete": "Fill in the seller's name, address and tax ID. Until then, no invoices are issued (also not automatically).",
@@ -517,6 +519,8 @@
       "placeOfIssue": "Place of issue",
       "prefix": "Number prefix",
       "prefixHint": "Numbers run per year: {{example}}. Letters, digits and -.",
+      "correctionPrefix": "Correction prefix",
+      "correctionPrefixHint": "Correction invoices for refunds: {{example}}. Use a prefix different from the invoices' prefix.",
       "footer": "Footer",
       "footerHint": "Optional text at the bottom of every invoice.",
       "disclaimer": "Not tax advice. Check the invoice content and numbering with an accountant. In Poland, invoices to businesses may need KSeF."

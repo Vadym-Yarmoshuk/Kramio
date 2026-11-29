@@ -470,6 +470,33 @@ export const storefrontStoresOrdersInvoiceRetrieve = async (storeId: string,
 );}
 
 
+export const getStorefrontStoresOrdersInvoiceCorrectionsRetrieveUrl = (storeId: string,
+    orderId: string,
+    correctionId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/orders/${orderId}/invoice/corrections/${correctionId}/`
+}
+
+/**
+ * @summary A correction invoice of the guest order as PDF
+ */
+export const storefrontStoresOrdersInvoiceCorrectionsRetrieve = async (storeId: string,
+    orderId: string,
+    correctionId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+
+  return orvalFetch<Blob>(getStorefrontStoresOrdersInvoiceCorrectionsRetrieveUrl(storeId,orderId,correctionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 export const getStorefrontStoresOrdersPaymentRetryCreateUrl = (storeId: string,
     orderId: string,) => {
 

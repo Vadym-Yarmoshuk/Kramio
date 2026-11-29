@@ -1323,6 +1323,63 @@
                 }
             }
         },
+        "/api/v1/orders/{order_id}/invoice/corrections/{correction_id}/pdf/": {
+            "get": {
+                "operationId": "orders_invoice_corrections_pdf_retrieve",
+                "summary": "A correction invoice as PDF",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "correction_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "application/pdf"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/{order_id}/invoice/pdf/": {
             "get": {
                 "operationId": "orders_invoice_pdf_retrieve",
@@ -5942,6 +5999,75 @@
                 }
             }
         },
+        "/api/v1/storefront/stores/{store_id}/orders/{order_id}/invoice/corrections/{correction_id}/": {
+            "get": {
+                "operationId": "storefront_stores_orders_invoice_corrections_retrieve",
+                "summary": "A correction invoice of the guest order as PDF",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Order-Token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "correction_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "application/pdf"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/storefront/stores/{store_id}/orders/{order_id}/payment/retry/": {
             "post": {
                 "operationId": "storefront_stores_orders_payment_retry_create",
@@ -8511,6 +8637,46 @@
                     "withdrawal_days"
                 ]
             },
+            "CorrectionSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "number": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "total_gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "issue_date",
+                    "number",
+                    "reason",
+                    "total_gross"
+                ]
+            },
             "CurrentUser": {
                 "type": "object",
                 "properties": {
@@ -9536,6 +9702,10 @@
                         "type": "string",
                         "pattern": "^[A-Za-z0-9-]{1,20}$"
                     },
+                    "correction_prefix": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9-]{1,20}$"
+                    },
                     "footer": {
                         "type": "string"
                     },
@@ -9552,6 +9722,7 @@
                 },
                 "required": [
                     "complete",
+                    "correction_prefix",
                     "footer",
                     "number_prefix",
                     "place_of_issue",
@@ -9590,6 +9761,13 @@
                         "type": "string",
                         "maxLength": 3
                     },
+                    "corrections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CorrectionSummary"
+                        },
+                        "readOnly": true
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time",
@@ -9597,6 +9775,7 @@
                     }
                 },
                 "required": [
+                    "corrections",
                     "created_at",
                     "currency",
                     "id",
@@ -9977,12 +10156,46 @@
                     "issue_date": {
                         "type": "string",
                         "format": "date"
+                    },
+                    "corrections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderInvoiceCorrection"
+                        }
+                    }
+                },
+                "required": [
+                    "corrections",
+                    "id",
+                    "issue_date",
+                    "number"
+                ]
+            },
+            "OrderInvoiceCorrection": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "total_gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
                     }
                 },
                 "required": [
                     "id",
                     "issue_date",
-                    "number"
+                    "number",
+                    "total_gross"
                 ]
             },
             "OrderItem": {
@@ -10597,6 +10810,11 @@
                         "maxLength": 100
                     },
                     "number_prefix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9-]{1,20}$"
+                    },
+                    "correction_prefix": {
                         "type": "string",
                         "minLength": 1,
                         "pattern": "^[A-Za-z0-9-]{1,20}$"
@@ -11359,17 +11577,57 @@
             "PublicInvoice": {
                 "type": "object",
                 "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
                     "number": {
                         "type": "string"
                     },
                     "issue_date": {
                         "type": "string",
                         "format": "date"
+                    },
+                    "corrections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicInvoiceCorrection"
+                        },
+                        "description": "Correction invoices for refunds, oldest first."
                     }
                 },
                 "required": [
+                    "corrections",
+                    "id",
                     "issue_date",
                     "number"
+                ]
+            },
+            "PublicInvoiceCorrection": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "total_gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "issue_date",
+                    "number",
+                    "total_gross"
                 ]
             },
             "PublicOrder": {

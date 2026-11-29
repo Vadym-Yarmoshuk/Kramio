@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { apiPost, csrfToken, newOrganization, signIn, STOREFRONT_URL } from './merchant';
 
-test('a paid order with an invoice request gets an invoice the buyer can download', async ({ page, browser }) => {
+test('a paid order gets an invoice the buyer can download, and a refund gets a correction', async ({ page, browser }) => {
   await signIn(page);
   const csrf = await csrfToken(page);
   const suffix = Date.now().toString(36);
@@ -71,4 +71,22 @@ test('a paid order with an invoice request gets an invoice the buyer can downloa
   await expect(page.getByText(/^FV\/1\/\d{4}, issued /)).toBeVisible();
   const pdf = await page.request.get(`/api/v1/orders/${orderId}/invoice/pdf/`);
   expect(pdf.headers()['content-type']).toBe('application/pdf');
+
+  // Merchant: a partial refund gets a correction invoice (worker, outbox).
+  await page.getByRole('button', { name: 'Refund' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/^This order has invoice FV\/1\/\d{4}\. After the refund succeeds/)).toBeVisible();
+  await dialog.getByLabel('Amount').fill('23');
+  await dialog.getByLabel('Reason').fill('Late delivery');
+  await dialog.getByRole('button', { name: 'Refund' }).click();
+  await expect(page.getByText('Refund recorded')).toBeVisible();
+  const correction = page.getByText(/^Correction KOR\/1\/\d{4}, .*23\.00/);
+  await expect(async () => {
+    await page.reload();
+    await expect(correction).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  const link = page.getByRole('link', { name: /^Download correction KOR\/1\/\d{4}$/ });
+  const correctionPdf = await page.request.get((await link.getAttribute('href')) ?? '');
+  expect(correctionPdf.headers()['content-type']).toBe('application/pdf');
+  expect((await correctionPdf.body()).subarray(0, 4).toString()).toBe('%PDF');
 });

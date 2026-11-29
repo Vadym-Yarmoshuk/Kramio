@@ -246,6 +246,31 @@ export const ordersInvoiceCreate = async (orderId: string, options?: Parameters<
 );}
 
 
+export const getOrdersInvoiceCorrectionsPdfRetrieveUrl = (orderId: string,
+    correctionId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/invoice/corrections/${correctionId}/pdf/`
+}
+
+/**
+ * @summary A correction invoice as PDF
+ */
+export const ordersInvoiceCorrectionsPdfRetrieve = async (orderId: string,
+    correctionId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+
+  return orvalFetch<Blob>(getOrdersInvoiceCorrectionsPdfRetrieveUrl(orderId,correctionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 export const getOrdersInvoicePdfRetrieveUrl = (orderId: string,) => {
 
 
