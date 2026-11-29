@@ -217,7 +217,7 @@ def orders(request):
     tenant = current_tenant(request)
     queryset = (
         Order.objects.for_tenant(tenant)
-        .select_related("store", "customer")
+        .select_related("store", "customer", "invoice")
         .prefetch_related("items", "status_history__changed_by")
     )
     if request.method == "GET":
@@ -399,7 +399,7 @@ def orders(request):
         return Response({"detail": str(exc)}, status=400)
     order = (
         Order.objects.filter(pk=order.pk)
-        .select_related("store", "customer")
+        .select_related("store", "customer", "invoice")
         .prefetch_related("items", "status_history__changed_by")
         .get()
     )
@@ -423,7 +423,7 @@ def order_detail(request, order_id):
         order = (
             Order.objects.for_tenant(tenant)
             .filter(id=order_id)
-            .select_related("store", "customer", "warehouse")
+            .select_related("store", "customer", "warehouse", "invoice")
             .prefetch_related("items", "status_history__changed_by")
             .first()
         )
@@ -448,7 +448,7 @@ def order_detail(request, order_id):
             return Response({"detail": str(exc)}, status=409)
     order = (
         Order.objects.filter(pk=order.pk)
-        .select_related("store", "customer")
+        .select_related("store", "customer", "invoice")
         .prefetch_related("items", "status_history__changed_by")
         .get()
     )

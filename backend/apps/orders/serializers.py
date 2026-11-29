@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.exceptions import ObjectDoesNotExist
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -118,6 +119,20 @@ class TaxRowSerializer(serializers.Serializer):
     vat = serializers.DecimalField(max_digits=14, decimal_places=2)
 
 
+class OrderInvoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    issue_date = serializers.DateField()
+
+
+def order_invoice(order):
+    """The order's invoice (invoices app) or None, without importing that app here."""
+    try:
+        return order.invoice
+    except ObjectDoesNotExist:
+        return None
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
     variant_id = serializers.UUIDField(read_only=True)
     line_total = serializers.SerializerMethodField()
@@ -150,6 +165,7 @@ class OrderSerializer(serializers.ModelSerializer):
     customer = CustomerSerializer(read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
     tax_breakdown = TaxRowSerializer(many=True, read_only=True)
+    invoice = serializers.SerializerMethodField()
     total = serializers.SerializerMethodField()
     store_name = serializers.CharField(source="store.name", read_only=True)
     status_history = serializers.SerializerMethodField()
@@ -179,6 +195,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "discount_total",
             "tax_total",
             "tax_breakdown",
+            "invoice",
             "total",
             "invoice_requested",
             "buyer_tax_id",
@@ -197,6 +214,13 @@ class OrderSerializer(serializers.ModelSerializer):
 
         payment = order.payments.filter(status=Payment.Status.PAID).order_by("-paid_at").first()
         return str(refundable_amount(payment).quantize(CENT)) if payment else "0.00"
+
+    @extend_schema_field(OrderInvoiceSerializer(allow_null=True))
+    def get_invoice(self, order):
+        invoice = order_invoice(order)
+        if invoice is None:
+            return None
+        return {"id": str(invoice.id), "number": invoice.number, "issue_date": invoice.issue_date}
 
     @extend_schema_field(MONEY)
     def get_total(self, order):

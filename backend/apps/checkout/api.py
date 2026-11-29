@@ -34,7 +34,7 @@ from backend.apps.checkout.services import (
 from backend.apps.checkout.store_settings import checkout_settings, payment_methods
 from backend.apps.openapi import errors
 from backend.apps.orders.models import Order
-from backend.apps.orders.serializers import OrderSerializer
+from backend.apps.orders.serializers import OrderSerializer, order_invoice
 from backend.apps.orders.services import OrderRuleError
 from backend.apps.payments.models import Payment, PaymentEvent
 from backend.apps.payments.providers import ProviderEvent
@@ -95,6 +95,11 @@ def public_order_data(order):
         "total": str(order.grand_total),
         "shipping_address": order.shipping_address,
         "invoice_requested": order.invoice_requested,
+        "invoice": (
+            {"number": invoice.number, "issue_date": invoice.issue_date.isoformat()}
+            if (invoice := order_invoice(order))
+            else None
+        ),
         "created_at": order.created_at.isoformat(),
         "payment": payment_instructions(order),
         "can_simulate_payment": (

@@ -110,6 +110,11 @@ PaymentInstructionsSerializer = PolymorphicProxySerializer(
 )
 
 
+class PublicInvoiceSerializer(serializers.Serializer):
+    number = serializers.CharField()
+    issue_date = serializers.DateField()
+
+
 class PublicOrderSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
@@ -129,6 +134,7 @@ class PublicOrderSerializer(serializers.Serializer):
     total = money()
     shipping_address = AddressSnapshotSerializer()
     invoice_requested = serializers.BooleanField()
+    invoice = PublicInvoiceSerializer(allow_null=True, help_text="Issued invoice, if any.")
     created_at = serializers.DateTimeField()
     payment = PaymentInstructionsSerializer
     can_simulate_payment = serializers.BooleanField()

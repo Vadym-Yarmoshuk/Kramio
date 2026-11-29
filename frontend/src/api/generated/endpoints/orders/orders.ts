@@ -12,6 +12,7 @@ import type {
   CustomerRequest,
   DigitalDelivery,
   DigitalDeliveryDetail,
+  InvoiceSummary,
   MarkPaidRequest,
   Order,
   OrderCreateRequest,
@@ -192,6 +193,76 @@ export const ordersDigitalDeliveriesCreate = async (orderId: string, options?: P
   {
     ...options,
     method: 'POST'
+
+
+  }
+);}
+
+
+export const getOrdersInvoiceRetrieveUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/invoice/`
+}
+
+/**
+ * @summary The order's invoice
+ */
+export const ordersInvoiceRetrieve = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceSummary> => {
+
+  return orvalFetch<InvoiceSummary>(getOrdersInvoiceRetrieveUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrdersInvoiceCreateUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/invoice/`
+}
+
+/**
+ * Repeating the call returns the existing invoice (200).
+ * @summary Issue the invoice of a paid order
+ */
+export const ordersInvoiceCreate = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceSummary> => {
+
+  return orvalFetch<InvoiceSummary>(getOrdersInvoiceCreateUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getOrdersInvoicePdfRetrieveUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/invoice/pdf/`
+}
+
+/**
+ * @summary The order's invoice as PDF
+ */
+export const ordersInvoicePdfRetrieve = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+
+  return orvalFetch<Blob>(getOrdersInvoicePdfRetrieveUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

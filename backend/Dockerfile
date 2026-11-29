@@ -9,8 +9,10 @@ ENV UV_COMPILE_BYTECODE=1 \
     PYTHONPATH=/app/backend
 # Debian security fixes released after the base image, and no pip: uv installs every
 # package, and pip's bundled libraries (urllib3, msgpack) are never used.
+# fonts-dejavu-core: a font with Polish and other accented letters for invoice PDFs.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall --yes --quiet pip
 WORKDIR /app

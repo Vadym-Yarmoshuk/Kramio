@@ -11,6 +11,7 @@
 | [Rebranding](guides/rebranding.md) | Your product name, logo, colours and identifiers |
 | [Theming](guides/theming.md) | White and Black themes, colour roles, styling pages without colours |
 | [Checkout defaults](guides/checkout-defaults.md) | VAT, shipping, payment and consumer-law settings |
+| [Invoices](guides/invoices.md) | Seller settings, automatic and manual invoices, numbering, PDF |
 | [Deployment](guides/deployment.md) | Production options |
 | [Releases and images](guides/releasing.md) | Version tags, GitHub Releases, the backend image in GHCR, scans and SBOM |
 | [Security](security.md) | Security model, review results, known limits |

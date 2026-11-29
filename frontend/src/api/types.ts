@@ -23,6 +23,7 @@ export type CheckoutSettings = Api.CheckoutSettings;
 export type ShippingMethod = Api.ShippingMethod;
 export type DiscountCode = Api.DiscountCode;
 export type DiscountKind = Api.DiscountKindEnum;
+export type InvoiceSettings = Api.InvoiceSettings;
 
 export type ProductStatus = Api.ProductStatusEnum;
 export type ProductType = Api.ProductTypeEnum;

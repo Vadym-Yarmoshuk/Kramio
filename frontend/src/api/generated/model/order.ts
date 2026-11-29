@@ -7,6 +7,7 @@
  */
 import type { AddressSnapshot } from './addressSnapshot.ts';
 import type { Customer } from './customer.ts';
+import type { OrderInvoice } from './orderInvoice.ts';
 import type { OrderItem } from './orderItem.ts';
 import type { OrderSourceEnum } from './orderSourceEnum.ts';
 import type { OrderStatusEnum } from './orderStatusEnum.ts';
@@ -44,6 +45,7 @@ export interface Order {
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   tax_total: string;
   readonly tax_breakdown: readonly TaxRow[];
+  readonly invoice: OrderInvoice | null;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   readonly total: string;
   invoice_requested: boolean;

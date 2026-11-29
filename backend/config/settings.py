@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "backend.apps.events.apps.EventsConfig",
     "backend.apps.checkout.apps.CheckoutConfig",
     "backend.apps.discounts.apps.DiscountsConfig",
+    "backend.apps.invoices.apps.InvoicesConfig",
     "backend.apps.payments.apps.PaymentsConfig",
     "backend.apps.digital.apps.DigitalConfig",
     "backend.apps.demo.apps.DemoConfig",
@@ -207,6 +208,10 @@ TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
 # Per client IP, for endpoints decorated with backend.apps.security.ratelimit.rate_limit.
 # Invitation emails one organization may send per 24 hours (anti-abuse).
 INVITATIONS_PER_DAY = int(os.getenv("INVITATIONS_PER_DAY", "50"))
+
+# TrueType fonts for invoice PDFs (DejaVu covers Polish and other accented letters). The
+# backend image installs fonts-dejavu-core; elsewhere install it or point to another folder.
+INVOICE_FONT_DIR = os.getenv("INVOICE_FONT_DIR", "/usr/share/fonts/truetype/dejavu")
 
 RATE_LIMITS = {
     "storefront_write": os.getenv("RATE_LIMIT_STOREFRONT_WRITE", "120/min"),

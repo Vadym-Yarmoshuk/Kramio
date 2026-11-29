@@ -211,11 +211,33 @@ Po zmianie strona podaje tylko rolę elementu:
 |---|---|---|---|
 | U3.1 | **Kody rabatowe i promocje:** procent, kwota, darmowa dostawa, limity użyć, daty (z Roadmap v2) — **kody ukończone 29.11.2026** | Core | M |
 | U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) — **ukończony 29.11.2026** | Core | S |
-| U3.3 | **Faktury PDF** z numeracją per sklep | Core | M |
+| U3.3 | **Faktury PDF** z numeracją per sklep — **ukończony 29.11.2026**; korekty jako U3.3a | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
 | U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki | Pro | L |
 | U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
+
+**Wynik U3.3 (29.11.2026):**
+
+- Decyzje właściciela: faktura automatycznie po opłaceniu, gdy kupujący poprosił, oraz
+  przycisk w panelu; numeracja roczna per sklep `FV/1/2026`; korekty w osobnym kroku
+  (U3.3a).
+- Aplikacja `invoices`: ustawienia sprzedawcy per sklep (nazwa, adres, NIP, miejsce
+  wystawienia, prefiks, stopka; bez kompletnych danych faktura się nie wystawia), licznik
+  per sklep i rok pod blokadą w tej samej transakcji (bez luk i duplikatów), faktura jako
+  niezmienna kopia danych (sprzedawca, nabywca, pozycje z rabatem według stawek i
+  dostawą, VAT według stawek, sumy). Data sprzedaży = data płatności.
+- PDF: ReportLab 5.1 (BSD), czcionka DejaVu (`fonts-dejavu-core` w obrazie, także w CI),
+  polski dla sklepów `pl-*`, angielski dla pozostałych, te same bajty przy każdym pobraniu.
+- Dostęp: e-mail z PDF do kupującego (zdarzenie `invoice.issued`), przycisk na stronie
+  zamówienia (token zamówienia), karta „Faktura” w panelu (wystawienie: uprawnienie
+  `record_payments`), ostrzeżenie w formularzu zwrotu.
+- Testy: 15 w backendzie (zabezpieczenia sprawdzone mutacjami: opłacenie, kompletne dane,
+  token gościa, izolacja organizacji) i test e2e (ustawienia → zakup z fakturą → płatność
+  → pobranie PDF → panel).
+- **Do sprawdzenia przez księgowego:** treść faktury, data sprzedaży, metoda liczenia VAT
+  od brutto. W Polsce faktury B2B mogą wymagać KSeF (U3.4, Pro).
+- **U3.3a (następny krok):** faktury korygujące przy zwrotach.
 
 **Wynik U3.2 (29.11.2026):**
 

@@ -422,7 +422,8 @@
       "branding": "Wygląd",
       "checkout": "Zamówienia i płatności",
       "shipping": "Metody dostawy",
-      "discounts": "Kody rabatowe"
+      "discounts": "Kody rabatowe",
+      "invoices": "Faktury"
     }
   },
   "branding": {
@@ -501,6 +502,31 @@
     "used": "Użyto",
     "active": "Aktywny",
     "deleteConfirm": "Usunąć kod {{code}}? Kodów użytych w zamówieniach nie można usunąć; wyłącz je zamiast tego."
+  },
+  "invoices": {
+    "title": "Faktura",
+    "download": "Pobierz fakturę {{number}}",
+    "downloadPdf": "Pobierz PDF",
+    "number": "{{number}}, wystawiona {{date}}",
+    "issue": "Wystaw fakturę",
+    "issued": "Faktura wystawiona",
+    "requested": "Kupujący poprosił o fakturę.",
+    "none": "Brak faktury.",
+    "refundWarning": "To zamówienie ma fakturę {{number}}. Kramio nie wystawia jeszcze faktur korygujących: wystaw korektę w programie księgowym.",
+    "settings": {
+      "hint": "Dane drukowane na każdej fakturze tego sklepu. Wystawione faktury zachowują dane z dnia wystawienia.",
+      "incomplete": "Uzupełnij nazwę, adres i NIP sprzedawcy. Do tego czasu faktury nie są wystawiane (także automatycznie).",
+      "sellerName": "Sprzedawca (nazwa firmy)",
+      "sellerAddress": "Adres",
+      "sellerAddressHint": "Ulica w pierwszej linii, kod pocztowy i miasto w drugiej.",
+      "sellerTaxId": "NIP",
+      "placeOfIssue": "Miejsce wystawienia",
+      "prefix": "Prefiks numeru",
+      "prefixHint": "Numeracja roczna: {{example}}. Litery, cyfry i -.",
+      "footer": "Stopka",
+      "footerHint": "Opcjonalny tekst na dole każdej faktury.",
+      "disclaimer": "To nie porada podatkowa. Treść i numerację faktur sprawdź z księgowym. W Polsce faktury dla firm mogą wymagać KSeF."
+    }
   },
   "refunds": {
     "title": "Zwroty",
