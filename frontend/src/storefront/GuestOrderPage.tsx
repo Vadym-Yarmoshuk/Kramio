@@ -41,7 +41,9 @@ export default function GuestOrderPage() {
   });
   const order = orderQuery.data;
   const downloadInvoice = useMutation({
-    mutationFn: (number: string) => downloadFile(`${url}invoice/`, invoiceFilename(number), { 'X-Order-Token': token }),
+    // The invoice, or one of its corrections when `id` is given.
+    mutationFn: ({ number, id }: { number: string; id?: string }) =>
+      downloadFile(id ? `${url}invoice/corrections/${id}/` : `${url}invoice/`, invoiceFilename(number), { 'X-Order-Token': token }),
   });
   const canRetry = order?.payment_status === 'failed' && order.status === 'confirmed';
   const optionsQuery = useQuery({
@@ -172,15 +174,27 @@ export default function GuestOrderPage() {
               </Typography>
             </Stack>
             {order.invoice && (
-              <Button
-                variant="outlined"
-                startIcon={<ReceiptLongOutlinedIcon />}
-                sx={{ alignSelf: 'start' }}
-                onClick={() => downloadInvoice.mutate(order.invoice?.number ?? '')}
-                disabled={downloadInvoice.isPending}
-              >
-                {t('invoices.download', { number: order.invoice.number })}
-              </Button>
+              <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
+                <Button
+                  variant="outlined"
+                  startIcon={<ReceiptLongOutlinedIcon />}
+                  onClick={() => downloadInvoice.mutate({ number: order.invoice?.number ?? '' })}
+                  disabled={downloadInvoice.isPending}
+                >
+                  {t('invoices.download', { number: order.invoice.number })}
+                </Button>
+                {order.invoice.corrections.map((correction) => (
+                  <Button
+                    key={correction.id}
+                    variant="outlined"
+                    startIcon={<ReceiptLongOutlinedIcon />}
+                    onClick={() => downloadInvoice.mutate({ number: correction.number, id: correction.id })}
+                    disabled={downloadInvoice.isPending}
+                  >
+                    {t('invoices.downloadCorrection', { number: correction.number })}
+                  </Button>
+                ))}
+              </Stack>
             )}
             <Typography variant="caption">
               {t('guestOrder.bookmark')}

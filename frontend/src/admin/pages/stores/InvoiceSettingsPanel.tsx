@@ -18,7 +18,10 @@ import useNotifications from '../../../hooks/useNotifications/useNotifications';
 // The year for the example number; read once, not on every render.
 const CURRENT_YEAR = new Date().getFullYear();
 
-type Form = Pick<InvoiceSettings, 'seller_name' | 'seller_address' | 'seller_tax_id' | 'place_of_issue' | 'number_prefix' | 'footer'>;
+type Form = Pick<
+  InvoiceSettings,
+  'seller_name' | 'seller_address' | 'seller_tax_id' | 'place_of_issue' | 'number_prefix' | 'correction_prefix' | 'footer'
+>;
 
 /** The seller printed on the store's invoices. Issued invoices keep the values they had. */
 export default function InvoiceSettingsPanel({ store, editable }: { store: Store; editable: boolean }) {
@@ -39,6 +42,7 @@ function SettingsForm({ store, editable, settings, queryKey }: { store: Store; e
     seller_tax_id: settings.seller_tax_id ?? '',
     place_of_issue: settings.place_of_issue ?? '',
     number_prefix: settings.number_prefix ?? 'FV',
+    correction_prefix: settings.correction_prefix ?? 'KOR',
     footer: settings.footer ?? '',
   });
   const save = useMutation({
@@ -55,6 +59,7 @@ function SettingsForm({ store, editable, settings, queryKey }: { store: Store; e
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value }),
   });
   const example = `${form.number_prefix || 'FV'}/1/${CURRENT_YEAR}`;
+  const correctionExample = `${form.correction_prefix || 'KOR'}/1/${CURRENT_YEAR}`;
 
   return (
     <Card variant="outlined">
@@ -83,13 +88,22 @@ function SettingsForm({ store, editable, settings, queryKey }: { store: Store; e
             <TextField fullWidth label={t('invoices.settings.sellerTaxId')} required {...field('seller_tax_id')} />
             <TextField fullWidth label={t('invoices.settings.placeOfIssue')} {...field('place_of_issue')} />
           </Stack>
-          <TextField
-            label={t('invoices.settings.prefix')}
-            helperText={t('invoices.settings.prefixHint', { example })}
-            slotProps={{ htmlInput: { maxLength: 20 } }}
-            sx={{ maxWidth: { sm: 320 } }}
-            {...field('number_prefix')}
-          />
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField
+              fullWidth
+              label={t('invoices.settings.prefix')}
+              helperText={t('invoices.settings.prefixHint', { example })}
+              slotProps={{ htmlInput: { maxLength: 20 } }}
+              {...field('number_prefix')}
+            />
+            <TextField
+              fullWidth
+              label={t('invoices.settings.correctionPrefix')}
+              helperText={t('invoices.settings.correctionPrefixHint', { example: correctionExample })}
+              slotProps={{ htmlInput: { maxLength: 20 } }}
+              {...field('correction_prefix')}
+            />
+          </Stack>
           <TextField label={t('invoices.settings.footer')} multiline minRows={2} helperText={t('invoices.settings.footerHint')} {...field('footer')} />
           <Typography variant="caption">{t('invoices.settings.disclaimer')}</Typography>
           {editable && (

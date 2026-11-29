@@ -218,7 +218,7 @@ def orders(request):
     queryset = (
         Order.objects.for_tenant(tenant)
         .select_related("store", "customer", "invoice")
-        .prefetch_related("items", "status_history__changed_by")
+        .prefetch_related("items", "status_history__changed_by", "invoice__corrections")
     )
     if request.method == "GET":
         params = request.query_params
@@ -400,7 +400,7 @@ def orders(request):
     order = (
         Order.objects.filter(pk=order.pk)
         .select_related("store", "customer", "invoice")
-        .prefetch_related("items", "status_history__changed_by")
+        .prefetch_related("items", "status_history__changed_by", "invoice__corrections")
         .get()
     )
     return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
@@ -424,7 +424,7 @@ def order_detail(request, order_id):
             Order.objects.for_tenant(tenant)
             .filter(id=order_id)
             .select_related("store", "customer", "warehouse", "invoice")
-            .prefetch_related("items", "status_history__changed_by")
+            .prefetch_related("items", "status_history__changed_by", "invoice__corrections")
             .first()
         )
         if order is None:
@@ -449,7 +449,7 @@ def order_detail(request, order_id):
     order = (
         Order.objects.filter(pk=order.pk)
         .select_related("store", "customer", "invoice")
-        .prefetch_related("items", "status_history__changed_by")
+        .prefetch_related("items", "status_history__changed_by", "invoice__corrections")
         .get()
     )
     return Response(OrderSerializer(order).data)

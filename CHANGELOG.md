@@ -58,9 +58,15 @@ All notable changes to the Kramio Core. The format follows
   without gaps, given out under a lock; an immutable snapshot of seller, buyer, lines
   (with the discount per VAT rate and the delivery) and VAT per rate; Polish or English by
   store locale. The buyer gets the PDF by email and on the order page (order token); the
-  panel shows and downloads it. The refund form warns about orders with an invoice
-  (corrections come next). Guide: `docs/guides/invoices.md`. Not tax advice; KSeF is not
-  included.
+  panel shows and downloads it. Guide: `docs/guides/invoices.md`. Not tax advice; KSeF is
+  not included.
+- Correction invoices for refunds: every succeeded refund of an invoiced order gets a
+  correction in its own series per store and year (`KOR/1/2026`, prefix in the invoice
+  settings). The refund is split over the VAT rates in proportion to the gross amount left
+  at each rate; the PDF shows the corrected invoice, its items and, per rate, the gross
+  before, the change (net, VAT, gross) and the gross after. Refunds made before the
+  invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
+  the order page; the panel lists the corrections with their PDFs.
 - VAT rates per product (empty: the store's rate). Order items keep their rate; orders keep
   a VAT breakdown per rate (`tax_breakdown`: gross, net, VAT; the discount is split over
   the rates in proportion, shipping uses the store's rate). The checkout, the order pages

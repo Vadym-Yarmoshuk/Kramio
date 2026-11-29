@@ -119,10 +119,36 @@ class TaxRowSerializer(serializers.Serializer):
     vat = serializers.DecimalField(max_digits=14, decimal_places=2)
 
 
+class OrderInvoiceCorrectionSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    issue_date = serializers.DateField()
+    total_gross = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
 class OrderInvoiceSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
     issue_date = serializers.DateField()
+    corrections = OrderInvoiceCorrectionSerializer(many=True)
+
+
+def invoice_summary(invoice) -> dict:
+    """The invoice and its corrections, as the order shows them (panel and storefront)."""
+    return {
+        "id": str(invoice.id),
+        "number": invoice.number,
+        "issue_date": invoice.issue_date.isoformat(),
+        "corrections": [
+            {
+                "id": str(correction.id),
+                "number": correction.number,
+                "issue_date": correction.issue_date.isoformat(),
+                "total_gross": str(correction.total_gross),
+            }
+            for correction in invoice.corrections.all()
+        ],
+    }
 
 
 def order_invoice(order):
@@ -218,9 +244,7 @@ class OrderSerializer(serializers.ModelSerializer):
     @extend_schema_field(OrderInvoiceSerializer(allow_null=True))
     def get_invoice(self, order):
         invoice = order_invoice(order)
-        if invoice is None:
-            return None
-        return {"id": str(invoice.id), "number": invoice.number, "issue_date": invoice.issue_date}
+        return invoice_summary(invoice) if invoice is not None else None
 
     @extend_schema_field(MONEY)
     def get_total(self, order):

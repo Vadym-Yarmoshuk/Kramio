@@ -110,9 +110,20 @@ PaymentInstructionsSerializer = PolymorphicProxySerializer(
 )
 
 
-class PublicInvoiceSerializer(serializers.Serializer):
+class PublicInvoiceCorrectionSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
     number = serializers.CharField()
     issue_date = serializers.DateField()
+    total_gross = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class PublicInvoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    issue_date = serializers.DateField()
+    corrections = PublicInvoiceCorrectionSerializer(
+        many=True, help_text="Correction invoices for refunds, oldest first."
+    )
 
 
 class PublicOrderSerializer(serializers.Serializer):

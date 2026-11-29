@@ -211,11 +211,36 @@ Po zmianie strona podaje tylko rolę elementu:
 |---|---|---|---|
 | U3.1 | **Kody rabatowe i promocje:** procent, kwota, darmowa dostawa, limity użyć, daty (z Roadmap v2) — **kody ukończone 29.11.2026** | Core | M |
 | U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) — **ukończony 29.11.2026** | Core | S |
-| U3.3 | **Faktury PDF** z numeracją per sklep — **ukończony 29.11.2026**; korekty jako U3.3a | Core | M |
+| U3.3 | **Faktury PDF** z numeracją per sklep — **ukończony 29.11.2026**; korekty (U3.3a) — **ukończone 29.11.2026** | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
 | U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki | Pro | L |
 | U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
+
+**Wynik U3.3a (29.11.2026):**
+
+- Faktura korygująca powstaje automatycznie po każdym udanym zwrocie zamówienia z fakturą
+  (zdarzenie `payment.refunded`, worker). Zwrot sprzed wystawienia faktury dostaje
+  korektę zaraz po fakturze, w tej samej transakcji. Jeden zwrot = jedna korekta.
+- Osobna seria numerów per sklep i rok (`KOR/1/2026`), prefiks w ustawieniach faktur
+  (musi być inny niż prefiks faktur). Licznik ma rodzaj (faktura, korekta) i tę samą
+  blokadę co faktury.
+- Zwrot to kwota bez pozycji, więc korekta dzieli ją na stawki VAT proporcjonalnie do
+  wartości brutto, która została w każdej stawce (ta sama zasada co przy rabacie). Zwrot
+  całej reszty zeruje każdą stawkę. VAT korekty = VAT po korekcie − VAT przed, więc
+  faktura i korekty zawsze sumują się do VAT tego, co zostało.
+- PDF: faktura korygowana (numer, data), przyczyna (z formularza zwrotu), strony i pozycje
+  z faktury, tabela według stawek (brutto przed, korekta netto/VAT/brutto, brutto po).
+- Dostęp: e-mail z PDF (zdarzenie `invoice.corrected`), przyciski na stronie zamówienia
+  (token zamówienia), lista korekt na karcie „Faktura” w panelu. Formularz zwrotu
+  informuje, że korekta powstanie automatycznie.
+- Testy: 9 nowych w backendzie (zabezpieczenia sprawdzone mutacjami: korekta innego
+  zamówienia, izolacja organizacji, nieudany zwrot) i rozszerzony test e2e (zwrot w
+  panelu → korekta → PDF).
+- **Do sprawdzenia przez księgowego:** korekta według stawek zamiast zwróconych pozycji,
+  korekty zwrotów sprzed faktury, dokumenty potwierdzające uzgodnienie z nabywcą.
+- Poza zakresem: korekty pojedynczych pozycji (zwroty musiałyby mieć pozycje), korekty z
+  innych przyczyn (np. błędny adres).
 
 **Wynik U3.3 (29.11.2026):**
 
@@ -237,7 +262,7 @@ Po zmianie strona podaje tylko rolę elementu:
   → pobranie PDF → panel).
 - **Do sprawdzenia przez księgowego:** treść faktury, data sprzedaży, metoda liczenia VAT
   od brutto. W Polsce faktury B2B mogą wymagać KSeF (U3.4, Pro).
-- **U3.3a (następny krok):** faktury korygujące przy zwrotach.
+- **U3.3a:** faktury korygujące przy zwrotach — wynik powyżej.
 
 **Wynik U3.2 (29.11.2026):**
 

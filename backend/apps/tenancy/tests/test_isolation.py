@@ -36,8 +36,10 @@ from backend.apps.checkout.models import ShippingMethod
 from backend.apps.digital.models import DigitalAsset, DigitalDelivery
 from backend.apps.discounts.models import DiscountCode
 from backend.apps.extensions.base import extension_configs
+from backend.apps.invoices.models import Invoice, InvoiceCorrection
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
+from backend.apps.payments.models import Payment, Refund
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.querysets import TenantQuerySet
 
@@ -68,6 +70,7 @@ ENDPOINTS = (
     Endpoint("store-invoice-settings", ("GET", "PATCH"), ("store_id",)),
     Endpoint("order-invoice", ("GET", "POST"), ("order_id",)),
     Endpoint("order-invoice-pdf", ("GET",), ("order_id",)),
+    Endpoint("order-correction-pdf", ("GET",), ("order_id", "correction_id")),
     Endpoint("product-list-create", ("GET", "POST")),
     Endpoint("product-detail", ("GET", "PATCH", "DELETE"), ("product_id",)),
     Endpoint("product-variants", ("GET", "POST"), ("product_id",)),
@@ -206,6 +209,57 @@ def build_graph(organization, owner, prefix):
     delivery = DigitalDelivery.objects.create(
         organization=organization, order=order, order_item=item, asset=asset, download_limit=5
     )
+    payment = Payment.objects.create(
+        organization=organization,
+        order=order,
+        provider="bank_transfer",
+        status=Payment.Status.PAID,
+        amount=Decimal("10.00"),
+        currency="PLN",
+    )
+    refund = Refund.objects.create(
+        organization=organization,
+        payment=payment,
+        amount=Decimal("1.00"),
+        currency="PLN",
+        reason="Damaged",
+        status=Refund.Status.SUCCEEDED,
+    )
+    breakdown = [{"rate": "23.00", "gross": "10.00", "net": "8.13", "vat": "1.87"}]
+    invoice = Invoice.objects.create(
+        organization=organization,
+        store=store,
+        order=order,
+        number=f"{prefix.upper()}/1/2026",
+        year=2026,
+        sequence=1,
+        issue_date="2026-01-02",
+        sale_date="2026-01-02",
+        locale="pl-PL",
+        currency="PLN",
+        seller={"name": prefix},
+        buyer={"name": "Ann"},
+        lines=[],
+        tax_breakdown=breakdown,
+        total_net=Decimal("8.13"),
+        total_vat=Decimal("1.87"),
+        total_gross=Decimal("10.00"),
+    )
+    correction = InvoiceCorrection.objects.create(
+        organization=organization,
+        store=store,
+        invoice=invoice,
+        refund=refund,
+        number=f"K{prefix.upper()}/1/2026",
+        year=2026,
+        sequence=1,
+        issue_date="2026-01-03",
+        reason="Damaged",
+        rows=[],
+        total_net=Decimal("-0.81"),
+        total_vat=Decimal("-0.19"),
+        total_gross=Decimal("-1.00"),
+    )
     return {
         "organization_id": organization.id,
         "store_id": store.id,
@@ -222,6 +276,7 @@ def build_graph(organization, owner, prefix):
         "discount_id": discount.id,
         "asset_id": asset.id,
         "delivery_id": delivery.id,
+        "correction_id": correction.id,
     }
 
 

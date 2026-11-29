@@ -512,7 +512,9 @@
     "issued": "Faktura wystawiona",
     "requested": "Kupujący poprosił o fakturę.",
     "none": "Brak faktury.",
-    "refundWarning": "To zamówienie ma fakturę {{number}}. Kramio nie wystawia jeszcze faktur korygujących: wystaw korektę w programie księgowym.",
+    "refundCorrection": "To zamówienie ma fakturę {{number}}. Po udanym zwrocie Kramio wystawi fakturę korygującą i wyśle ją kupującemu.",
+    "correction": "Korekta {{number}} z {{date}}: {{amount}}",
+    "downloadCorrection": "Pobierz korektę {{number}}",
     "settings": {
       "hint": "Dane drukowane na każdej fakturze tego sklepu. Wystawione faktury zachowują dane z dnia wystawienia.",
       "incomplete": "Uzupełnij nazwę, adres i NIP sprzedawcy. Do tego czasu faktury nie są wystawiane (także automatycznie).",
@@ -523,6 +525,8 @@
       "placeOfIssue": "Miejsce wystawienia",
       "prefix": "Prefiks numeru",
       "prefixHint": "Numeracja roczna: {{example}}. Litery, cyfry i -.",
+      "correctionPrefix": "Prefiks korekty",
+      "correctionPrefixHint": "Faktury korygujące przy zwrotach: {{example}}. Użyj innego prefiksu niż dla faktur.",
       "footer": "Stopka",
       "footerHint": "Opcjonalny tekst na dole każdej faktury.",
       "disclaimer": "To nie porada podatkowa. Treść i numerację faktur sprawdź z księgowym. W Polsce faktury dla firm mogą wymagać KSeF."

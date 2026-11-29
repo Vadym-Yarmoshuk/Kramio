@@ -4,8 +4,12 @@ An invoice is a snapshot: the seller, the buyer, the lines and the VAT per rate 
 when it is issued. Numbers run per store and year (`FV/1/2026`), have no gaps and are
 given out under a row lock in the same transaction as the invoice.
 
-Not tax advice: check the invoice content and numbering with an accountant for your
-country. Corrections (credit notes) for refunds are not implemented yet.
+A refund of an invoiced order gets a correction invoice (`KOR/1/2026`, its own series).
+Refunds are amounts, not lines, so the refund is split over the VAT rates in proportion
+to what is left of each rate (the same rule as for a discount).
+
+Not tax advice: check the invoice content, the numbering and the way a refund is split
+over VAT rates with an accountant for your country.
 """
 
 from __future__ import annotations
@@ -17,10 +21,16 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
-from backend.apps.checkout.tax import split_discount
+from backend.apps.checkout.tax import split_discount, vat_included
 from backend.apps.events.services import record_event
-from backend.apps.invoices.models import Invoice, InvoiceCounter, InvoiceSettings
+from backend.apps.invoices.models import (
+    Invoice,
+    InvoiceCorrection,
+    InvoiceCounter,
+    InvoiceSettings,
+)
 from backend.apps.orders.models import Order
+from backend.apps.payments.models import Refund
 
 logger = logging.getLogger(__name__)
 CENT = Decimal("0.01")
@@ -118,6 +128,14 @@ def _lines(order: Order) -> list[dict]:
     return lines
 
 
+def _next_number(store, kind: str, year: int) -> int:
+    """Next number of a series. The caller holds the store's settings row lock."""
+    counter, _ = InvoiceCounter.objects.get_or_create(store=store, kind=kind, year=year)
+    counter.last_number += 1
+    counter.save(update_fields=("last_number",))
+    return counter.last_number
+
+
 def _payment(order: Order) -> tuple[dict, date]:
     """Payment details and the date of sale (the local date of the payment)."""
     payment = order.payments.filter(paid_at__isnull=False).order_by("-paid_at").first()
@@ -147,12 +165,10 @@ def issue_invoice(order: Order, *, actor=None) -> tuple[Invoice, bool]:
             raise InvoiceError(
                 "Fill in the seller's name, address and tax ID in the store's invoice settings."
             )
-        # One issuer at a time per store: the settings row is the lock for the counter.
+        # One issuer at a time per store: the settings row is the lock for the counters.
         settings_row = InvoiceSettings.objects.select_for_update().get(pk=settings_row.pk)
         issue_date = timezone.localdate()
-        counter, _ = InvoiceCounter.objects.get_or_create(store=store, year=issue_date.year)
-        counter.last_number += 1
-        counter.save(update_fields=("last_number",))
+        sequence = _next_number(store, InvoiceCounter.Kind.INVOICE, issue_date.year)
         payment, sale_date = _payment(locked)
         breakdown = locked.tax_breakdown
         total_vat = sum((Decimal(row["vat"]) for row in breakdown), start=Decimal("0"))
@@ -161,9 +177,9 @@ def issue_invoice(order: Order, *, actor=None) -> tuple[Invoice, bool]:
             organization_id=locked.organization_id,
             store=store,
             order=locked,
-            number=f"{settings_row.number_prefix}/{counter.last_number}/{issue_date.year}",
+            number=f"{settings_row.number_prefix}/{sequence}/{issue_date.year}",
             year=issue_date.year,
-            sequence=counter.last_number,
+            sequence=sequence,
             issue_date=issue_date,
             sale_date=sale_date,
             place_of_issue=settings_row.place_of_issue,
@@ -188,6 +204,11 @@ def issue_invoice(order: Order, *, actor=None) -> tuple[Invoice, bool]:
             store_id=store.id,
             payload={"order_id": str(locked.id), "number": invoice.number},
         )
+        # Refunds made before the invoice get their corrections now, after the invoice.
+        for refund in Refund.objects.filter(
+            payment__order=locked, status=Refund.Status.SUCCEEDED
+        ).order_by("created_at"):
+            _issue_correction(invoice, refund, settings_row, actor=actor)
     return invoice, True
 
 
@@ -202,3 +223,113 @@ def issue_if_requested(order: Order) -> Invoice | None:
         logger.warning("Invoice for order %s not issued: %s", order.id, exc)
         return None
     return invoice
+
+
+# --- Corrections -----------------------------------------------------------------------
+
+
+def remaining_by_rate(invoice: Invoice) -> dict[Decimal, tuple[Decimal, Decimal]]:
+    """Gross and VAT per rate still on the invoice after its corrections."""
+    remaining: dict[Decimal, tuple[Decimal, Decimal]] = {
+        Decimal(row["rate"]): (Decimal(row["gross"]), Decimal(row["vat"]))
+        for row in invoice.tax_breakdown
+    }
+    for correction in invoice.corrections.all():
+        for row in correction.rows:
+            rate = Decimal(row["rate"])
+            gross, vat = remaining.get(rate, (Decimal("0"), Decimal("0")))
+            remaining[rate] = (gross + Decimal(row["gross"]), vat + Decimal(row["vat"]))
+    return remaining
+
+
+def _issue_correction(
+    invoice: Invoice, refund: Refund, settings_row: InvoiceSettings, *, actor=None
+) -> InvoiceCorrection | None:
+    """Correction for one succeeded refund. The caller holds the order lock and the store's
+    settings row lock. Returns None when there is nothing left to correct."""
+    existing = InvoiceCorrection.objects.filter(refund=refund).first()
+    if existing is not None:
+        return existing
+    if refund.currency != invoice.currency:
+        logger.warning("Refund %s not corrected: its currency differs.", refund.id)
+        return None
+    remaining = remaining_by_rate(invoice)
+    left = sum((gross for gross, _ in remaining.values()), start=Decimal("0"))
+    if left <= 0:
+        logger.warning("Refund %s not corrected: the invoice is corrected to 0.", refund.id)
+        return None
+    if refund.amount >= left:
+        # The rest of the invoice: every rate goes to zero exactly.
+        shares = {rate: gross for rate, (gross, _) in remaining.items()}
+    else:
+        shares = split_discount(
+            {rate: gross for rate, (gross, _) in remaining.items() if gross > 0}, refund.amount
+        )
+    rows = []
+    for rate in sorted(shares, reverse=True):
+        share = shares[rate]
+        if not share:
+            continue
+        before_gross, before_vat = remaining[rate]
+        after_gross = before_gross - share
+        # VAT of the change = VAT after minus VAT before, so the invoice and its
+        # corrections always add up to the VAT of what is left.
+        vat = vat_included(after_gross, rate) - before_vat
+        rows.append(
+            {
+                "rate": str(rate.quantize(CENT)),
+                "before_gross": str(before_gross),
+                "gross": str(-share),
+                "net": str(-share - vat),
+                "vat": str(vat),
+                "after_gross": str(after_gross),
+            }
+        )
+    total_gross = sum((Decimal(row["gross"]) for row in rows), start=Decimal("0"))
+    total_vat = sum((Decimal(row["vat"]) for row in rows), start=Decimal("0"))
+    issue_date = timezone.localdate()
+    sequence = _next_number(invoice.store, InvoiceCounter.Kind.CORRECTION, issue_date.year)
+    correction = InvoiceCorrection.objects.create(
+        organization_id=invoice.organization_id,
+        store=invoice.store,
+        invoice=invoice,
+        refund=refund,
+        number=f"{settings_row.correction_prefix}/{sequence}/{issue_date.year}",
+        year=issue_date.year,
+        sequence=sequence,
+        issue_date=issue_date,
+        reason=refund.reason,
+        rows=rows,
+        total_net=total_gross - total_vat,
+        total_vat=total_vat,
+        total_gross=total_gross,
+        issued_by=actor,
+    )
+    record_event(
+        event_type="invoice.corrected",
+        aggregate_type="invoice_correction",
+        aggregate_id=correction.id,
+        organization_id=correction.organization_id,
+        store_id=correction.store_id,
+        payload={
+            "order_id": str(invoice.order_id),
+            "invoice": invoice.number,
+            "number": correction.number,
+        },
+    )
+    return correction
+
+
+def correct_refund(refund: Refund) -> InvoiceCorrection | None:
+    """Issue the correction for a succeeded refund when its order has an invoice. Safe to
+    repeat: a refund has at most one correction."""
+    with transaction.atomic():
+        locked = Order.objects.select_for_update().get(pk=refund.payment.order_id)
+        invoice = Invoice.objects.select_related("store").filter(order=locked).first()
+        if invoice is None:
+            return None  # an invoice issued later corrects this refund itself
+        refund = Refund.objects.get(pk=refund.pk)
+        if refund.status != Refund.Status.SUCCEEDED:
+            return None
+        settings_row = InvoiceSettings.objects.select_for_update().get(store=invoice.store)
+        return _issue_correction(invoice, refund, settings_row, actor=refund.created_by)

@@ -19,5 +19,10 @@ export interface PatchedInvoiceSettingsRequest {
      * @pattern ^[A-Za-z0-9-]{1,20}$
      */
   number_prefix?: string;
+  /**
+     * @minLength 1
+     * @pattern ^[A-Za-z0-9-]{1,20}$
+     */
+  correction_prefix?: string;
   footer?: string;
 }

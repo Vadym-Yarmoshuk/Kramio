@@ -106,7 +106,7 @@ export default function RefundsCard({ order, onRefunded }: { order: Order; onRef
           {t('refunds.manualHint')}
         </Typography>
         {order.invoice && (
-          <Alert severity="warning">{t('invoices.refundWarning', { number: order.invoice.number })}</Alert>
+          <Alert severity="info">{t('invoices.refundCorrection', { number: order.invoice.number })}</Alert>
         )}
       </FormDialog>
     </Card>
