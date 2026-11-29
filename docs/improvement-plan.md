@@ -213,9 +213,29 @@ Po zmianie strona podaje tylko rolę elementu:
 | U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) — **ukończony 29.11.2026** | Core | S |
 | U3.3 | **Faktury PDF** z numeracją per sklep — **ukończony 29.11.2026**; korekty (U3.3a) — **ukończone 29.11.2026** | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
-| U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki — **część Core (U3.5a) ukończona 29.11.2026**; moduł InPost (U3.5b) następny | Core + Pro | L |
+| U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki — **ukończony 29.11.2026** (Core: U3.5a, moduł InPost w Pro: U3.5b) | Core + Pro | L |
 | U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
+
+**Wynik U3.5b — moduł InPost w Pro (29.11.2026):**
+
+- Decyzja właściciela: każdy sklep ma własne konto ShipX (ID organizacji i token). Token
+  zaszyfrowany kluczem `KRAMIO_SECRETS_KEY` (Fernet, lista kluczy pozwala na rotację),
+  API nigdy go nie zwraca. Klucz jest wymagany w produkcji.
+- Wcześniej mała zmiana w Core (PR #32), wymuszona przez dokumentację ShipX: numer
+  przesyłki może przyjść później (tworzenie jest asynchroniczne), etykieta dopiero gdy
+  przewoźnik ją ma (`label_ready`), adres webhooka odpowiada na GET.
+- Moduł `kramio_pro.inpost`: wyszukiwanie paczkomatów (miasto, kod, nazwa punktu),
+  sprawdzenie punktu w InPost przed zamówieniem, przesyłki paczkomatowe (gabaryty A, B, C)
+  i kurierskie (3 stałe pudełka) w trybie uproszczonym, mapowanie statusów ShipX,
+  odpytywanie i webhooki. Zakładka „InPost” w ustawieniach sklepu.
+- Webhooki InPost nie są podpisane: adres ma tajny klucz sklepu, a status jest zawsze
+  czytany ponownie z ShipX tokenem sklepu, nigdy z treści webhooka.
+- Testy: 19 na udawanym ShipX (zabezpieczenia sprawdzone mutacjami: klucz webhooka, sklep
+  przesyłki, status z ShipX, token tylko do zapisu). Core i Pro razem: 384 testy.
+- **Do sprawdzenia w sandboxie InPost przed prawdziwymi przesyłkami:** format `parcels`,
+  szablon `medium`, parametry etykiety, autoryzacja API punktów, adres publicznej strony
+  śledzenia. Wymiary pudełek kurierskich to założenie (do sprawdzenia z umową).
 
 **Wynik U3.5a — przesyłki w Core (29.11.2026):**
 
@@ -242,7 +262,7 @@ Po zmianie strona podaje tylko rolę elementu:
   swojego przewoźnika, izolacja organizacji, status zamówienia, ręczny status tylko bez
   śledzenia) i test e2e (przewoźnik w metodzie → wybór paczkomatu → płatność → przesyłka,
   etykieta, śledzenie do doręczenia → strona kupującego).
-- **U3.5b (następny krok, Pro):** moduł InPost (ShipX: punkty, przesyłki paczkomatowe i
+- **U3.5b (Pro, wynik powyżej):** moduł InPost (ShipX: punkty, przesyłki paczkomatowe i
   kurierskie, etykiety, statusy, webhooki), dane dostępowe per sklep.
 
 **Wynik U3.3a (29.11.2026):**
