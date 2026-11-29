@@ -77,6 +77,8 @@ class TrackingUpdate:
     status: str  # Shipment.Status
     occurred_at: datetime
     description: str = ""
+    # Set when the carrier gives the tracking number later (asynchronous shipment creation).
+    tracking_number: str = ""
 
 
 @dataclass(frozen=True)
@@ -128,6 +130,10 @@ class Carrier(ABC):
     def label(self, shipment: Shipment) -> bytes | None:
         """The shipping label as PDF, or None when the carrier has no labels."""
         return None
+
+    def label_ready(self, shipment: Shipment) -> bool:
+        """Whether the label can be downloaded now (some carriers make it later)."""
+        return bool(shipment.reference)
 
     def tracking_url(self, shipment: Shipment) -> str:
         return ""

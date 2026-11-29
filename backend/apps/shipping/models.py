@@ -16,7 +16,7 @@ class Shipment(models.Model):
         # The carrier call is in progress; turns into created or failed.
         PENDING = "pending", "Being created"
         FAILED = "failed", "Not created"
-        CREATED = "created", "Label ready"
+        CREATED = "created", "Created"
         IN_TRANSIT = "in_transit", "In transit"
         READY_FOR_PICKUP = "ready_for_pickup", "Ready for pickup"
         DELIVERED = "delivered", "Delivered"

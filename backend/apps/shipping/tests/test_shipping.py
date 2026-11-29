@@ -324,6 +324,31 @@ class TrackingTests(ShippingTestCase):
         shipment.refresh_from_db()
         self.assertEqual(shipment.status, "created")
 
+    def test_carrier_can_give_the_tracking_number_later(self):
+        shipment = self.shipment()
+        Shipment.objects.filter(pk=shipment.pk).update(tracking_number="")
+        body, signature = signed_webhook(shipment.reference, "created", "evt-0", "LATE123")
+
+        self.assertEqual(self.webhook(body, signature).json(), {"changed": 0})
+
+        shipment.refresh_from_db()
+        self.assertEqual((shipment.status, shipment.tracking_number), ("created", "LATE123"))
+
+    def test_carriers_answer_address_checks(self):
+        self.assertEqual(Client().get("/api/v1/shipping/webhooks/fake/").json(), {"ok": True})
+        self.assertEqual(Client().get("/api/v1/shipping/webhooks/nope/").status_code, 404)
+
+    def test_label_waits_until_the_carrier_has_it(self):
+        shipment = self.shipment()
+        url = f"/api/v1/orders/{shipment.order_id}/shipments/"
+
+        with mock.patch.object(FakeCarrier, "label_ready", return_value=False):
+            listed = self.panel.get(url).data[0]
+            label = self.panel.get(f"/api/v1/shipping/shipments/{shipment.id}/label/")
+
+        self.assertFalse(listed["has_label"])
+        self.assertEqual(label.status_code, 404)
+
     def test_webhook_changes_shipments_of_its_own_carrier_only(self):
         shipment = self.shipment()
         Shipment.objects.filter(pk=shipment.pk).update(carrier="other")

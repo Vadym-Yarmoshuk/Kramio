@@ -112,7 +112,7 @@
     "shipment": {
       "pending": "W trakcie tworzenia",
       "failed": "Nieutworzona",
-      "created": "Etykieta gotowa",
+      "created": "Utworzona",
       "in_transit": "W drodze",
       "ready_for_pickup": "Do odbioru",
       "delivered": "Doręczona",

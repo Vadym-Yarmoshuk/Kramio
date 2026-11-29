@@ -56,7 +56,9 @@ def sign(body: bytes) -> str:
     return "sha256=" + salted_hmac(_SALT, body, algorithm="sha256").hexdigest()
 
 
-def signed_webhook(reference: str, status: str, event_id: str) -> tuple[bytes, str]:
+def signed_webhook(
+    reference: str, status: str, event_id: str, tracking_number: str = ""
+) -> tuple[bytes, str]:
     """A webhook body and signature, as the fake carrier would send them."""
     body = json.dumps(
         {
@@ -66,6 +68,7 @@ def signed_webhook(reference: str, status: str, event_id: str) -> tuple[bytes, s
                     "shipment": reference,
                     "status": status,
                     "at": timezone.now().isoformat(),
+                    "tracking_number": tracking_number,
                 }
             ]
         }
@@ -162,6 +165,7 @@ class FakeCarrier(Carrier):
                         event_id=str(event["id"]),
                         status=str(event["status"]),
                         occurred_at=datetime.fromisoformat(event["at"]),
+                        tracking_number=str(event.get("tracking_number") or ""),
                     ),
                 )
                 for event in events

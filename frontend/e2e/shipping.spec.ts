@@ -70,7 +70,7 @@ test('a buyer picks a parcel locker and the merchant ships the order with the te
   await page.getByRole('option', { name: /^Small/ }).click();
   await page.getByRole('button', { name: 'Create shipment' }).click();
   await expect(page.getByText('Shipment created')).toBeVisible();
-  await expect(page.getByText('Label ready')).toBeVisible();
+  await expect(page.getByText('Created', { exact: true })).toBeVisible();
   const label = await page.request.get((await page.getByRole('link', { name: 'Label (PDF)' }).getAttribute('href')) ?? '');
   expect(label.headers()['content-type']).toBe('application/pdf');
 

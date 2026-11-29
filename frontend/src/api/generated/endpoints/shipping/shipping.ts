@@ -9,6 +9,7 @@ import type {
   Carrier,
   Shipment,
   ShipmentStatusRequest,
+  ShippingWebhookCheck,
   ShippingWebhookReceived,
   ShippingWebhooksCreateBodyOne,
   ShippingWebhooksCreateBodyThree,
@@ -126,6 +127,30 @@ export const shippingShipmentsStatusCreate = async (shipmentId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(shipmentStatusRequest)
+  }
+);}
+
+
+export const getShippingWebhooksRetrieveUrl = (carrierCode: string,) => {
+
+
+
+
+  return `/api/v1/shipping/webhooks/${carrierCode}/`
+}
+
+/**
+ * Some carriers (InPost) check the webhook address with a GET request.
+ * @summary Answer a carrier's address check
+ */
+export const shippingWebhooksRetrieve = async (carrierCode: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ShippingWebhookCheck> => {
+
+  return orvalFetch<ShippingWebhookCheck>(getShippingWebhooksRetrieveUrl(carrierCode),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

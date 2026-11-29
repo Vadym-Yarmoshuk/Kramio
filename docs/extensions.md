@@ -169,9 +169,9 @@ A parcel service (InPost, DPD, ...) is an adapter that subclasses
 | `is_available(store)` | Whether the store can use it, for example when its credentials are set. Methods of an unavailable carrier are not offered at checkout. |
 | `search_points(store, service, query)`, `get_point(store, service, point_id)` | Pickup points for the checkout search, and one point to check the buyer's choice. |
 | `create_shipment(shipment, request)` | Create the shipment at the carrier; return `ShipmentStart(reference, tracking_number, status)`. Raise `CarrierError` with a readable reason when the carrier refuses. |
-| `labels`, `label(shipment)` | Set `labels = True` and return the label PDF. |
+| `labels`, `label(shipment)`, `label_ready(shipment)` | Set `labels = True` and return the label PDF. `label_ready()` says when the carrier has the label (default: when the shipment has a reference). |
 | `tracking_url(shipment)` | A public tracking page for the buyer. |
-| `refresh(shipment)` | `TrackingUpdate(event_id, status, occurred_at)`s read from the carrier (polling). |
+| `refresh(shipment)` | `TrackingUpdate(event_id, status, occurred_at, tracking_number="")`s read from the carrier (polling). Carriers that create shipments asynchronously return `ShipmentStart` without a tracking number and give it later in an update. |
 | `parse_webhook(request)` | Verify the request (raise `InvalidWebhook`) and return `WebhookUpdate(reference, update)`s. |
 
 The Core does the rest:
@@ -187,7 +187,8 @@ The Core does the rest:
 - The order follows: the first shipment on its way moves a `processing` order to
   `shipped`; when every shipment is delivered, the order becomes `completed`. Both changes
   are recorded as made by the person who created the shipment.
-- Webhooks arrive at `POST /api/v1/shipping/webhooks/<code>/`; the beat task
+- Webhooks arrive at `POST /api/v1/shipping/webhooks/<code>/` (a `GET` answers 200 for
+  carriers that check the address first); the beat task
   `shipping.refresh_shipments` polls open shipments every 15 minutes (at most once per
   `SHIPPING_REFRESH_MINUTES`, 30 by default).
 - Emails: the "shipped" email lists the tracking numbers; `ready_for_pickup` sends "your

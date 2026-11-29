@@ -9,7 +9,7 @@
 /**
  * * `pending` - Being created
  * * `failed` - Not created
- * * `created` - Label ready
+ * * `created` - Created
  * * `in_transit` - In transit
  * * `ready_for_pickup` - Ready for pickup
  * * `delivered` - Delivered

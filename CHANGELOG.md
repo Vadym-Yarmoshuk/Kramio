@@ -74,7 +74,9 @@ All notable changes to the Kramio Core. The format follows
   buyer's order page; the order moves to shipped and completed with its shipments; the
   "shipped" email lists the tracking numbers, and a "ready for pickup" email. Core carriers:
   `manual` (tracking number by hand) and a test simulator (`SHIPPING_FAKE_CARRIER`). Guide:
-  `docs/guides/shipping.md`. InPost comes as a Pro module.
+  `docs/guides/shipping.md`. InPost comes as a Pro module. Carriers may give the tracking
+  number later in a tracking update and say when the label is ready (`label_ready`); the
+  webhook address answers `GET` checks.
 - VAT rates per product (empty: the store's rate). Order items keep their rate; orders keep
   a VAT breakdown per rate (`tax_breakdown`: gross, net, VAT; the discount is split over
   the rates in proportion, shipping uses the store's rate). The checkout, the order pages
