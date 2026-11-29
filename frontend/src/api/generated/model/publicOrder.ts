@@ -11,6 +11,7 @@ import type { PaymentInstructions } from './paymentInstructions.ts';
 import type { PaymentStatusEnum } from './paymentStatusEnum.ts';
 import type { PublicOrderItem } from './publicOrderItem.ts';
 import type { ShippingChoice } from './shippingChoice.ts';
+import type { TaxRow } from './taxRow.ts';
 
 export interface PublicOrder {
   payment: PaymentInstructions | null;
@@ -32,6 +33,7 @@ export interface PublicOrder {
   shipping_total: string;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   tax_total: string;
+  tax_breakdown: TaxRow[];
   vat_rate_percent: string;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   total: string;

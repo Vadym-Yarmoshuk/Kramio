@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -14,6 +14,7 @@ from backend.apps.checkout.store_settings import (
     checkout_settings,
     payment_methods,
 )
+from backend.apps.checkout.tax import tax_breakdown, total_vat
 from backend.apps.discounts.services import AppliedDiscount, DiscountError, apply_code
 from backend.apps.events.services import record_event
 from backend.apps.orders.models import Customer, Order, OrderItem
@@ -41,11 +42,6 @@ class CheckoutError(Exception):
 
 
 # --- Money --------------------------------------------------------------------------
-
-
-def vat_included(gross, rate):
-    """VAT contained in a gross amount at `rate` percent, rounded to the cent."""
-    return (gross * rate / (Decimal("100") + rate)).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 def shipping_cost(method, items_total, discount=None):
@@ -141,6 +137,12 @@ def apply_discount_to_cart(store, cart, code) -> AppliedDiscount:
         raise CheckoutError(str(exc), field="discount_code") from None
 
 
+def line_rate(line, settings_row):
+    """The product's VAT rate, or the store's when the product has none."""
+    rate = line.product.vat_rate_percent
+    return settings_row.vat_rate_percent if rate is None else rate
+
+
 def quote(store, cart, discount: AppliedDiscount | None = None):
     lines = cart_lines(cart, strict=False) if cart else []
     items_total = lines_total(lines)
@@ -172,6 +174,11 @@ def quote(store, cart, discount: AppliedDiscount | None = None):
         ],
         "payment_methods": [{"code": code, "name": name} for code, name in payments],
         "vat_rate_percent": str(settings_row.vat_rate_percent),
+        "vat_rates": sorted(
+            {str(line_rate(line, settings_row).quantize(CENT)) for line in lines},
+            key=Decimal,
+            reverse=True,
+        ),
         "terms_version": settings_row.terms_version,
         "terms_url": settings_row.terms_url,
         "withdrawal_days": settings_row.withdrawal_days,
@@ -297,6 +304,12 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
             "phone": data.get("phone", ""),
         },
     )
+    breakdown = tax_breakdown(
+        ((line_rate(line, settings_row), line.unit_price * line.quantity) for line in lines),
+        discount=discount_total,
+        shipping=shipping_total,
+        shipping_rate=settings_row.vat_rate_percent,
+    )
     now = timezone.now()
     order = Order.objects.create(
         organization_id=store.organization_id,
@@ -315,9 +328,8 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         discount_code=discount.code if discount else "",
         discount_total=discount_total,
         tax_rate_percent=settings_row.vat_rate_percent,
-        tax_total=vat_included(
-            items_total - discount_total + shipping_total, settings_row.vat_rate_percent
-        ),
+        tax_breakdown=breakdown,
+        tax_total=total_vat(breakdown),
         invoice_requested=bool(data.get("invoice_requested")),
         buyer_tax_id=data.get("buyer_tax_id", "") if data.get("invoice_requested") else "",
         terms_version=settings_row.terms_version,
@@ -335,6 +347,7 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
             product_type=line.product.product_type,
             quantity=line.quantity,
             unit_price=line.unit_price,
+            tax_rate_percent=line_rate(line, settings_row),
         )
         for line in lines
     )

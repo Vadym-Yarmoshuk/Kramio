@@ -22,6 +22,8 @@ export interface OrderItem {
   quantity: number;
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   unit_price: string;
+  /** @pattern ^-?\d{0,3}(?:\.\d{0,2})?$ */
+  tax_rate_percent: string;
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   readonly line_total: string;
 }

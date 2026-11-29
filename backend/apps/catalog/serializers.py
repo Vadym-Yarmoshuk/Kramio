@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any
 
 from django.utils.text import slugify
@@ -24,6 +25,15 @@ class ProductSerializer(serializers.ModelSerializer):
     # Optional: validate() derives it from the name when it is empty.
     slug = serializers.SlugField(max_length=255, required=False, allow_blank=True)
     categories = serializers.SerializerMethodField()
+    vat_rate_percent = serializers.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        min_value=Decimal("0"),
+        max_value=Decimal("99.99"),
+        required=False,
+        allow_null=True,
+        help_text="VAT rate in percent; empty: the store's rate.",
+    )
     category_ids = serializers.PrimaryKeyRelatedField(
         source="categories",
         queryset=Category.objects.none(),
@@ -43,6 +53,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "slug",
             "description",
             "status",
+            "vat_rate_percent",
             "categories",
             "category_ids",
             "created_at",

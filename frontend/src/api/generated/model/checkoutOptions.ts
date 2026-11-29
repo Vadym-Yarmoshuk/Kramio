@@ -23,8 +23,16 @@ export interface CheckoutOptions {
   shipping_countries: string[];
   shipping_methods: ShippingOption[];
   payment_methods: PaymentOption[];
-  /** @pattern ^-?\d{0,3}(?:\.\d{0,2})?$ */
+  /**
+     * The store's rate (shipping, products without one).
+     * @pattern ^-?\d{0,3}(?:\.\d{0,2})?$
+     */
   vat_rate_percent: string;
+  /**
+     * Rates of the products in the cart, highest first.
+     * @items.pattern ^-?\d{0,3}(?:\.\d{0,2})?$
+     */
+  vat_rates: string[];
   terms_version: string;
   terms_url: string;
   withdrawal_days: number;

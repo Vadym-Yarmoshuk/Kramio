@@ -36,6 +36,8 @@ class Product(models.Model):
     slug = models.SlugField(max_length=255)
     description = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    # VAT rate in percent for this product; empty: the store's rate (checkout settings).
+    vat_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     categories: models.ManyToManyField[Category, ProductCategory] = models.ManyToManyField(
         "Category",
         through="ProductCategory",
@@ -55,6 +57,11 @@ class Product(models.Model):
             models.UniqueConstraint(
                 fields=("store", "slug"),
                 name="product_unique_store_slug",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(vat_rate_percent__isnull=True)
+                | models.Q(vat_rate_percent__gte=0, vat_rate_percent__lt=100),
+                name="product_vat_rate_range",
             ),
         ]
         indexes = [

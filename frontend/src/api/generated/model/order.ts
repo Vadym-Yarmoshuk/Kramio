@@ -12,6 +12,7 @@ import type { OrderSourceEnum } from './orderSourceEnum.ts';
 import type { OrderStatusEnum } from './orderStatusEnum.ts';
 import type { PaymentStatusEnum } from './paymentStatusEnum.ts';
 import type { StatusChange } from './statusChange.ts';
+import type { TaxRow } from './taxRow.ts';
 
 export interface Order {
   readonly id: string;
@@ -42,6 +43,7 @@ export interface Order {
   discount_total: string;
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   tax_total: string;
+  readonly tax_breakdown: readonly TaxRow[];
   /** @pattern ^-?\d{0,12}(?:\.\d{0,2})?$ */
   readonly total: string;
   invoice_requested: boolean;

@@ -158,6 +158,7 @@ export * from './storefrontVariantAttributes.ts';
 export * from './storeLogoUploadRequest.ts';
 export * from './storeRequest.ts';
 export * from './storeStatusEnum.ts';
+export * from './taxRow.ts';
 export * from './topProduct.ts';
 export * from './warehouse.ts';
 export * from './warehouseCreateRequest.ts';

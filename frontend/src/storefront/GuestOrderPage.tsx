@@ -14,6 +14,7 @@ import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
 import { formatMoney } from '../utils/format';
+import { vatByRate } from '../utils/vat';
 import { type CheckoutOptions, type GuestOrder, storefrontBase } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import DownloadsSection from './DownloadsSection';
@@ -162,6 +163,7 @@ export default function GuestOrderPage() {
               </Stack>
               <Typography variant="caption">
                 {t('orders.vatIncluded', { amount: formatMoney(order.tax_total, order.currency) })}
+                {vatByRate(order.tax_breakdown, order.currency) && ` (${vatByRate(order.tax_breakdown, order.currency)})`}
               </Typography>
             </Stack>
             <Typography variant="caption">

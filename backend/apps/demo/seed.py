@@ -35,6 +35,7 @@ from backend.apps.catalog.models import (
 from backend.apps.catalog.object_storage import delete_private_object, upload_private_object
 from backend.apps.catalog.renditions import make_renditions, storage_keys
 from backend.apps.checkout.store_settings import checkout_settings
+from backend.apps.checkout.tax import tax_breakdown, total_vat
 from backend.apps.digital.models import DigitalAsset
 from backend.apps.digital.services import grant_for_order
 from backend.apps.discounts.models import DiscountCode
@@ -46,7 +47,14 @@ from backend.apps.stores.models import Store
 logger = logging.getLogger(__name__)
 
 VAT = Decimal("23")
+# Demo example of a second rate: the e-books use a reduced rate. Not tax advice; the real
+# rate of a product depends on the country and the product.
+EBOOK_VAT = Decimal("5")
 SHIPPING = Decimal("16.99")
+
+
+def _rate(product: Product) -> Decimal:
+    return VAT if product.vat_rate_percent is None else product.vat_rate_percent
 
 
 @dataclass
@@ -367,6 +375,7 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
             description=spec.description,
             product_type=Product.Type.DIGITAL if spec.digital else Product.Type.PHYSICAL,
             status=spec.status,
+            vat_rate_percent=EBOOK_VAT if spec.digital else None,
             created_by=owner,
         )
         ProductCategory.objects.create(
@@ -475,6 +484,14 @@ def _orders(organization, store, warehouse, customers, variants, rng):
             "shipped": Order.Status.SHIPPED,
             "cancelled": Order.Status.CANCELLED,
         }.get(outcome, Order.Status.CONFIRMED)
+        breakdown = tax_breakdown(
+            (
+                (_rate(product), price * quantity)
+                for (_, product, price), quantity in zip(lines, quantities, strict=True)
+            ),
+            shipping=shipping,
+            shipping_rate=VAT,
+        )
         order = Order.objects.create(
             organization=organization,
             store=store,
@@ -496,7 +513,8 @@ def _orders(organization, store, warehouse, customers, variants, rng):
             shipping_method_name="Courier" if physical else "",
             tax_rate_percent=VAT,
             shipping_total=shipping,
-            tax_total=_money(gross * VAT / (100 + VAT)),
+            tax_breakdown=breakdown,
+            tax_total=total_vat(breakdown),
             terms_version="1",
             terms_accepted_at=now,
             digital_delivery_consent_at=now if digital else None,
@@ -510,6 +528,7 @@ def _orders(organization, store, warehouse, customers, variants, rng):
                 product_type=product.product_type,
                 quantity=quantity,
                 unit_price=price,
+                tax_rate_percent=_rate(product),
             )
             # Confirmed physical orders hold a reservation, as the checkout would make.
             if status == Order.Status.CONFIRMED and product.product_type == Product.Type.PHYSICAL:

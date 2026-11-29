@@ -25,6 +25,7 @@ import { useSession } from '../../../session/SessionProvider';
 import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { formatDateTime, formatMoney } from '../../../utils/format';
+import { vatByRate } from '../../../utils/vat';
 import RefundsCard from './RefundsCard';
 import DigitalDeliveriesCard from './DigitalDeliveriesCard';
 
@@ -210,6 +211,7 @@ export default function OrderDetailPage() {
                   {Number(order.tax_total) > 0 && (
                     <Typography variant="caption" sx={{ textAlign: 'right' }}>
                       {t('orders.vatIncluded', { amount: formatMoney(order.tax_total, order.currency) })}
+                {vatByRate(order.tax_breakdown, order.currency) && ` (${vatByRate(order.tax_breakdown, order.currency)})`}
                     </Typography>
                   )}
                 </Stack>

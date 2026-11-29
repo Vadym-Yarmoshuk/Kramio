@@ -90,6 +90,7 @@ def public_order_data(order):
         ),
         "shipping_total": str(order.shipping_total),
         "tax_total": str(order.tax_total),
+        "tax_breakdown": order.tax_breakdown,
         "vat_rate_percent": str(order.tax_rate_percent.normalize()),
         "total": str(order.grand_total),
         "shipping_address": order.shipping_address,
