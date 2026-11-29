@@ -67,6 +67,11 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Error reporting to Sentry or a compatible service such as GlitchTip (plan U2.3):
+  on with `SENTRY_DSN`; Django and Celery errors and `ERROR` log lines with the request
+  ID, environment and release. No personal data or secrets leave the server: no cookies,
+  bodies, user details, IP addresses, local variables, SQL parameters or query string
+  values, and only harmless headers.
 - Saved addresses and a cart on the buyer account (plan U3.9b): addresses per
   organization (at most 20, a default one, no duplicates) on the account page and at
   checkout ("Save this address in my account", a saved-address picker); the cart of a
