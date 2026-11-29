@@ -102,6 +102,7 @@ KRAMIO_EXTENSIONS=kramio_pro.billing,kramio_pro.payments
 | Plan limits | `register_limit_checker(fn)`; raise `LimitExceeded(resource, limit)` → HTTP 403 `{"detail", "code": "plan_limit_reached", "resource", "limit"}` |
 | Domain events | `handlers.py` with `@subscribe("order.paid", ...)` is discovered automatically (see [events-outbox.md](events-outbox.md)) |
 | Payment providers | `register_provider(MyProvider())` in `ready()`; see below |
+| Shipping carriers | `register_carrier(MyCarrier())` in `ready()`; see below |
 
 A complete minimal extension used by the tests: `backend/apps/extensions/tests/example_extension/`.
 
@@ -155,6 +156,47 @@ Webhooks arrive at `POST /api/v1/payments/webhooks/<code>/`. The Core stores eac
 (unique provider + event ID), checks that amount and currency match the payment, and never
 settles a closed attempt (`needs_review` instead). The adapter only translates. Core examples:
 `providers/bank_transfer.py`, `providers/fake.py` (signed test webhooks).
+
+## Shipping carriers
+
+A parcel service (InPost, DPD, ...) is an adapter that subclasses
+`backend.apps.shipping.carriers.Carrier`:
+
+| Member | Responsibility |
+|---|---|
+| `code`, `name` | Stable code (stored on methods, orders and shipments) and the name the merchant sees. |
+| `services()` | `CarrierService(code, name, pickup_point=..., parcels=((code, name), ...))` per service, for example a parcel locker (with pickup points) and a courier. |
+| `is_available(store)` | Whether the store can use it, for example when its credentials are set. Methods of an unavailable carrier are not offered at checkout. |
+| `search_points(store, service, query)`, `get_point(store, service, point_id)` | Pickup points for the checkout search, and one point to check the buyer's choice. |
+| `create_shipment(shipment, request)` | Create the shipment at the carrier; return `ShipmentStart(reference, tracking_number, status)`. Raise `CarrierError` with a readable reason when the carrier refuses. |
+| `labels`, `label(shipment)` | Set `labels = True` and return the label PDF. |
+| `tracking_url(shipment)` | A public tracking page for the buyer. |
+| `refresh(shipment)` | `TrackingUpdate(event_id, status, occurred_at)`s read from the carrier (polling). |
+| `parse_webhook(request)` | Verify the request (raise `InvalidWebhook`) and return `WebhookUpdate(reference, update)`s. |
+
+The Core does the rest:
+
+- A delivery method names a carrier and a service (panel → store → Delivery methods).
+- Checkout resolves the pickup point with `get_point()` before any lock is taken and keeps
+  a snapshot on the order. A phone number is required for pickup points.
+- A shipment is saved as `pending`, the carrier is called outside the transaction, then the
+  result is saved (`created`, or `failed` with the reason).
+- Tracking updates are stored once per event ID (`ShipmentEvent`); the latest one sets the
+  status. Statuses: `created`, `in_transit`, `ready_for_pickup`, `delivered`, `returned`,
+  `cancelled`.
+- The order follows: the first shipment on its way moves a `processing` order to
+  `shipped`; when every shipment is delivered, the order becomes `completed`. Both changes
+  are recorded as made by the person who created the shipment.
+- Webhooks arrive at `POST /api/v1/shipping/webhooks/<code>/`; the beat task
+  `shipping.refresh_shipments` polls open shipments every 15 minutes (at most once per
+  `SHIPPING_REFRESH_MINUTES`, 30 by default).
+- Emails: the "shipped" email lists the tracking numbers; `ready_for_pickup` sends "your
+  parcel is waiting at ...".
+
+Core examples: `carriers/manual.py` (no integration: the merchant types the tracking number
+and marks the parcel delivered) and `carriers/fake.py` (a simulator with pickup points,
+labels, signed webhooks and tracking that moves one step per refresh; only with
+`SHIPPING_FAKE_CARRIER=1`, never in production).
 
 ## Frontend extension points
 

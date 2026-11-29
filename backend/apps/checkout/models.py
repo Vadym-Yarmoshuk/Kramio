@@ -47,6 +47,10 @@ class ShippingMethod(models.Model):
     free_from = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     is_active = models.BooleanField(default=True)
     position = models.PositiveSmallIntegerField(default=0)
+    # A registered carrier and one of its services (docs/extensions.md); empty: no
+    # integration, the merchant types the tracking number.
+    carrier = models.CharField(max_length=50, blank=True)
+    service = models.CharField(max_length=50, blank=True)
 
     class Meta:
         ordering = ("position", "name")

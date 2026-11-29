@@ -136,11 +136,16 @@ def send_order_shipped(event):
     order = _checkout_order(event)
     if order is None:
         return
+    tracking = [
+        f"{shipment.tracking_number} {shipment.tracking_url}".strip()
+        for shipment in order.shipments.exclude(tracking_number="")
+    ]
+    tracking_text = ("\n\nTracking: " + ", ".join(tracking)) if tracking else ""
     send_mail(
         subject=f"Order {order.number} has shipped",
         message=(
             f"Good news: your order {order.number} from {_single_line(order.store.name)} "
-            f"is on its way ({order.shipping_method_name or 'shipping'})."
+            f"is on its way ({order.shipping_method_name or 'shipping'}).{tracking_text}"
         ),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[order.customer.email],

@@ -1661,6 +1661,198 @@
                 }
             }
         },
+        "/api/v1/orders/{order_id}/shipments/": {
+            "get": {
+                "operationId": "orders_shipments_list",
+                "summary": "The order's shipments",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Shipment"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "orders_shipments_create",
+                "description": "A carrier refusal returns 201 with status `failed` and the reason.",
+                "summary": "Create a shipment of the order at its carrier",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentCreateRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Shipment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{order_id}/shipments/options/": {
+            "get": {
+                "operationId": "orders_shipments_options_retrieve",
+                "summary": "How shipments of the order are created (carrier, service, parcel sizes)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShipmentOptions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/customers/": {
             "get": {
                 "operationId": "orders_customers_list",
@@ -4792,6 +4984,324 @@
                 }
             }
         },
+        "/api/v1/shipping/carriers/": {
+            "get": {
+                "operationId": "shipping_carriers_list",
+                "summary": "Carriers for delivery methods (without the manual one)",
+                "tags": [
+                    "shipping"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Carrier"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/shipping/shipments/{shipment_id}/label/": {
+            "get": {
+                "operationId": "shipping_shipments_label_retrieve",
+                "summary": "The shipment's label as PDF",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "shipment_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shipping"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "application/pdf"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/shipping/shipments/{shipment_id}/refresh/": {
+            "post": {
+                "operationId": "shipping_shipments_refresh_create",
+                "summary": "Read the shipment's tracking from the carrier now",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "shipment_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shipping"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Shipment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/shipping/shipments/{shipment_id}/status/": {
+            "post": {
+                "operationId": "shipping_shipments_status_create",
+                "summary": "Set the status of a shipment without carrier tracking",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "shipment_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shipping"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentStatusRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentStatusRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentStatusRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Shipment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/shipping/webhooks/{carrier_code}/": {
+            "post": {
+                "operationId": "shipping_webhooks_create",
+                "description": "The carrier's adapter verifies the request. Each update is applied once.",
+                "summary": "Receive tracking updates from a carrier",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "carrier_code",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shipping"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShippingWebhookReceived"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/storefront/downloads/{token}/": {
             "get": {
                 "operationId": "storefront_downloads_retrieve",
@@ -6294,6 +6804,79 @@
                             }
                         },
                         "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/pickup-points/": {
+            "get": {
+                "operationId": "storefront_stores_pickup_points_list",
+                "summary": "Search pickup points of a delivery method",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "method",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Delivery method code",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "City, postal code or point",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PickupPoint"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
                     },
                     "429": {
                         "content": {
@@ -8125,6 +8708,64 @@
                 "type": "string",
                 "description": "* `bank_transfer` - bank_transfer"
             },
+            "Carrier": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "manual_status": {
+                        "type": "boolean"
+                    },
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CarrierService"
+                        }
+                    }
+                },
+                "required": [
+                    "code",
+                    "manual_status",
+                    "name",
+                    "services"
+                ]
+            },
+            "CarrierService": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "pickup_point": {
+                        "type": "boolean"
+                    },
+                    "parcels": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 2,
+                            "minItems": 2
+                        },
+                        "description": "(code, name) pairs of parcel sizes."
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "parcels",
+                    "pickup_point"
+                ]
+            },
             "Cart": {
                 "type": "object",
                 "properties": {
@@ -8539,6 +9180,10 @@
                     "discount_code": {
                         "type": "string",
                         "maxLength": 40
+                    },
+                    "pickup_point_id": {
+                        "type": "string",
+                        "maxLength": 64
                     }
                 },
                 "required": [
@@ -9806,6 +10451,15 @@
                 "type": "string",
                 "description": "* `active` - Active\n* `suspended` - Suspended"
             },
+            "ManualShipmentStatusEnum": {
+                "enum": [
+                    "delivered",
+                    "returned",
+                    "cancelled"
+                ],
+                "type": "string",
+                "description": "* `delivered` - Delivered\n* `returned` - Returned to sender\n* `cancelled` - Cancelled"
+            },
             "MarkPaidRequest": {
                 "type": "object",
                 "properties": {
@@ -10000,6 +10654,23 @@
                         "type": "string",
                         "maxLength": 100
                     },
+                    "shipping_carrier": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "shipping_service": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "pickup_point": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PickupPoint"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
                     "shipping_total": {
                         "type": "string",
                         "format": "decimal",
@@ -10093,10 +10764,13 @@
                     "items",
                     "number",
                     "payment_status",
+                    "pickup_point",
                     "refundable_amount",
                     "shipping_address",
+                    "shipping_carrier",
                     "shipping_method",
                     "shipping_method_name",
+                    "shipping_service",
                     "shipping_total",
                     "source",
                     "status",
@@ -10983,6 +11657,14 @@
                         "type": "integer",
                         "maximum": 32767,
                         "minimum": 0
+                    },
+                    "carrier": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "service": {
+                        "type": "string",
+                        "maxLength": 50
                     }
                 }
             },
@@ -11133,6 +11815,37 @@
                     "average_order_value",
                     "orders",
                     "revenue"
+                ]
+            },
+            "PickupPoint": {
+                "type": "object",
+                "description": "A carrier's pickup point (parcel locker, shop), as chosen at checkout.",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "opening_hours": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "address",
+                    "description",
+                    "id",
+                    "name",
+                    "opening_hours"
                 ]
             },
             "Price": {
@@ -11716,6 +12429,22 @@
                     "shipping_address": {
                         "$ref": "#/components/schemas/AddressSnapshot"
                     },
+                    "pickup_point": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PickupPoint"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "The pickup point the buyer chose, if any."
+                    },
+                    "shipments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShipmentSummary"
+                        },
+                        "description": "Parcels on their way."
+                    },
                     "invoice_requested": {
                         "type": "boolean"
                     },
@@ -11751,6 +12480,8 @@
                     "number",
                     "payment",
                     "payment_status",
+                    "pickup_point",
+                    "shipments",
                     "shipping_address",
                     "shipping_method",
                     "shipping_total",
@@ -11894,6 +12625,240 @@
                     "organization_id"
                 ]
             },
+            "Shipment": {
+                "type": "object",
+                "description": "A shipment in the panel: the summary plus what the merchant works with.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "carrier": {
+                        "type": "string"
+                    },
+                    "carrier_name": {
+                        "type": "string"
+                    },
+                    "service": {
+                        "type": "string"
+                    },
+                    "service_name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ShipmentStatusEnum"
+                    },
+                    "tracking_number": {
+                        "type": "string"
+                    },
+                    "tracking_url": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "parcel": {
+                        "type": "string"
+                    },
+                    "pickup_point": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PickupPoint"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "failure_reason": {
+                        "type": "string"
+                    },
+                    "has_label": {
+                        "type": "boolean"
+                    },
+                    "manual_status": {
+                        "type": "boolean",
+                        "description": "The merchant sets delivered, returned or cancelled by hand."
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShipmentEvent"
+                        }
+                    }
+                },
+                "required": [
+                    "carrier",
+                    "carrier_name",
+                    "created_at",
+                    "events",
+                    "failure_reason",
+                    "has_label",
+                    "id",
+                    "manual_status",
+                    "parcel",
+                    "pickup_point",
+                    "service",
+                    "service_name",
+                    "status",
+                    "tracking_number",
+                    "tracking_url"
+                ]
+            },
+            "ShipmentCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "parcel": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 50
+                    },
+                    "tracking_number": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 100
+                    },
+                    "tracking_url": {
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "format": "uri",
+                                "default": "",
+                                "maxLength": 500
+                            },
+                            {
+                                "type": "string",
+                                "maxLength": 0
+                            }
+                        ]
+                    }
+                }
+            },
+            "ShipmentEvent": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/ShipmentStatusEnum"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "description",
+                    "occurred_at",
+                    "status"
+                ]
+            },
+            "ShipmentOptions": {
+                "type": "object",
+                "description": "How the order's shipments are created: its carrier and service.",
+                "properties": {
+                    "carrier": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Carrier"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "service": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CarrierService"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Why shipments cannot be created."
+                    }
+                },
+                "required": [
+                    "available",
+                    "carrier",
+                    "reason",
+                    "service"
+                ]
+            },
+            "ShipmentStatusEnum": {
+                "enum": [
+                    "pending",
+                    "failed",
+                    "created",
+                    "in_transit",
+                    "ready_for_pickup",
+                    "delivered",
+                    "returned",
+                    "cancelled"
+                ],
+                "type": "string",
+                "description": "* `pending` - Being created\n* `failed` - Not created\n* `created` - Label ready\n* `in_transit` - In transit\n* `ready_for_pickup` - Ready for pickup\n* `delivered` - Delivered\n* `returned` - Returned to sender\n* `cancelled` - Cancelled"
+            },
+            "ShipmentStatusRequest": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/ManualShipmentStatusEnum"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "ShipmentSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "carrier": {
+                        "type": "string"
+                    },
+                    "carrier_name": {
+                        "type": "string"
+                    },
+                    "service": {
+                        "type": "string"
+                    },
+                    "service_name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ShipmentStatusEnum"
+                    },
+                    "tracking_number": {
+                        "type": "string"
+                    },
+                    "tracking_url": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "carrier",
+                    "carrier_name",
+                    "created_at",
+                    "id",
+                    "service",
+                    "service_name",
+                    "status",
+                    "tracking_number",
+                    "tracking_url"
+                ]
+            },
             "ShippingChoice": {
                 "type": "object",
                 "properties": {
@@ -11952,16 +12917,26 @@
                         "type": "integer",
                         "maximum": 32767,
                         "minimum": 0
+                    },
+                    "carrier": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "service": {
+                        "type": "string",
+                        "maxLength": 50
                     }
                 },
                 "required": [
+                    "carrier",
                     "code",
                     "free_from",
                     "id",
                     "is_active",
                     "name",
                     "position",
-                    "price"
+                    "price",
+                    "service"
                 ]
             },
             "ShippingMethodRequest": {
@@ -12003,6 +12978,14 @@
                         "type": "integer",
                         "maximum": 32767,
                         "minimum": 0
+                    },
+                    "carrier": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "service": {
+                        "type": "string",
+                        "maxLength": 50
                     }
                 },
                 "required": [
@@ -12035,6 +13018,10 @@
                         "format": "decimal",
                         "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$",
                         "description": "Cost for the current cart."
+                    },
+                    "pickup_point": {
+                        "type": "boolean",
+                        "description": "The buyer chooses a pickup point (search: pickup-points endpoint)."
                     }
                 },
                 "required": [
@@ -12042,7 +13029,19 @@
                     "cost",
                     "free_from",
                     "name",
+                    "pickup_point",
                     "price"
+                ]
+            },
+            "ShippingWebhookReceived": {
+                "type": "object",
+                "properties": {
+                    "changed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "changed"
                 ]
             },
             "StatusChange": {

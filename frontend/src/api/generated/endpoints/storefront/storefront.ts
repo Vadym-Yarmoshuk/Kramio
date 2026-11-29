@@ -16,6 +16,7 @@ import type {
   PatchedCartItemUpdateRequest,
   PaymentRetryRequest,
   PaymentSimulationRequest,
+  PickupPoint,
   PublicDownload,
   PublicOrder,
   StorefrontCategory,
@@ -23,7 +24,8 @@ import type {
   StorefrontProductPage,
   StorefrontProductsListParams,
   StorefrontStore,
-  StorefrontStoresImagesRetrieveParams
+  StorefrontStoresImagesRetrieveParams,
+  StorefrontStoresPickupPointsListParams
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -547,6 +549,38 @@ export const storefrontStoresOrdersSimulatePaymentCreate = async (storeId: strin
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(paymentSimulationRequest)
+  }
+);}
+
+
+export const getStorefrontStoresPickupPointsListUrl = (storeId: string,
+    params: StorefrontStoresPickupPointsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/storefront/stores/${storeId}/pickup-points/?${stringifiedParams}` : `/api/v1/storefront/stores/${storeId}/pickup-points/`
+}
+
+/**
+ * @summary Search pickup points of a delivery method
+ */
+export const storefrontStoresPickupPointsList = async (storeId: string,
+    params: StorefrontStoresPickupPointsListParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PickupPoint[]> => {
+
+  return orvalFetch<PickupPoint[]>(getStorefrontStoresPickupPointsListUrl(storeId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

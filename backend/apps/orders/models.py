@@ -114,6 +114,11 @@ class Order(models.Model):
     shipping_method = models.CharField(max_length=50, blank=True)
     # Snapshots: the store may rename methods or change its VAT rate later.
     shipping_method_name = models.CharField(max_length=100, blank=True)
+    # The method's carrier and service at checkout (empty: no carrier integration) and the
+    # pickup point the buyer chose (id, name, address), for parcel lockers and similar.
+    shipping_carrier = models.CharField(max_length=50, blank=True)
+    shipping_service = models.CharField(max_length=50, blank=True)
+    pickup_point = models.JSONField(default=dict, blank=True)
     tax_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     shipping_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     # Discount code used at checkout: a snapshot of the code and the amount taken off the

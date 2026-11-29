@@ -24,4 +24,8 @@ export interface ShippingMethod {
      * @maximum 32767
      */
   position: number;
+  /** @maxLength 50 */
+  carrier: string;
+  /** @maxLength 50 */
+  service: string;
 }

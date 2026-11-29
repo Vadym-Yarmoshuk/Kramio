@@ -31,9 +31,10 @@ import QueryError from '../components/QueryError';
 import { SidePanel } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { ratesList } from '../utils/vat';
-import { type CheckoutOptions, type GuestOrder, resetCart, storefrontBase, useCart } from './api';
+import { type CheckoutOptions, type GuestOrder, type PickupPoint, resetCart, storefrontBase, useCart } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import DiscountCodeForm from './DiscountCodeForm';
+import PickupPointPicker, { pointLabel } from './PickupPointPicker';
 
 const emptyAddress = { company: '', line1: '', line2: '', postal_code: '', city: '', country_code: 'PL' };
 
@@ -52,6 +53,7 @@ export default function CheckoutPage() {
   const [contact, setContact] = React.useState({ email: '', first_name: '', last_name: '', phone: '' });
   const [address, setAddress] = React.useState(emptyAddress);
   const [shippingMethod, setShippingMethod] = React.useState('');
+  const [pickupPoint, setPickupPoint] = React.useState<PickupPoint | null>(null);
   const [paymentMethod, setPaymentMethod] = React.useState('');
   const [invoice, setInvoice] = React.useState({ requested: false, taxId: '' });
   const [acceptTerms, setAcceptTerms] = React.useState(false);
@@ -93,7 +95,7 @@ export default function CheckoutPage() {
   const stepValid = [
     !!contact.email && !!contact.first_name && !!contact.last_name && (!options.requires_shipping || !!contact.phone) &&
       (!needsAddress || (!!address.line1 && !!address.city && !!address.postal_code)),
-    (!options.requires_shipping || !!shippingMethod) && !!paymentMethod,
+    (!options.requires_shipping || (!!shippingMethod && (!shipping?.pickup_point || !!pickupPoint))) && !!paymentMethod,
     acceptTerms && (!options.has_digital_items || acceptDigital),
   ];
 
@@ -116,6 +118,7 @@ export default function CheckoutPage() {
           accept_terms: acceptTerms,
           accept_digital_delivery: options.has_digital_items && acceptDigital,
           discount_code: discount?.code ?? '',
+          pickup_point_id: shipping?.pickup_point ? (pickupPoint?.id ?? '') : '',
         },
       });
       resetCart(queryClient, storeId);
@@ -231,7 +234,13 @@ export default function CheckoutPage() {
               {options.requires_shipping && (
                 <>
                   <Typography variant="h6">{t('checkout.delivery')}</Typography>
-                  <RadioGroup value={shippingMethod} onChange={(event) => setShippingMethod(event.target.value)}>
+                  <RadioGroup
+                    value={shippingMethod}
+                    onChange={(event) => {
+                      setShippingMethod(event.target.value);
+                      setPickupPoint(null);
+                    }}
+                  >
                     {options.shipping_methods.map((method) => (
                       <FormControlLabel
                         key={method.code}
@@ -243,6 +252,12 @@ export default function CheckoutPage() {
                       />
                     ))}
                   </RadioGroup>
+                  {shipping?.pickup_point && (
+                    <>
+                      <Typography variant="subtitle2">{t('pickupPoints.title')}</Typography>
+                      <PickupPointPicker storeId={storeId} method={shipping.code} value={pickupPoint} onChange={setPickupPoint} />
+                    </>
+                  )}
                 </>
               )}
               <Typography variant="h6">{t('checkout.payment')}</Typography>
@@ -267,6 +282,9 @@ export default function CheckoutPage() {
                   </Typography>
                 )}
                 {shipping && <Typography variant="hint">{shippingName(shipping.code, shipping.name)}</Typography>}
+                {shipping?.pickup_point && pickupPoint && (
+                  <Typography variant="hint">{t('pickupPoints.chosen', { point: pointLabel(pickupPoint) })}</Typography>
+                )}
                 <Typography variant="hint">
                   {paymentName(paymentMethod, options.payment_methods.find((method) => method.code === paymentMethod)?.name ?? '')}
                 </Typography>

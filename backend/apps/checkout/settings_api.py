@@ -69,10 +69,32 @@ class ShippingMethodSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ShippingMethod
-        fields = ("id", "code", "name", "price", "free_from", "is_active", "position")
+        fields = (
+            "id",
+            "code",
+            "name",
+            "price",
+            "free_from",
+            "is_active",
+            "position",
+            "carrier",
+            "service",
+        )
         read_only_fields = ("id",)
 
     def validate(self, attrs):
+        from backend.apps.shipping.carriers import get_carrier
+
+        carrier_code = attrs.get("carrier", getattr(self.instance, "carrier", ""))
+        service_code = attrs.get("service", getattr(self.instance, "service", ""))
+        if carrier_code:
+            carrier = get_carrier(carrier_code)
+            if carrier is None or carrier_code == "manual":
+                raise serializers.ValidationError({"carrier": "Unknown carrier."})
+            if carrier.service(service_code) is None:
+                raise serializers.ValidationError({"service": "Choose a service of the carrier."})
+        elif service_code:
+            attrs["service"] = ""
         if not attrs.get("code") and not self.instance:
             attrs["code"] = slugify(attrs.get("name", "")).replace("-", "_")[:50]
         if "code" in attrs and not attrs["code"]:

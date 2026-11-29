@@ -213,9 +213,37 @@ Po zmianie strona podaje tylko rolę elementu:
 | U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) — **ukończony 29.11.2026** | Core | S |
 | U3.3 | **Faktury PDF** z numeracją per sklep — **ukończony 29.11.2026**; korekty (U3.3a) — **ukończone 29.11.2026** | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
-| U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki | Pro | L |
+| U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki — **część Core (U3.5a) ukończona 29.11.2026**; moduł InPost (U3.5b) następny | Core + Pro | L |
 | U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
+
+**Wynik U3.5a — przesyłki w Core (29.11.2026):**
+
+- Decyzje właściciela: najpierw Core (punkt rozszerzeń), potem moduł InPost w Pro; wybór
+  punktu przez własną wyszukiwarkę (bez mapy i skryptu InPost); testy na mockach i
+  symulatorze (bez konta ShipX na razie); InPost Paczkomat i Kurier.
+- Aplikacja `shipping`: interfejs przewoźnika (usługi, punkty odbioru, przesyłka, etykieta,
+  śledzenie przez odpytywanie i webhooki), rejestr jak dla płatności. Przewoźnicy w Core:
+  `manual` (numer przesyłki ręcznie, „doręczona” ręcznie) i symulator
+  (`SHIPPING_FAKE_CARRIER`, punkty, etykieta PDF, podpisane webhooki, krok statusu przy
+  każdym odświeżeniu).
+- Metoda dostawy ma przewoźnika i usługę. Checkout: wyszukiwanie punktów (limit zapytań),
+  punkt sprawdzany u przewoźnika przed blokadami, kopia punktu w zamówieniu, telefon
+  wymagany dla punktów.
+- Przesyłka: zapis `pending`, wywołanie przewoźnika poza transakcją, potem wynik
+  (`created` albo `failed` z powodem). Zdarzenia śledzenia zapisane raz (unikalny ID),
+  najnowsze ustala status. Zamówienie idzie za przesyłkami: `processing` → `shipped` →
+  `completed` (autor zmian: osoba, która utworzyła przesyłkę; zdjęcie stanu przy wysyłce).
+- Panel: przewoźnik w metodach dostawy, karta „Przesyłki” w zamówieniu (gabaryt, etykieta,
+  historia, odświeżanie, „doręczona” dla ręcznych). Sklep: wybór punktu, punkt i paczki ze
+  statusem i numerem na stronie zamówienia. E-maile: numery w „wysłano”, „paczka czeka w
+  punkcie”.
+- Testy: 22 w backendzie (zabezpieczenia sprawdzone mutacjami: webhook tylko dla przesyłek
+  swojego przewoźnika, izolacja organizacji, status zamówienia, ręczny status tylko bez
+  śledzenia) i test e2e (przewoźnik w metodzie → wybór paczkomatu → płatność → przesyłka,
+  etykieta, śledzenie do doręczenia → strona kupującego).
+- **U3.5b (następny krok, Pro):** moduł InPost (ShipX: punkty, przesyłki paczkomatowe i
+  kurierskie, etykiety, statusy, webhooki), dane dostępowe per sklep.
 
 **Wynik U3.3a (29.11.2026):**
 

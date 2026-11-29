@@ -26,7 +26,10 @@ import type {
   PatchedDeliveryActionRequest,
   PatchedOrderStatusChangeRequest,
   Refund,
-  RefundCreateRequest
+  RefundCreateRequest,
+  Shipment,
+  ShipmentCreateRequest,
+  ShipmentOptions
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -363,6 +366,77 @@ export const ordersRefundsCreate = async (orderId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(refundCreateRequest)
+  }
+);}
+
+
+export const getOrdersShipmentsListUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/shipments/`
+}
+
+/**
+ * @summary The order's shipments
+ */
+export const ordersShipmentsList = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Shipment[]> => {
+
+  return orvalFetch<Shipment[]>(getOrdersShipmentsListUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrdersShipmentsCreateUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/shipments/`
+}
+
+/**
+ * A carrier refusal returns 201 with status `failed` and the reason.
+ * @summary Create a shipment of the order at its carrier
+ */
+export const ordersShipmentsCreate = async (orderId: string,
+    shipmentCreateRequest?: ShipmentCreateRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<Shipment> => {
+
+  return orvalFetch<Shipment>(getOrdersShipmentsCreateUrl(orderId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(shipmentCreateRequest)
+  }
+);}
+
+
+export const getOrdersShipmentsOptionsRetrieveUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/v1/orders/${orderId}/shipments/options/`
+}
+
+/**
+ * @summary How shipments of the order are created (carrier, service, parcel sizes)
+ */
+export const ordersShipmentsOptionsRetrieve = async (orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ShipmentOptions> => {
+
+  return orvalFetch<ShipmentOptions>(getOrdersShipmentsOptionsRetrieveUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

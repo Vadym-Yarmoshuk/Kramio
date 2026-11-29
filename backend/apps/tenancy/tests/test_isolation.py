@@ -40,6 +40,7 @@ from backend.apps.invoices.models import Invoice, InvoiceCorrection
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.payments.models import Payment, Refund
+from backend.apps.shipping.models import Shipment
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.querysets import TenantQuerySet
 
@@ -71,6 +72,12 @@ ENDPOINTS = (
     Endpoint("order-invoice", ("GET", "POST"), ("order_id",)),
     Endpoint("order-invoice-pdf", ("GET",), ("order_id",)),
     Endpoint("order-correction-pdf", ("GET",), ("order_id", "correction_id")),
+    Endpoint("order-shipments", ("GET", "POST"), ("order_id",)),
+    Endpoint("order-shipment-options", ("GET",), ("order_id",)),
+    Endpoint("shipping-carriers", ("GET",)),
+    Endpoint("shipment-label", ("GET",), ("shipment_id",)),
+    Endpoint("shipment-refresh", ("POST",), ("shipment_id",)),
+    Endpoint("shipment-status", ("POST",), ("shipment_id",)),
     Endpoint("product-list-create", ("GET", "POST")),
     Endpoint("product-detail", ("GET", "PATCH", "DELETE"), ("product_id",)),
     Endpoint("product-variants", ("GET", "POST"), ("product_id",)),
@@ -107,6 +114,7 @@ ENDPOINTS = (
 NOT_TENANT_SCOPED = {
     "organization-list-create": "lists or creates the user's own organizations",
     "invitation-accept": "authorized by the invitation token and the verified email",
+    "shipping-webhook": "public carrier webhook, verified by the carrier's adapter",
 }
 NOT_PANEL_PREFIXES = (
     "api/v1/identity/",
@@ -260,6 +268,14 @@ def build_graph(organization, owner, prefix):
         total_vat=Decimal("-0.19"),
         total_gross=Decimal("-1.00"),
     )
+    shipment = Shipment.objects.create(
+        organization=organization,
+        order=order,
+        carrier="manual",
+        service="address",
+        status=Shipment.Status.IN_TRANSIT,
+        tracking_number=f"{prefix.upper()}123",
+    )
     return {
         "organization_id": organization.id,
         "store_id": store.id,
@@ -277,6 +293,7 @@ def build_graph(organization, owner, prefix):
         "asset_id": asset.id,
         "delivery_id": delivery.id,
         "correction_id": correction.id,
+        "shipment_id": shipment.id,
     }
 
 
