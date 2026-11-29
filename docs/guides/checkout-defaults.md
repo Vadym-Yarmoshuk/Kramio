@@ -9,13 +9,32 @@ Checkout). New stores start with the values from `backend/apps/checkout/config.p
 
 | Setting | Default | Notes |
 |---|---|---|
-| VAT rate | 23 % | Prices are gross; orders store the VAT they include. One rate per store; per-product rates and EU OSS are not implemented. |
+| VAT rate | 23 % | The store's rate. Prices are gross; orders store the VAT they include. A product can have its own rate (see below). EU OSS is not implemented. |
 | Shipping countries | PL | Checkout refuses other countries. |
 | Shipping methods | Courier 16.99, parcel locker 12.99, free from 200.00 | Gross prices in the store currency. |
 | Bank transfer | on, 7 days to pay | Recipient and account are placeholders: replace them. Unpaid orders expire after the due date + `BANK_TRANSFER_GRACE_DAYS`. |
 | Terms | version `1`, no URL | Set your terms URL; the order stores the accepted version and time. |
 | Withdrawal period | 14 days | Shown at checkout and in the confirmation email for physical goods. |
 | Invoice | optional, Polish NIP check | EU VAT IDs (VIES) are not validated. |
+
+## VAT rates per product
+
+A product can have its own VAT rate (product → Details → VAT rate). An empty field means
+the store's rate; `0` is a rate of 0 %. The order keeps each item's rate and a VAT
+breakdown per rate (`tax_breakdown`: gross, net and VAT), so later changes to products or
+settings do not change placed orders. The checkout, the order pages and the confirmation
+email show the VAT per rate when an order has several.
+
+The calculation (`backend/apps/checkout/tax.py`) makes two assumptions. **Check both with
+an accountant for your country:**
+
+- **Shipping** uses the store's rate. In some countries, shipping follows the rate of the
+  goods it delivers, or is split between rates.
+- **An order discount** is split over the rates in proportion to their gross amounts.
+
+VAT is computed per rate on the sum of that rate's gross amounts, rounded to the cent.
+Tax-exempt sales (for example "zw." in Poland) are not the same as a 0 % rate; Kramio does
+not mark exemptions yet.
 
 ## Consumer rights for digital products
 

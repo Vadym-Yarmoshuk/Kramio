@@ -13,6 +13,20 @@ def _money(amount, currency):
     return f"{amount:.2f} {currency}"
 
 
+def _vat_summary(order):
+    """'includes 23% VAT: 21.88 PLN' or, with several rates, each rate's VAT."""
+    rows = order.tax_breakdown
+    total = _money(order.tax_total, order.currency)
+    if len(rows) > 1:
+        parts = ", ".join(
+            f"{Decimal(row['rate']).normalize()}%: {_money(Decimal(row['vat']), order.currency)}"
+            for row in rows
+        )
+        return f"includes VAT: {total} ({parts})"
+    rate = Decimal(rows[0]["rate"]) if rows else order.tax_rate_percent
+    return f"includes {rate.normalize()}% VAT: {total}"
+
+
 def _single_line(value):
     return " ".join(str(value).split())
 
@@ -51,8 +65,7 @@ def send_order_confirmation(event):
         "",
         *lines,
         "",
-        f"Total: {_money(order.grand_total, currency)} (includes "
-        f"{order.tax_rate_percent.normalize()}% VAT: {_money(order.tax_total, currency)})",
+        f"Total: {_money(order.grand_total, currency)} ({_vat_summary(order)})",
         "",
     ]
     payment = payment_instructions(order)

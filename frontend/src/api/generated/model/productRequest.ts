@@ -19,5 +19,11 @@ export interface ProductRequest {
   slug?: string;
   description?: string;
   status?: ProductStatusEnum;
+  /**
+     * VAT rate in percent; empty: the store's rate.
+     * @nullable
+     * @pattern ^-?\d{0,3}(?:\.\d{0,2})?$
+     */
+  vat_rate_percent?: string | null;
   category_ids?: string[];
 }

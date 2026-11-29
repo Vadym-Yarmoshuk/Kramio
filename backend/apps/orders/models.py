@@ -109,6 +109,8 @@ class Order(models.Model):
         max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.NOT_REQUIRED
     )
     # Checkout snapshot. Item prices and shipping are gross; tax_total is the VAT they include.
+    # tax_rate_percent is the store's rate (used for shipping); items keep their own rates.
+    # tax_breakdown: [{"rate", "gross", "net", "vat"}] per rate, after the discount.
     shipping_method = models.CharField(max_length=50, blank=True)
     # Snapshots: the store may rename methods or change its VAT rate later.
     shipping_method_name = models.CharField(max_length=100, blank=True)
@@ -127,6 +129,7 @@ class Order(models.Model):
     discount_code = models.CharField(max_length=40, blank=True)
     discount_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     tax_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    tax_breakdown = models.JSONField(default=list, blank=True)
     invoice_requested = models.BooleanField(default=False)
     buyer_tax_id = models.CharField(max_length=20, blank=True)
     terms_version = models.CharField(max_length=50, blank=True)
@@ -183,6 +186,7 @@ class OrderItem(models.Model):
     )
     quantity = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    tax_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
     class Meta:
         constraints = [

@@ -7925,7 +7925,17 @@
                     "vat_rate_percent": {
                         "type": "string",
                         "format": "decimal",
-                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+                        "description": "The store's rate (shipping, products without one)."
+                    },
+                    "vat_rates": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "decimal",
+                            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                        },
+                        "description": "Rates of the products in the cart, highest first."
                     },
                     "terms_version": {
                         "type": "string"
@@ -7951,6 +7961,7 @@
                     "terms_url",
                     "terms_version",
                     "vat_rate_percent",
+                    "vat_rates",
                     "withdrawal_days"
                 ]
             },
@@ -9355,6 +9366,13 @@
                         "format": "decimal",
                         "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
                     },
+                    "tax_breakdown": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxRow"
+                        },
+                        "readOnly": true
+                    },
                     "total": {
                         "type": "string",
                         "format": "decimal",
@@ -9422,6 +9440,7 @@
                     "status_history",
                     "store_id",
                     "store_name",
+                    "tax_breakdown",
                     "tax_total",
                     "total",
                     "updated_at",
@@ -9495,6 +9514,11 @@
                         "format": "decimal",
                         "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
                     },
+                    "tax_rate_percent": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                    },
                     "line_total": {
                         "type": "string",
                         "format": "decimal",
@@ -9509,6 +9533,7 @@
                     "product_type",
                     "quantity",
                     "sku",
+                    "tax_rate_percent",
                     "unit_price",
                     "variant_id"
                 ]
@@ -10130,6 +10155,13 @@
                     "status": {
                         "$ref": "#/components/schemas/ProductStatusEnum"
                     },
+                    "vat_rate_percent": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+                        "nullable": true,
+                        "description": "VAT rate in percent; empty: the store's rate."
+                    },
                     "category_ids": {
                         "type": "array",
                         "items": {
@@ -10456,6 +10488,13 @@
                     "status": {
                         "$ref": "#/components/schemas/ProductStatusEnum"
                     },
+                    "vat_rate_percent": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+                        "nullable": true,
+                        "description": "VAT rate in percent; empty: the store's rate."
+                    },
                     "categories": {
                         "type": "array",
                         "items": {
@@ -10485,7 +10524,8 @@
                     "slug",
                     "status",
                     "store_id",
-                    "updated_at"
+                    "updated_at",
+                    "vat_rate_percent"
                 ]
             },
             "ProductImage": {
@@ -10607,6 +10647,13 @@
                     },
                     "status": {
                         "$ref": "#/components/schemas/ProductStatusEnum"
+                    },
+                    "vat_rate_percent": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+                        "nullable": true,
+                        "description": "VAT rate in percent; empty: the store's rate."
                     },
                     "category_ids": {
                         "type": "array",
@@ -10845,6 +10892,12 @@
                         "format": "decimal",
                         "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
                     },
+                    "tax_breakdown": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxRow"
+                        }
+                    },
                     "vat_rate_percent": {
                         "type": "string"
                     },
@@ -10885,6 +10938,7 @@
                     "shipping_method",
                     "shipping_total",
                     "status",
+                    "tax_breakdown",
                     "tax_total",
                     "total",
                     "vat_rate_percent"
@@ -11679,6 +11733,38 @@
                     "id",
                     "price",
                     "sku"
+                ]
+            },
+            "TaxRow": {
+                "type": "object",
+                "description": "VAT of one rate in an order (gross prices, after the discount, with shipping).",
+                "properties": {
+                    "rate": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                    },
+                    "gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "net": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "vat": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "gross",
+                    "net",
+                    "rate",
+                    "vat"
                 ]
             },
             "TopProduct": {

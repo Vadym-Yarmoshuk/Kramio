@@ -210,12 +210,31 @@ Po zmianie strona podaje tylko rolę elementu:
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
 | U3.1 | **Kody rabatowe i promocje:** procent, kwota, darmowa dostawa, limity użyć, daty (z Roadmap v2) — **kody ukończone 29.11.2026** | Core | M |
-| U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) | Core | S |
+| U3.2 | **Stawki VAT per produkt** (23/8/5/0 %) — **ukończony 29.11.2026** | Core | S |
 | U3.3 | **Faktury PDF** z numeracją per sklep | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
 | U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki | Pro | L |
 | U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
+
+**Wynik U3.2 (29.11.2026):**
+
+- Produkt ma opcjonalną stawkę VAT (`vat_rate_percent`, 0–99,99; puste = stawka sklepu).
+  Pole w formularzu produktu.
+- Pozycja zamówienia zapisuje stawkę, a zamówienie rozbicie VAT według stawek
+  (`tax_breakdown`: brutto, netto, VAT). `tax_total` to suma VAT ze stawek. Faktury (U3.3)
+  skorzystają z tego rozbicia.
+- Obliczenia w `checkout/tax.py`: VAT liczony od sumy brutto każdej stawki. Rabat dzielony
+  proporcjonalnie do wartości brutto stawek (różnica zaokrąglenia trafia do największej).
+  Dostawa ma stawkę sklepu.
+- **Założenia do sprawdzenia przez księgowego:** stawka dostawy (w niektórych krajach
+  idzie za stawką towaru lub jest dzielona) i podział rabatu. Zwolnienie z VAT („zw.”) to
+  nie stawka 0 % i nie jest jeszcze obsługiwane. Opis w `guides/checkout-defaults.md`.
+- Checkout pokazuje stawki w koszyku („Ceny zawierają VAT 23%, 5%”), strona zamówienia,
+  panel i e-mail pokazują VAT według stawek, gdy jest ich kilka.
+- Migracja danych: stare zamówienia dostają stawkę zamówienia na pozycjach i rozbicie
+  z jedną stawką (sprawdzone na 384 zamówieniach demo: sumy zgodne).
+- Demo: e-booki mają 5 % jako przykład drugiej stawki (to nie porada podatkowa).
 
 **Wynik U3.1 (29.11.2026):**
 

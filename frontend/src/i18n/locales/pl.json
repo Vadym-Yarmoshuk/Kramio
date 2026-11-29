@@ -235,7 +235,9 @@
       "variants": "Warianty i ceny",
       "images": "Zdjęcia",
       "files": "Pliki"
-    }
+    },
+    "vatRate": "Stawka VAT (%)",
+    "vatRateHint": "Puste pole: stawka sklepu (zakładka „Zamówienia i płatności”). 0 to stawka 0%."
   },
   "variants": {
     "hint": "Każdy wariant ma własny SKU, atrybuty, cenę i stan magazynowy.",
@@ -378,7 +380,7 @@
     "payment": "Płatność",
     "free": "Gratis",
     "freeFrom": "gratis od {{amount}}",
-    "vatNote": "Ceny zawierają {{rate}}% VAT.",
+    "vatNote": "Ceny zawierają VAT {{rates}}.",
     "acceptTerms": "Akceptuję regulamin sklepu. Wiem, że mogę odstąpić od zakupu towarów fizycznych w ciągu {{days}} dni.",
     "readTerms": "Przeczytaj regulamin",
     "placeOrder": "Zamawiam i płacę {{total}}",

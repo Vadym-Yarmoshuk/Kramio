@@ -52,6 +52,12 @@ All notable changes to the Kramio Core. The format follows
   `1.2` and `latest` with provenance and a build attestation, and a GitHub Release with the
   CHANGELOG section and the SBOM. `scripts/release_notes.py` checks that the tag, the
   project versions and the CHANGELOG agree. Guide: `docs/guides/releasing.md`.
+- VAT rates per product (empty: the store's rate). Order items keep their rate; orders keep
+  a VAT breakdown per rate (`tax_breakdown`: gross, net, VAT; the discount is split over
+  the rates in proportion, shipping uses the store's rate). The checkout, the order pages
+  and the email show VAT per rate. Existing orders get a one-rate breakdown (migration).
+  The demo e-books use 5 % as an example of a second rate. See
+  `docs/guides/checkout-defaults.md`; check the assumptions with an accountant.
 - Discount codes per store (`backend/apps/discounts`): percent or amount off the products,
   or free delivery; minimum order, start and end dates, a total limit and a limit per
   customer email. One code per order. The order keeps the code and the amount

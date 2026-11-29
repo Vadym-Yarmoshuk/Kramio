@@ -229,7 +229,9 @@
       "variants": "Variants and prices",
       "images": "Images",
       "files": "Files"
-    }
+    },
+    "vatRate": "VAT rate (%)",
+    "vatRateHint": "Empty: the store's rate (Checkout and payments tab). 0 is a rate of 0%."
   },
   "variants": {
     "hint": "Each variant has its own SKU, attributes, price and stock.",
@@ -372,7 +374,7 @@
     "payment": "Payment",
     "free": "Free",
     "freeFrom": "free from {{amount}}",
-    "vatNote": "Prices include {{rate}}% VAT.",
+    "vatNote": "Prices include {{rates}} VAT.",
     "acceptTerms": "I accept the store terms. I know I can withdraw from the purchase of physical goods within {{days}} days.",
     "readTerms": "Read the terms",
     "placeOrder": "Order with obligation to pay {{total}}",

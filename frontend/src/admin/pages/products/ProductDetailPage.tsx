@@ -35,6 +35,7 @@ function DetailsPanel({ product }: { product: Product }) {
     description: product.description,
     product_type: product.product_type,
     status: product.status,
+    vat_rate_percent: product.vat_rate_percent ?? '',
     category_ids: product.categories.map((category) => category.id),
   });
   const categoriesQuery = useQuery({
@@ -42,7 +43,11 @@ function DetailsPanel({ product }: { product: Product }) {
     queryFn: () => api<Category[]>(withQuery('/api/v1/categories/', { store_id: product.store_id })),
   });
   const save = useMutation({
-    mutationFn: () => api<Product>(`/api/v1/products/${product.id}/`, { method: 'PATCH', body: form }),
+    mutationFn: () =>
+      api<Product>(`/api/v1/products/${product.id}/`, {
+        method: 'PATCH',
+        body: { ...form, vat_rate_percent: form.vat_rate_percent === '' ? null : form.vat_rate_percent },
+      }),
     onSuccess: (updated) => {
       queryClient.setQueryData(['org', organization?.id, 'product', product.id], updated);
       void queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'products'] });
@@ -93,6 +98,16 @@ function DetailsPanel({ product }: { product: Product }) {
               ))}
             </TextField>
           </Stack>
+          <TextField
+            type="number"
+            label={t('products.vatRate')}
+            disabled={!editable}
+            value={form.vat_rate_percent}
+            onChange={(event) => setForm({ ...form, vat_rate_percent: event.target.value })}
+            helperText={t('products.vatRateHint')}
+            slotProps={{ htmlInput: { min: 0, max: 99.99, step: '0.01' } }}
+            sx={{ maxWidth: { sm: 320 } }}
+          />
           <TextField
             select
             label={t('nav.categories')}

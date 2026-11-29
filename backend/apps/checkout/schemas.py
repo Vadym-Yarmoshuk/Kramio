@@ -11,7 +11,7 @@ from rest_framework import serializers
 
 from backend.apps.discounts.models import DiscountCode
 from backend.apps.orders.models import Order
-from backend.apps.orders.serializers import AddressSnapshotSerializer
+from backend.apps.orders.serializers import AddressSnapshotSerializer, TaxRowSerializer
 
 
 def money(**kwargs: Any) -> serializers.DecimalField:
@@ -52,7 +52,15 @@ class CheckoutOptionsSerializer(serializers.Serializer):
     shipping_countries = serializers.ListField(child=serializers.CharField())
     shipping_methods = ShippingOptionSerializer(many=True)
     payment_methods = PaymentOptionSerializer(many=True)
-    vat_rate_percent = serializers.DecimalField(max_digits=5, decimal_places=2)
+    vat_rate_percent = serializers.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        help_text="The store's rate (shipping, products without one).",
+    )
+    vat_rates = serializers.ListField(
+        child=serializers.DecimalField(max_digits=5, decimal_places=2),
+        help_text="Rates of the products in the cart, highest first.",
+    )
     terms_version = serializers.CharField()
     terms_url = serializers.CharField()
     withdrawal_days = serializers.IntegerField()
@@ -116,6 +124,7 @@ class PublicOrderSerializer(serializers.Serializer):
     shipping_method = ShippingChoiceSerializer(allow_null=True)
     shipping_total = money()
     tax_total = money()
+    tax_breakdown = TaxRowSerializer(many=True)
     vat_rate_percent = serializers.CharField()
     total = money()
     shipping_address = AddressSnapshotSerializer()

@@ -109,6 +109,15 @@ class OrderCreateSerializer(serializers.Serializer):
         return value
 
 
+class TaxRowSerializer(serializers.Serializer):
+    """VAT of one rate in an order (gross prices, after the discount, with shipping)."""
+
+    rate = serializers.DecimalField(max_digits=5, decimal_places=2)
+    gross = serializers.DecimalField(max_digits=14, decimal_places=2)
+    net = serializers.DecimalField(max_digits=14, decimal_places=2)
+    vat = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
     variant_id = serializers.UUIDField(read_only=True)
     line_total = serializers.SerializerMethodField()
@@ -123,6 +132,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "product_type",
             "quantity",
             "unit_price",
+            "tax_rate_percent",
             "line_total",
         )
 
@@ -139,6 +149,7 @@ class OrderSerializer(serializers.ModelSerializer):
     warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, allow_null=True)
     customer = CustomerSerializer(read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
+    tax_breakdown = TaxRowSerializer(many=True, read_only=True)
     total = serializers.SerializerMethodField()
     store_name = serializers.CharField(source="store.name", read_only=True)
     status_history = serializers.SerializerMethodField()
@@ -167,6 +178,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "discount_code",
             "discount_total",
             "tax_total",
+            "tax_breakdown",
             "total",
             "invoice_requested",
             "buyer_tax_id",

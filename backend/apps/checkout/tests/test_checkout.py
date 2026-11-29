@@ -12,8 +12,9 @@ from backend.apps.catalog.inventory_models import StockItem, Warehouse
 from backend.apps.catalog.models import Price, Product, ProductVariant
 from backend.apps.checkout.models import ShippingMethod
 from backend.apps.checkout.serializers import valid_nip
-from backend.apps.checkout.services import vat_included
 from backend.apps.checkout.store_settings import checkout_settings
+from backend.apps.checkout.tax import vat_included
+from backend.apps.discounts.models import DiscountCode
 from backend.apps.events import services as events
 from backend.apps.events.models import OutboxEvent
 from backend.apps.orders.models import Order
@@ -130,6 +131,60 @@ class CheckoutTests(TestCase):
         self.assertEqual(options["shipping_methods"][0]["cost"], "0.00")
 
     # --- Placing orders ---------------------------------------------------
+
+    def make_book(self, rate="5"):
+        """A product with its own VAT rate (the mug uses the store's 23%)."""
+        book = self.make_variant("Book", "BOOK-1", Decimal("30.00"))
+        book.product.vat_rate_percent = Decimal(rate)
+        book.product.save()
+        StockItem.objects.create(
+            organization=self.org, warehouse=self.stock.warehouse, variant=book, quantity=5
+        )
+        return book
+
+    def test_order_splits_vat_by_rate(self):
+        DiscountCode.objects.create(
+            organization=self.org, store=self.store, code="TEN", kind="percent", value=10
+        )
+        self.add(self.variant)
+        self.add(self.make_book())
+
+        options = self.client.get(f"{self.base}/checkout/options/").json()
+        self.assertEqual(options["vat_rates"], ["23.00", "5.00"])
+
+        response = self.place(discount_code="TEN")
+
+        self.assertEqual(response.status_code, 201, response.content)
+        body = response.json()["order"]
+        self.assertEqual(body["total"], "133.99")  # 130.00 - 13.00 + 16.99
+        self.assertEqual(body["tax_total"], "21.30")
+        self.assertEqual([row["rate"] for row in body["tax_breakdown"]], ["23.00", "5.00"])
+        order = Order.objects.get()
+        self.assertEqual(
+            {item.sku: item.tax_rate_percent for item in order.items.all()},
+            {"MUG-1": Decimal("23.00"), "BOOK-1": Decimal("5.00")},
+        )
+
+        events.dispatch_pending(enqueue=deliver_inline)
+        self.assertIn(
+            "Total: 133.99 PLN (includes VAT: 21.30 PLN (23%: 20.01 PLN, 5%: 1.29 PLN))",
+            mail.outbox[0].body,
+        )
+
+    def test_placed_order_keeps_its_rates_when_the_store_changes_them(self):
+        self.add(self.make_book())
+        self.assertEqual(self.place().status_code, 201)
+        settings_row = checkout_settings(self.store)
+        settings_row.vat_rate_percent = Decimal("8")
+        settings_row.save()
+
+        order = Order.objects.get()
+        self.assertEqual(order.items.get().tax_rate_percent, Decimal("5.00"))
+        # Shipping used the store rate at order time.
+        self.assertEqual(
+            order.tax_breakdown[0],
+            {"rate": "23.00", "gross": "16.99", "net": "13.81", "vat": "3.18"},
+        )
 
     def test_bank_transfer_checkout_reserves_stock_and_emails_instructions(self):
         self.add(self.variant)

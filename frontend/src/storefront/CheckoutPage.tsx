@@ -30,6 +30,7 @@ import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import { SidePanel } from '../theme/layout';
 import { formatMoney } from '../utils/format';
+import { ratesList } from '../utils/vat';
 import { type CheckoutOptions, type GuestOrder, resetCart, storefrontBase, useCart } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import DiscountCodeForm from './DiscountCodeForm';
@@ -168,7 +169,7 @@ export default function CheckoutPage() {
         <DiscountCodeForm storeId={storeId} applied={discount} onApplied={setDiscounted} />
       </Box>
       <Typography variant="caption">
-        {t('checkout.vatNote', { rate: Number(options.vat_rate_percent) })}
+        {t('checkout.vatNote', { rates: ratesList(options.vat_rates.length ? options.vat_rates : [options.vat_rate_percent]) })}
       </Typography>
     </>
   );
