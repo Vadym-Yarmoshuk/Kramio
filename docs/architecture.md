@@ -86,6 +86,8 @@ Docker Compose for development: `nginx`, `web`, `worker`, `beat` (only if schedu
   are addressed by store UUID. Custom domains per store are v2.
 - Payment provider for Pro: Stripe. Default market: Poland (PLN, 23 % VAT), configurable
   per store.
-- Customer-facing OIDC (buyer accounts) is not in v1.0; buyers check out as guests.
+- Buyer accounts use a separate Keycloak realm (`kramio-buyers`) and the storefront
+  session; buyers are not Django users and never reach the panel. Guests can still check
+  out. See [guides/buyer-accounts.md](guides/buyer-accounts.md).
 
 Progress and the plan: [implementation-status.md](implementation-status.md) (Polish).

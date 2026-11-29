@@ -32,6 +32,8 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
      automatically), `DJANGO_SECURE_PROXY=1` and `DJANGO_CSRF_TRUSTED_ORIGINS` with both
      origins behind a TLS proxy, `TRUSTED_PROXY_COUNT`, SMTP (`EMAIL_*`), and never
      `CHECKOUT_FAKE_PAYMENTS=1` or `SHIPPING_FAKE_CARRIER=1`.
+   - Buyer accounts (optional): the `kramio-buyers` realm and `BUYER_ACCOUNTS_ENABLED=1`
+     with `BUYER_OIDC_CLIENT_SECRET` (see [buyer accounts](buyer-accounts.md)).
    - Celery worker (queues `commerce.default,commerce.outbox,commerce.notifications`) and
      one Celery Beat.
    - Back up PostgreSQL (both the app and the Keycloak database) and the object storage.

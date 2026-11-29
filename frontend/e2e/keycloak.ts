@@ -72,3 +72,39 @@ export async function deleteTestUser(): Promise<void> {
   });
   rmSync(STATE_DIR, { recursive: true, force: true });
 }
+
+const BUYER_REALM = 'kramio-buyers';
+
+/** A buyer with a verified email in the buyer realm (storefront accounts). */
+export async function createBuyer(): Promise<TestUser> {
+  const token = await adminToken();
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const email = `buyer-${suffix}@example.com`;
+  const password = `Buyer-${suffix}`;
+  const response = await fetch(`${KEYCLOAK_URL}/admin/realms/${BUYER_REALM}/users`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: email,
+      email,
+      emailVerified: true,
+      enabled: true,
+      firstName: 'Ewa',
+      lastName: 'Kupiec',
+      requiredActions: [],
+      credentials: [{ type: 'password', value: password, temporary: false }],
+    }),
+  });
+  if (response.status !== 201) throw new Error(`Creating the buyer failed: HTTP ${response.status}`);
+  const id = response.headers.get('Location')?.split('/').pop();
+  if (!id) throw new Error('Keycloak did not return the new buyer ID.');
+  return { id, email, password };
+}
+
+export async function deleteBuyer(id: string): Promise<void> {
+  const token = await adminToken();
+  await fetch(`${KEYCLOAK_URL}/admin/realms/${BUYER_REALM}/users/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}

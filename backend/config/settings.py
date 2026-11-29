@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "backend.apps.discounts.apps.DiscountsConfig",
     "backend.apps.invoices.apps.InvoicesConfig",
     "backend.apps.shipping.apps.ShippingConfig",
+    "backend.apps.buyers.apps.BuyersConfig",
     "backend.apps.payments.apps.PaymentsConfig",
     "backend.apps.digital.apps.DigitalConfig",
     "backend.apps.demo.apps.DemoConfig",
@@ -167,6 +168,19 @@ OIDC_VERIFY_SSL = not DEBUG
 # setup leaves STOREFRONT_BASE_URL unset; it then equals APP_BASE_URL.
 APP_BASE_URL = os.getenv("APP_BASE_URL", "http://localhost:8080").rstrip("/")
 STOREFRONT_BASE_URL = os.getenv("STOREFRONT_BASE_URL", APP_BASE_URL).rstrip("/")
+# Buyer accounts in the storefront (backend/apps/buyers): a separate Keycloak realm, so
+# buyers can never sign in to the panel. Off in production until the realm exists there.
+BUYER_ACCOUNTS_ENABLED = os.getenv("BUYER_ACCOUNTS_ENABLED", "1" if DEBUG else "0") == "1"
+BUYER_OIDC_REALM = os.getenv("BUYER_OIDC_REALM", "kramio-buyers")
+BUYER_OIDC_CLIENT_ID = os.getenv("BUYER_OIDC_CLIENT_ID", "kramio-storefront")
+BUYER_OIDC_CLIENT_SECRET = os.getenv(
+    "BUYER_OIDC_CLIENT_SECRET", "local-development-only-storefront-secret"
+)
+# Public (browser) and internal (server-to-server) Keycloak URLs of the buyer realm.
+BUYER_OIDC_ISSUER = (
+    f"{KEYCLOAK_ISSUER.rstrip('/').rsplit('/realms/', 1)[0]}/realms/{BUYER_OIDC_REALM}"
+)
+BUYER_OIDC_INTERNAL_URL = f"{KEYCLOAK_INTERNAL_URL}/realms/{BUYER_OIDC_REALM}"
 # Storefront pages get server-side metadata (backend/apps/seo). Django reads the built
 # storefront.html from a URL (the Vite dev server, or an internal static site in
 # production) or a file path, and caches it outside debug.
@@ -410,6 +424,10 @@ if not DEBUG:
     _development_defaults = {
         "POSTGRES_PASSWORD": (DATABASES["default"]["PASSWORD"], "commerce-local-only"),
         "OIDC_CLIENT_SECRET": (OIDC_RP_CLIENT_SECRET, "local-development-only-client-secret"),
+        "BUYER_OIDC_CLIENT_SECRET": (
+            BUYER_OIDC_CLIENT_SECRET if BUYER_ACCOUNTS_ENABLED else "",
+            "local-development-only-storefront-secret",
+        ),
         "OBJECT_STORAGE_SECRET_KEY": (OBJECT_STORAGE_SECRET_KEY, "local-storage-secret-change"),
         "CELERY_BROKER_URL": (CELERY_BROKER_URL, "amqp://guest:guest@localhost:5672//"),
         "DJANGO_SECRET_KEY": (SECRET_KEY, "local-only-change-me"),

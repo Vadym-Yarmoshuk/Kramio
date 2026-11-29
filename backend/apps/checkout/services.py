@@ -340,6 +340,7 @@ def _place_order_locked(store, cart, data, idempotency_key, settings_row):
         shipping_carrier=method.carrier if method else "",
         shipping_service=method.service if method else "",
         pickup_point=pickup_point,
+        buyer_account=data.get("buyer_account"),
         shipping_total=shipping_total,
         discount=discount.discount if discount else None,
         discount_code=discount.code if discount else "",

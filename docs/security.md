@@ -8,6 +8,7 @@ know. Report a vulnerability privately, as described in the
 
 | Area | Protection |
 |---|---|
+| Buyer sign-in | A separate Keycloak realm (`kramio-buyers`): buyers can never sign in to the panel. Code flow + PKCE + `state`, code exchanged server to server, session key changed at sign-in, return path limited to `/store/...`, CSRF on sign-out, rate-limited start. Buyers are not Django users. Guest orders show in an account only with a verified email. |
 | Sign-in | Keycloak (OIDC code flow + PKCE + nonce). Django is the client (BFF): tokens never reach the browser; the session cookie is HttpOnly, `Secure` and `__Host-` in production. Sessions last 12 hours (`SESSION_COOKIE_AGE`). Sign-out also ends the Keycloak session (RP-initiated logout). |
 | Account linking | By `(issuer, subject)`; a sign-in with an email that belongs to another account is refused. Only verified emails. |
 | Tenancy | The server selects the organization; every query uses `for_tenant()`; membership is re-checked on every request. A test calls every panel endpoint with another organization's IDs. |

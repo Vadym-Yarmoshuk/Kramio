@@ -635,5 +635,22 @@
     "refresh": "Refresh tracking",
     "markDelivered": "Mark delivered",
     "parcelLine": "{{carrier}}: {{status}}"
+  },
+  "account": {
+    "title": "My account",
+    "menu": "Account",
+    "signIn": "Sign in",
+    "register": "Create an account",
+    "signOut": "Sign out",
+    "signInHint": "Sign in to see your orders. One account works in every shop on this platform.",
+    "signInFailed": "The sign-in did not finish. Try again.",
+    "disabled": "Accounts are not available in this shop. You can order as a guest.",
+    "unverified": "Confirm your email address (see the email from the sign-up) to also see orders you placed as a guest.",
+    "orders": "Your orders in {{store}}",
+    "noOrders": "No orders yet.",
+    "orderLine": "Order {{number}}, {{date}}",
+    "scope": "This shop sees only the orders placed here. Your sign-in works in other shops on this platform too.",
+    "haveAccount": "Have an account?",
+    "signedInAs": "Signed in as {{email}}."
   }
 }

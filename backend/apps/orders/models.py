@@ -119,6 +119,14 @@ class Order(models.Model):
     shipping_carrier = models.CharField(max_length=50, blank=True)
     shipping_service = models.CharField(max_length=50, blank=True)
     pickup_point = models.JSONField(default=dict, blank=True)
+    # The buyer account that placed the order in the storefront (null: a guest).
+    buyer_account = models.ForeignKey(
+        "buyers.BuyerAccount",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
     tax_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     shipping_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     # Discount code used at checkout: a snapshot of the code and the amount taken off the

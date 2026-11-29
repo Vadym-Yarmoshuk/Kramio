@@ -9,6 +9,7 @@ from rest_framework import serializers, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from backend.apps.buyers.oidc import current_buyer
 from backend.apps.carts.api import _cookie_name, _json_body, _store_or_404
 from backend.apps.carts.models import Cart
 from backend.apps.checkout import config
@@ -218,6 +219,7 @@ def checkout(request, store_id):
         except ShipmentError as exc:
             return JsonResponse({"pickup_point_id": [str(exc)]}, status=400)
 
+    data["buyer_account"] = current_buyer(request)
     try:
         order, created = place_order(
             store=store,

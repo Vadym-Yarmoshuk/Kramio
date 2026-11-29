@@ -5460,6 +5460,156 @@
                 }
             }
         },
+        "/api/v1/storefront/stores/{store_id}/account/": {
+            "get": {
+                "operationId": "storefront_stores_account_retrieve",
+                "summary": "The signed-in buyer, if any",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountState"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/account/logout/": {
+            "post": {
+                "operationId": "storefront_stores_account_logout_create",
+                "summary": "Sign the buyer out (here and at Keycloak)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": "{\"logout_url\": \"<Keycloak sign-out URL>\"}"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/account/orders/": {
+            "get": {
+                "operationId": "storefront_stores_account_orders_list",
+                "summary": "The signed-in buyer's orders in this store",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AccountOrder"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not signed in"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/storefront/stores/{store_id}/cart/": {
             "get": {
                 "operationId": "storefront_stores_cart_retrieve",
@@ -8517,6 +8667,77 @@
     },
     "components": {
         "schemas": {
+            "AccountOrder": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/OrderStatusEnum"
+                    },
+                    "payment_status": {
+                        "$ref": "#/components/schemas/PaymentStatusEnum"
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "integer",
+                        "description": "Number of units."
+                    },
+                    "access_token": {
+                        "type": "string",
+                        "description": "For the order status page (#token=)."
+                    }
+                },
+                "required": [
+                    "access_token",
+                    "created_at",
+                    "currency",
+                    "id",
+                    "items",
+                    "number",
+                    "payment_status",
+                    "status",
+                    "total"
+                ]
+            },
+            "AccountState": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "Buyer accounts are switched on."
+                    },
+                    "account": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Buyer"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "The signed-in buyer, or null."
+                    }
+                },
+                "required": [
+                    "account",
+                    "enabled"
+                ]
+            },
             "ActiveArchivedStatusEnum": {
                 "enum": [
                     "active",
@@ -8750,6 +8971,30 @@
                 ],
                 "type": "string",
                 "description": "* `bank_transfer` - bank_transfer"
+            },
+            "Buyer": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "email_verified": {
+                        "type": "boolean"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "email_verified",
+                    "first_name",
+                    "last_name"
+                ]
             },
             "Carrier": {
                 "type": "object",
