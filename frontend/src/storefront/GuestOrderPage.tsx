@@ -7,6 +7,7 @@ import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,7 @@ import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
 import { formatMoney } from '../utils/format';
+import { downloadFile, invoiceFilename } from '../utils/download';
 import { vatByRate } from '../utils/vat';
 import { type CheckoutOptions, type GuestOrder, storefrontBase } from './api';
 import { useStoreTitle } from './useStoreTitle';
@@ -38,6 +40,9 @@ export default function GuestOrderPage() {
     onSuccess: (order) => queryClient.setQueryData(queryKey, order),
   });
   const order = orderQuery.data;
+  const downloadInvoice = useMutation({
+    mutationFn: (number: string) => downloadFile(`${url}invoice/`, invoiceFilename(number), { 'X-Order-Token': token }),
+  });
   const canRetry = order?.payment_status === 'failed' && order.status === 'confirmed';
   const optionsQuery = useQuery({
     queryKey: ['storefront', storeId, 'checkout-options'],
@@ -58,7 +63,7 @@ export default function GuestOrderPage() {
 
   return (
     <Container maxWidth="sm" sx={{ pb: 8 }}>
-      <QueryError error={orderQuery.error ?? simulate.error ?? retry.error} />
+      <QueryError error={orderQuery.error ?? simulate.error ?? retry.error ?? downloadInvoice.error} />
       {orderQuery.isPending && <CircularProgress />}
       {order && (
         <Card variant="outlined" sx={{ p: { xs: 2.5, sm: 4 } }}>
@@ -166,6 +171,17 @@ export default function GuestOrderPage() {
                 {vatByRate(order.tax_breakdown, order.currency) && ` (${vatByRate(order.tax_breakdown, order.currency)})`}
               </Typography>
             </Stack>
+            {order.invoice && (
+              <Button
+                variant="outlined"
+                startIcon={<ReceiptLongOutlinedIcon />}
+                sx={{ alignSelf: 'start' }}
+                onClick={() => downloadInvoice.mutate(order.invoice?.number ?? '')}
+                disabled={downloadInvoice.isPending}
+              >
+                {t('invoices.download', { number: order.invoice.number })}
+              </Button>
+            )}
             <Typography variant="caption">
               {t('guestOrder.bookmark')}
             </Typography>

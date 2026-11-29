@@ -9,8 +9,10 @@ import type {
   CheckoutSettings,
   DiscountCode,
   DiscountCodeRequest,
+  InvoiceSettings,
   PatchedCheckoutSettingsRequest,
   PatchedDiscountCodeRequest,
+  PatchedInvoiceSettingsRequest,
   PatchedShippingMethodRequest,
   PatchedStoreRequest,
   ShippingMethod,
@@ -276,6 +278,53 @@ export const storesDiscountCodesDestroy = async (storeId: string,
     method: 'DELETE'
 
 
+  }
+);}
+
+
+export const getStoresInvoiceSettingsRetrieveUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/invoice-settings/`
+}
+
+/**
+ * @summary Get or update a store's invoice settings (the seller)
+ */
+export const storesInvoiceSettingsRetrieve = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceSettings> => {
+
+  return orvalFetch<InvoiceSettings>(getStoresInvoiceSettingsRetrieveUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStoresInvoiceSettingsPartialUpdateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/invoice-settings/`
+}
+
+/**
+ * @summary Get or update a store's invoice settings (the seller)
+ */
+export const storesInvoiceSettingsPartialUpdate = async (storeId: string,
+    patchedInvoiceSettingsRequest?: PatchedInvoiceSettingsRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceSettings> => {
+
+  return orvalFetch<InvoiceSettings>(getStoresInvoiceSettingsPartialUpdateUrl(storeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedInvoiceSettingsRequest)
   }
 );}
 

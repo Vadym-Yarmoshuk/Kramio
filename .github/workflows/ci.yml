@@ -48,6 +48,8 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --locked
+      - name: Fonts for invoice PDFs (the Docker image installs the same package)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core
       - name: Ruff lint
         run: uv run ruff check .
       - name: Ruff format

@@ -52,6 +52,15 @@ All notable changes to the Kramio Core. The format follows
   `1.2` and `latest` with provenance and a build attestation, and a GitHub Release with the
   CHANGELOG section and the SBOM. `scripts/release_notes.py` checks that the tag, the
   project versions and the CHANGELOG agree. Guide: `docs/guides/releasing.md`.
+- PDF invoices (`backend/apps/invoices`, ReportLab, DejaVu fonts in the image): seller
+  settings per store; issued automatically after payment when the buyer asked for one,
+  or by hand in the panel for any paid order; numbers per store and year (`FV/1/2026`)
+  without gaps, given out under a lock; an immutable snapshot of seller, buyer, lines
+  (with the discount per VAT rate and the delivery) and VAT per rate; Polish or English by
+  store locale. The buyer gets the PDF by email and on the order page (order token); the
+  panel shows and downloads it. The refund form warns about orders with an invoice
+  (corrections come next). Guide: `docs/guides/invoices.md`. Not tax advice; KSeF is not
+  included.
 - VAT rates per product (empty: the store's rate). Order items keep their rate; orders keep
   a VAT breakdown per rate (`tax_breakdown`: gross, net, VAT; the discount is split over
   the rates in proportion, shipping uses the store's rate). The checkout, the order pages

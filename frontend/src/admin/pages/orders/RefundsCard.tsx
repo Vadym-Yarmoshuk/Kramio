@@ -1,4 +1,5 @@
 import * as React from 'react';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -104,6 +105,9 @@ export default function RefundsCard({ order, onRefunded }: { order: Order; onRef
         <Typography variant="caption">
           {t('refunds.manualHint')}
         </Typography>
+        {order.invoice && (
+          <Alert severity="warning">{t('invoices.refundWarning', { number: order.invoice.number })}</Alert>
+        )}
       </FormDialog>
     </Card>
   );

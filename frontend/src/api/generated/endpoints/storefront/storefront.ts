@@ -445,6 +445,31 @@ export const storefrontStoresOrdersDownloadsLinkCreate = async (storeId: string,
 );}
 
 
+export const getStorefrontStoresOrdersInvoiceRetrieveUrl = (storeId: string,
+    orderId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/orders/${orderId}/invoice/`
+}
+
+/**
+ * @summary The guest order's invoice as PDF
+ */
+export const storefrontStoresOrdersInvoiceRetrieve = async (storeId: string,
+    orderId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
+
+  return orvalFetch<Blob>(getStorefrontStoresOrdersInvoiceRetrieveUrl(storeId,orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 export const getStorefrontStoresOrdersPaymentRetryCreateUrl = (storeId: string,
     orderId: string,) => {
 

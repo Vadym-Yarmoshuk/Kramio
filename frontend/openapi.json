@@ -1200,6 +1200,177 @@
                 }
             }
         },
+        "/api/v1/orders/{order_id}/invoice/": {
+            "get": {
+                "operationId": "orders_invoice_retrieve",
+                "summary": "The order's invoice",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvoiceSummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "orders_invoice_create",
+                "description": "Repeating the call returns the existing invoice (200).",
+                "summary": "Issue the invoice of a paid order",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvoiceSummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvoiceSummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{order_id}/invoice/pdf/": {
+            "get": {
+                "operationId": "orders_invoice_pdf_retrieve",
+                "summary": "The order's invoice as PDF",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "application/pdf"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/{order_id}/mark-paid/": {
             "post": {
                 "operationId": "orders_mark_paid_create",
@@ -5711,6 +5882,66 @@
                 }
             }
         },
+        "/api/v1/storefront/stores/{store_id}/orders/{order_id}/invoice/": {
+            "get": {
+                "operationId": "storefront_stores_orders_invoice_retrieve",
+                "summary": "The guest order's invoice as PDF",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Order-Token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "order_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "application/pdf"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/storefront/stores/{store_id}/orders/{order_id}/payment/retry/": {
             "post": {
                 "operationId": "storefront_stores_orders_payment_retry_create",
@@ -6822,6 +7053,157 @@
                             }
                         },
                         "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/stores/{store_id}/invoice-settings/": {
+            "get": {
+                "operationId": "stores_invoice_settings_retrieve",
+                "summary": "Get or update a store's invoice settings (the seller)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvoiceSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "stores_invoice_settings_partial_update",
+                "summary": "Get or update a store's invoice settings (the seller)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedInvoiceSettingsRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedInvoiceSettingsRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedInvoiceSettingsRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvoiceSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
                     }
                 }
             }
@@ -9132,6 +9514,98 @@
                     "role"
                 ]
             },
+            "InvoiceSettings": {
+                "type": "object",
+                "properties": {
+                    "seller_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "seller_address": {
+                        "type": "string"
+                    },
+                    "seller_tax_id": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "place_of_issue": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "number_prefix": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9-]{1,20}$"
+                    },
+                    "footer": {
+                        "type": "string"
+                    },
+                    "complete": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "description": "Seller name, address and tax ID are filled in."
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "complete",
+                    "footer",
+                    "number_prefix",
+                    "place_of_issue",
+                    "seller_address",
+                    "seller_name",
+                    "seller_tax_id",
+                    "updated_at"
+                ]
+            },
+            "InvoiceSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "number": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sale_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "total_gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "maxLength": 3
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "currency",
+                    "id",
+                    "issue_date",
+                    "number",
+                    "sale_date",
+                    "total_gross"
+                ]
+            },
             "Logout": {
                 "type": "object",
                 "properties": {
@@ -9373,6 +9847,15 @@
                         },
                         "readOnly": true
                     },
+                    "invoice": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OrderInvoice"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
                     "total": {
                         "type": "string",
                         "format": "decimal",
@@ -9426,6 +9909,7 @@
                     "discount_code",
                     "discount_total",
                     "id",
+                    "invoice",
                     "invoice_requested",
                     "items",
                     "number",
@@ -9478,6 +9962,27 @@
                     "customer",
                     "items",
                     "store_id"
+                ]
+            },
+            "OrderInvoice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "id",
+                    "issue_date",
+                    "number"
                 ]
             },
             "OrderItem": {
@@ -10070,6 +10575,34 @@
                     },
                     "is_active": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "PatchedInvoiceSettingsRequest": {
+                "type": "object",
+                "properties": {
+                    "seller_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "seller_address": {
+                        "type": "string"
+                    },
+                    "seller_tax_id": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "place_of_issue": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "number_prefix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9-]{1,20}$"
+                    },
+                    "footer": {
+                        "type": "string"
                     }
                 }
             },
@@ -10823,6 +11356,22 @@
                     "version"
                 ]
             },
+            "PublicInvoice": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "issue_date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "issue_date",
+                    "number"
+                ]
+            },
             "PublicOrder": {
                 "type": "object",
                 "properties": {
@@ -10912,6 +11461,15 @@
                     "invoice_requested": {
                         "type": "boolean"
                     },
+                    "invoice": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicInvoice"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Issued invoice, if any."
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time"
@@ -10928,6 +11486,7 @@
                     "discount_total",
                     "email",
                     "id",
+                    "invoice",
                     "invoice_requested",
                     "items",
                     "items_total",

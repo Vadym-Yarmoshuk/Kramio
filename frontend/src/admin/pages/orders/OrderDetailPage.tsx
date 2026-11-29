@@ -26,6 +26,7 @@ import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { formatDateTime, formatMoney } from '../../../utils/format';
 import { vatByRate } from '../../../utils/vat';
+import InvoiceCard from './InvoiceCard';
 import RefundsCard from './RefundsCard';
 import DigitalDeliveriesCard from './DigitalDeliveriesCard';
 
@@ -249,6 +250,7 @@ export default function OrderDetailPage() {
                   </Stack>
                 </CardContent>
               </Card>
+              <InvoiceCard order={order} onIssued={() => void queryClient.invalidateQueries({ queryKey })} />
               <RefundsCard order={order} onRefunded={() => void queryClient.invalidateQueries({ queryKey })} />
               <DigitalDeliveriesCard order={order} />
               <Card variant="outlined">

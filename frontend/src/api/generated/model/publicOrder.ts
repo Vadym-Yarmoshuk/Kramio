@@ -9,6 +9,7 @@ import type { AddressSnapshot } from './addressSnapshot.ts';
 import type { OrderStatusEnum } from './orderStatusEnum.ts';
 import type { PaymentInstructions } from './paymentInstructions.ts';
 import type { PaymentStatusEnum } from './paymentStatusEnum.ts';
+import type { PublicInvoice } from './publicInvoice.ts';
 import type { PublicOrderItem } from './publicOrderItem.ts';
 import type { ShippingChoice } from './shippingChoice.ts';
 import type { TaxRow } from './taxRow.ts';
@@ -39,6 +40,8 @@ export interface PublicOrder {
   total: string;
   shipping_address: AddressSnapshot;
   invoice_requested: boolean;
+  /** Issued invoice, if any. */
+  invoice: PublicInvoice | null;
   created_at: string;
   can_simulate_payment: boolean;
 }
