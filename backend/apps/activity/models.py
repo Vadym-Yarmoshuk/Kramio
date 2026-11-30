@@ -19,6 +19,9 @@ class ActivityEntry(models.Model):
         CREATED = "created", "Created"
         UPDATED = "updated", "Updated"
         DELETED = "deleted", "Deleted"
+        # Written by backend/apps/privacy (GDPR), without the personal data itself.
+        ANONYMIZED = "anonymized", "Personal data erased"
+        EXPORTED = "exported", "Personal data exported"
 
     class ActorType(models.TextChoices):
         USER = "user", "User"

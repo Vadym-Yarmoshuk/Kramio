@@ -823,5 +823,30 @@
       "updated": "Changed",
       "deleted": "Deleted"
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "export": "Export data",
+    "erase": "Erase personal data",
+    "eraseConfirm": "Erase",
+    "eraseWarning": "Name, email, phone and addresses are erased in this organization, also in orders, saved checkout addresses, download history, webhook history and the activity log. Orders stay with their amounts and items. Invoices stay unchanged because tax law requires keeping them. You cannot undo this.",
+    "eraseTypeEmail": "Type the customer's email ({{email}}) to confirm.",
+    "erased": "The customer's personal data is erased.",
+    "anonymizedOn": "Personal data erased on {{date}}. Orders and invoices stay.",
+    "intro": "How long Kramio keeps personal data in this organization. Erasing a customer by hand: open the customer and choose Erase personal data.",
+    "inactiveCustomers": "Erase inactive customers",
+    "inactiveHint": "Customers with no order for this long are erased every night. Customers with open orders are skipped.",
+    "never": "Never (only by hand)",
+    "afterMonths_one": "After {{count}} month",
+    "afterMonths_other": "After {{count}} months",
+    "saved": "The setting is saved.",
+    "fixed": "Fixed periods",
+    "activity_one": "Activity log: {{count}} day",
+    "activity_other": "Activity log: {{count}} days",
+    "webhooks_one": "Webhook deliveries: {{count}} day",
+    "webhooks_other": "Webhook deliveries: {{count}} days",
+    "downloads_one": "IP network and browser of digital downloads: {{count}} day",
+    "downloads_other": "IP network and browser of digital downloads: {{count}} days",
+    "invoices": "Invoices: kept, as tax law requires (ask your accountant for the period)."
   }
 }

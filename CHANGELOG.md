@@ -67,6 +67,13 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- GDPR tools in the panel (plan U2.13a): owners and admins export everything the
+  organization keeps about a customer (JSON) and erase the personal data: placeholders
+  for the contact data, addresses deleted, order address snapshots reduced to the
+  country, download details, webhook payloads and activity entries cleaned. Orders and
+  invoices stay (tax law; verify the period). Customers with open orders cannot be
+  erased. Organization → Privacy: erase inactive customers after N months (off by
+  default); download IP and browser kept 90 days. Guide: `docs/guides/privacy.md`.
 - Organization activity log (plan U2.12): every create, change and delete of the
   organization's data made in the panel or with an API key is recorded automatically,
   with the author, the changed fields (old → new; secrets masked) and the request ID.

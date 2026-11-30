@@ -32,7 +32,8 @@ the panel also lists **Billing**).
   stock and orders.
 - **Integrations**: organization API keys with a role, shown once and stored as a hash;
   signed outgoing webhooks with retries and delivery history; an activity log of every
-  change made in the panel.
+  change made in the panel; GDPR export and erasure of customer data with retention
+  settings.
 - **Storefront and checkout**: guest cart, search and category filter, 3-step checkout
   with VAT, product attribute filters and variant pickers, buyer accounts with order history (separate Keycloak realm), shipping methods, pickup points and shipment tracking (carrier extension point), discount codes, PDF invoices, bank transfer, idempotent order placement, order status
   page, emails. Its own app and host; product pages carry Open Graph and JSON-LD for

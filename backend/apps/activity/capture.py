@@ -16,7 +16,8 @@ with the signed-in user (or API key) as the actor and the changed fields.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date, datetime
 from decimal import Decimal
@@ -128,6 +129,41 @@ def _values(instance: models.Model) -> dict[str, Any]:
 
 def _active() -> HttpRequest | None:
     return _request.get()
+
+
+@contextmanager
+def paused() -> Iterator[None]:
+    """No automatic entries inside: for changes that must not copy personal data into
+    the log (GDPR erasure writes one entry of its own)."""
+    token = _request.set(None)
+    try:
+        yield
+    finally:
+        _request.reset(token)
+
+
+def record(
+    request, *, organization_id, action, object_type, object_id, object_repr, changes=None
+) -> None:
+    """An explicit entry (for example "personal data erased") by the request's actor."""
+    from backend.apps.activity.models import ActivityEntry
+
+    actor = _actor(request) if request is not None else None
+    user, label, actor_type = actor or (None, "Kramio (scheduled)", ActivityEntry.ActorType.USER)
+    ActivityEntry.objects.create(
+        organization_id=organization_id,
+        actor=user,
+        actor_label=label,
+        actor_type=actor_type,
+        action=action,
+        object_type=object_type,
+        object_id=str(object_id),
+        object_repr=object_repr[:MAX_TEXT],
+        changes=changes or {},
+        request_id=current_request_id() or "",
+        method=getattr(request, "method", "") or "",
+        path=(getattr(request, "path", "") or "")[:300],
+    )
 
 
 def _remember(sender, instance, **kwargs) -> None:

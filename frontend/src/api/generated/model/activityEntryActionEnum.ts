@@ -10,6 +10,8 @@
  * * `created` - Created
  * * `updated` - Updated
  * * `deleted` - Deleted
+ * * `anonymized` - Personal data erased
+ * * `exported` - Personal data exported
  */
 export type ActivityEntryActionEnum = typeof ActivityEntryActionEnum[keyof typeof ActivityEntryActionEnum];
 
@@ -18,4 +20,6 @@ export const ActivityEntryActionEnum = {
   created: 'created',
   updated: 'updated',
   deleted: 'deleted',
+  anonymized: 'anonymized',
+  exported: 'exported',
 } as const;

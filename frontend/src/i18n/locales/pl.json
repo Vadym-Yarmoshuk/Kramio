@@ -835,5 +835,38 @@
       "updated": "Zmieniono",
       "deleted": "Usunięto"
     }
+  },
+  "privacy": {
+    "title": "Prywatność",
+    "export": "Eksportuj dane",
+    "erase": "Usuń dane osobowe",
+    "eraseConfirm": "Usuń",
+    "eraseWarning": "Imię i nazwisko, e-mail, telefon i adresy zostaną usunięte w tej organizacji, także w zamówieniach, zapisanych adresach, historii pobrań, historii webhooków i dzienniku aktywności. Zamówienia zostają z kwotami i pozycjami. Faktury zostają bez zmian, bo przepisy podatkowe wymagają ich przechowywania. Nie można tego cofnąć.",
+    "eraseTypeEmail": "Wpisz e-mail klienta ({{email}}), aby potwierdzić.",
+    "erased": "Dane osobowe klienta zostały usunięte.",
+    "anonymizedOn": "Dane osobowe usunięto {{date}}. Zamówienia i faktury zostają.",
+    "intro": "Jak długo Kramio przechowuje dane osobowe w tej organizacji. Ręczne usunięcie klienta: otwórz klienta i wybierz „Usuń dane osobowe”.",
+    "inactiveCustomers": "Usuwaj nieaktywnych klientów",
+    "inactiveHint": "Klienci bez zamówienia przez ten czas są usuwani co noc. Klienci z otwartymi zamówieniami są pomijani.",
+    "never": "Nigdy (tylko ręcznie)",
+    "afterMonths_one": "Po {{count}} miesiącu",
+    "afterMonths_few": "Po {{count}} miesiącach",
+    "afterMonths_many": "Po {{count}} miesiącach",
+    "afterMonths_other": "Po {{count}} miesiącach",
+    "saved": "Ustawienie jest zapisane.",
+    "fixed": "Stałe okresy",
+    "activity_one": "Dziennik aktywności: {{count}} dzień",
+    "activity_few": "Dziennik aktywności: {{count}} dni",
+    "activity_many": "Dziennik aktywności: {{count}} dni",
+    "activity_other": "Dziennik aktywności: {{count}} dnia",
+    "webhooks_one": "Dostarczenia webhooków: {{count}} dzień",
+    "webhooks_few": "Dostarczenia webhooków: {{count}} dni",
+    "webhooks_many": "Dostarczenia webhooków: {{count}} dni",
+    "webhooks_other": "Dostarczenia webhooków: {{count}} dnia",
+    "downloads_one": "Sieć IP i przeglądarka pobrań cyfrowych: {{count}} dzień",
+    "downloads_few": "Sieć IP i przeglądarka pobrań cyfrowych: {{count}} dni",
+    "downloads_many": "Sieć IP i przeglądarka pobrań cyfrowych: {{count}} dni",
+    "downloads_other": "Sieć IP i przeglądarka pobrań cyfrowych: {{count}} dnia",
+    "invoices": "Faktury: przechowywane zgodnie z przepisami podatkowymi (okres potwierdź z księgowym)."
   }
 }

@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "backend.apps.exchange.apps.ExchangeConfig",
     "backend.apps.integrations.apps.IntegrationsConfig",
     "backend.apps.activity.apps.ActivityConfig",
+    "backend.apps.privacy.apps.PrivacyConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -363,6 +364,8 @@ CELERY_BEAT_SCHEDULE = {
     # Outgoing webhooks: attempts that are due, and old deliveries.
     "retry-webhooks": {"task": "integrations.retry_webhooks", "schedule": 60.0},
     "purge-activity": {"task": "activity.purge", "schedule": 24 * 60 * 60},
+    # GDPR retention: inactive customers (when an organization chose it), download details.
+    "privacy-retention": {"task": "privacy.apply_retention", "schedule": 24 * 60 * 60},
     "purge-webhook-deliveries": {
         "task": "integrations.purge_webhook_deliveries",
         "schedule": 24 * 60 * 60,
@@ -419,6 +422,10 @@ WEBHOOK_DELIVERY_RETENTION_DAYS = 30
 
 # Activity log entries older than this are deleted every night (they hold personal data).
 ACTIVITY_RETENTION_DAYS = int(os.getenv("ACTIVITY_RETENTION_DAYS", "365"))
+# GDPR (docs/guides/privacy.md): IP networks and browsers of digital downloads, and how
+# many inactive customers the nightly job erases per organization.
+DOWNLOAD_DETAILS_RETENTION_DAYS = int(os.getenv("DOWNLOAD_DETAILS_RETENTION_DAYS", "90"))
+PRIVACY_BATCH_SIZE = 500
 # Invitations expire after 7 days, so their tokens are never needed after that.
 OUTBOX_SENSITIVE_RETENTION_DAYS = 8
 
