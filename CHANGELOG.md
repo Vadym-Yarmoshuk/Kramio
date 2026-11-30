@@ -67,6 +67,13 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- CSV import and export (plan U3.13): products (one row per variant, keyed by SKU; create
+  and update; prices per currency, categories, attributes), stock (new quantities, saved
+  as stock movements) and orders (with buyers' data; only for members who manage
+  orders). Every import is checked first and saves all rows or none; errors show the
+  row and column. Comma or semicolon (decimal comma for Excel in Polish), UTF-8 with BOM,
+  Windows-1250 accepted, cells protected against CSV injection. Owners and admins see
+  the import and export history. Guide: `docs/guides/csv-import-export.md`.
 - Product attributes (plan U3.10): each store defines attributes (size, colour, brand)
   on the product or the variant level, with allowed values in order; product and variant
   forms use selects, and the API checks the values. Renamed values change everywhere (also

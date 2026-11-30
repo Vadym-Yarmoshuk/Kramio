@@ -9,6 +9,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import TuneIcon from '@mui/icons-material/Tune';
+import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
+import FileUploadIcon from '@mui/icons-material/FileUploadOutlined';
 import { DataGrid, GridActionsCellItem, type GridColDef } from '@mui/x-data-grid';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +18,8 @@ import { api, withQuery } from '../../api/client';
 import type { StockItem, StockMovement, Warehouse } from '../../api/types';
 import PageContainer from '../../layout/dashboard/PageContainer';
 import FormDialog from '../../components/FormDialog';
+import CsvExportDialog from '../components/CsvExportDialog';
+import CsvImportDialog from '../components/CsvImportDialog';
 import QueryError from '../../components/QueryError';
 import { useSession } from '../../session/SessionProvider';
 import { formatDateTime } from '../../utils/format';
@@ -104,6 +108,9 @@ export default function InventoryPage() {
   const [tab, setTab] = React.useState(0);
   const [adjusting, setAdjusting] = React.useState<AdjustTarget | null | undefined>(undefined);
   const [newWarehouse, setNewWarehouse] = React.useState<string | null>(null);
+  const [exporting, setExporting] = React.useState(false);
+  const [importing, setImporting] = React.useState(false);
+  const [importReason, setImportReason] = React.useState('');
   const key = ['org', organization?.id, 'inventory'];
   const stockQuery = useQuery({ queryKey: [...key, 'items'], queryFn: () => api<StockItem[]>('/api/v1/inventory/items/') });
   const movementsQuery = useQuery({ queryKey: [...key, 'movements'], queryFn: () => api<StockMovement[]>('/api/v1/inventory/movements/'), enabled: tab === 1 });
@@ -164,6 +171,22 @@ export default function InventoryPage() {
       breadcrumbs={[{ title: t('inventory.title') }]}
       actions={
         <Stack direction="row" spacing={1}>
+          <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => setExporting(true)}>
+            {t('csv.export')}
+          </Button>
+          {can('adjustStock') && (
+            <Button
+              variant="outlined"
+              startIcon={<FileUploadIcon />}
+              onClick={() => {
+                setImportReason('');
+                setImporting(true);
+              }}
+              disabled={!warehouses.length}
+            >
+              {t('csv.import')}
+            </Button>
+          )}
           {can('manageWarehouses') && (
             <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setNewWarehouse('')}>
               {t('inventory.createWarehouse')}
@@ -189,6 +212,25 @@ export default function InventoryPage() {
         {tab === 2 && <DataGrid autoHeight rows={warehouses} columns={warehouseColumns} loading={warehousesQuery.isFetching} disableRowSelectionOnClick />}
       </Stack>
       <AdjustDialog target={adjusting} warehouses={warehouses} onClose={() => setAdjusting(undefined)} />
+      <CsvExportDialog
+        open={exporting}
+        onClose={() => setExporting(false)}
+        title={t('csv.exportStock')}
+        url="/api/v1/exchange/stock/export/"
+        params={{}}
+        filename="stock.csv"
+      />
+      <CsvImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        title={t('csv.importStock')}
+        help={t('csv.stockHelp')}
+        url="/api/v1/exchange/stock/import/"
+        fields={{ reason: importReason }}
+        onImported={() => void queryClient.invalidateQueries({ queryKey: key })}
+      >
+        <TextField label={t('csv.reason')} value={importReason} onChange={(event) => setImportReason(event.target.value)} />
+      </CsvImportDialog>
       <FormDialog
         open={newWarehouse !== null}
         onClose={() => setNewWarehouse(null)}

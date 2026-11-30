@@ -703,5 +703,61 @@
     "clear": "Wyczyść filtry",
     "choose": "Wybierz: {{name}}",
     "unavailable": "Niedostępne"
+  },
+  "csv": {
+    "export": "Eksportuj CSV",
+    "import": "Importuj CSV",
+    "download": "Pobierz",
+    "delimiter": "Separator",
+    "semicolon": "Średnik (Excel z polskimi ustawieniami)",
+    "comma": "Przecinek",
+    "exportProducts": "Eksport produktów",
+    "exportStock": "Eksport stanów magazynowych",
+    "exportOrders": "Eksport zamówień",
+    "importProducts": "Import produktów do sklepu {{store}}",
+    "importStock": "Import stanów magazynowych",
+    "productsHelp": "Jeden wiersz dla każdego wariantu. Kluczem jest SKU: nowy SKU tworzy wariant, istniejący SKU go aktualizuje. Kolumna, której nie ma w pliku, nie zmienia się. Pusta komórka usuwa wartość. Najpierw wyeksportuj produkty, aby dostać wszystkie kolumny.",
+    "stockHelp": "Kolumny: sku, warehouse (nazwa magazynu) i quantity (nowa ilość na stanie). Każda zmiana jest zapisana jako korekta stanu.",
+    "reason": "Powód (opcjonalnie)",
+    "chooseFile": "Wybierz plik CSV",
+    "noFile": "Nie wybrano pliku",
+    "check": "Sprawdź plik",
+    "apply": "Importuj",
+    "rows": "Wiersze: {{count}}",
+    "noErrors": "Brak błędów. Nic nie jest zapisane, dopóki nie klikniesz „Importuj”.",
+    "errorsFound": "Błędy: {{count}}. Popraw plik i sprawdź go ponownie. Nic nie zostało zapisane.",
+    "moreErrors": "Widać tylko pierwsze błędy: {{shown}}.",
+    "errorsTable": "Błędy w pliku",
+    "row": "Wiersz",
+    "column": "Kolumna",
+    "problem": "Problem",
+    "imported": "Import zakończony. Wiersze: {{count}}.",
+    "totals": {
+      "products_created": "nowe produkty",
+      "products_updated": "zmienione produkty",
+      "variants_created": "nowe warianty",
+      "variants_updated": "zmienione warianty",
+      "items_changed": "zmienione stany",
+      "rows_unchanged": "wiersze bez zmian"
+    },
+    "personalData": "Plik zawiera dane osobowe kupujących (e-mail, imiona i nazwiska, adresy). Przechowuj go bezpiecznie i usuń, gdy nie jest potrzebny. Eksport jest zapisany w historii.",
+    "from": "Od",
+    "to": "Do",
+    "history": "Historia importu i eksportu",
+    "when": "Data",
+    "operation": "Operacja",
+    "data": "Dane",
+    "store": "Sklep",
+    "rowCount": "Wiersze",
+    "details": "Szczegóły",
+    "directions": {
+      "import": "Import",
+      "export": "Eksport"
+    },
+    "kinds": {
+      "products": "Produkty",
+      "stock": "Stany",
+      "orders": "Zamówienia"
+    }
   }
 }

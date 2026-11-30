@@ -4,6 +4,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
+import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -15,6 +16,7 @@ import StatusChip from '../../../components/StatusChip';
 import QueryError from '../../../components/QueryError';
 import { useSession } from '../../../session/SessionProvider';
 import { formatDateTime, formatMoney } from '../../../utils/format';
+import CsvExportDialog from '../../components/CsvExportDialog';
 import CreateOrderDialog from './CreateOrderDialog';
 
 const ORDER_STATUSES: OrderStatus[] = ['draft', 'confirmed', 'processing', 'shipped', 'completed', 'cancelled', 'refunded'];
@@ -26,6 +28,8 @@ export default function OrdersPage() {
   const { organization, store, can } = useSession();
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = React.useState(false);
+  const [exporting, setExporting] = React.useState(false);
+  const [range, setRange] = React.useState({ created_from: '', created_to: '' });
   const [search, setSearch] = React.useState(params.get('search') ?? '');
 
   const pagination: GridPaginationModel = {
@@ -129,9 +133,14 @@ export default function OrdersPage() {
       breadcrumbs={[{ title: t('orders.title') }]}
       actions={
         can('manageOrders') && (
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} disabled={store?.status !== 'active'}>
-            {t('orders.createDraft')}
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => setExporting(true)} disabled={!store}>
+              {t('csv.export')}
+            </Button>
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} disabled={store?.status !== 'active'}>
+              {t('orders.createDraft')}
+            </Button>
+          </Stack>
         )
       }
     >
@@ -193,6 +202,30 @@ export default function OrdersPage() {
         />
       </Stack>
       <CreateOrderDialog open={creating} onClose={() => setCreating(false)} />
+      <CsvExportDialog
+        open={exporting}
+        onClose={() => setExporting(false)}
+        title={t('csv.exportOrders')}
+        url="/api/v1/exchange/orders/export/"
+        params={{ store_id: store?.id, status: filters.status, payment_status: filters.payment_status, ...range }}
+        filename="orders.csv"
+        warning={t('csv.personalData')}
+      >
+        <TextField
+          type="date"
+          label={t('csv.from')}
+          value={range.created_from}
+          onChange={(event) => setRange({ ...range, created_from: event.target.value })}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+        <TextField
+          type="date"
+          label={t('csv.to')}
+          value={range.created_to}
+          onChange={(event) => setRange({ ...range, created_to: event.target.value })}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+      </CsvExportDialog>
     </PageContainer>
   );
 }

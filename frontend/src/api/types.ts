@@ -62,6 +62,9 @@ export type DigitalDeliveryDetail = Api.DigitalDeliveryDetail;
 export type DeliveryAction = Api.DigitalDeliveryActionEnum;
 export type DownloadUnavailableReason = Api.DownloadUnavailableReasonEnum;
 
+export type ImportReport = Api.ImportReport;
+export type Transfer = Api.Transfer;
+
 /** DRF page-number pagination (`count`, `next`, `previous`, `results`). */
 export interface Paginated<T> {
   count: number;

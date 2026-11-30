@@ -691,5 +691,61 @@
     "clear": "Clear filters",
     "choose": "Choose {{name}}",
     "unavailable": "Not available"
+  },
+  "csv": {
+    "export": "Export CSV",
+    "import": "Import CSV",
+    "download": "Download",
+    "delimiter": "Separator",
+    "semicolon": "Semicolon (Excel with Polish settings)",
+    "comma": "Comma",
+    "exportProducts": "Export products",
+    "exportStock": "Export stock",
+    "exportOrders": "Export orders",
+    "importProducts": "Import products to {{store}}",
+    "importStock": "Import stock",
+    "productsHelp": "One row for each variant. The SKU is the key: a new SKU creates a variant, a known SKU updates it. A column that is not in the file does not change. An empty cell clears the value. Export the products first to get all columns.",
+    "stockHelp": "Columns: sku, warehouse (name) and quantity (the new quantity on hand). Each change is saved as a stock adjustment.",
+    "reason": "Reason (optional)",
+    "chooseFile": "Choose a CSV file",
+    "noFile": "No file chosen",
+    "check": "Check file",
+    "apply": "Import",
+    "rows": "Rows: {{count}}",
+    "noErrors": "No errors. Nothing is saved until you click Import.",
+    "errorsFound": "Errors: {{count}}. Correct the file and check it again. Nothing is saved.",
+    "moreErrors": "Only the first {{shown}} errors are shown.",
+    "errorsTable": "Errors in the file",
+    "row": "Row",
+    "column": "Column",
+    "problem": "Problem",
+    "imported": "Import done. Rows: {{count}}.",
+    "totals": {
+      "products_created": "new products",
+      "products_updated": "changed products",
+      "variants_created": "new variants",
+      "variants_updated": "changed variants",
+      "items_changed": "changed stock items",
+      "rows_unchanged": "rows without changes"
+    },
+    "personalData": "The file contains personal data of buyers (email, names, addresses). Keep it safe and delete it when you do not need it. The export is saved in the history.",
+    "from": "From",
+    "to": "To",
+    "history": "Import and export history",
+    "when": "Date",
+    "operation": "Operation",
+    "data": "Data",
+    "store": "Store",
+    "rowCount": "Rows",
+    "details": "Details",
+    "directions": {
+      "import": "Import",
+      "export": "Export"
+    },
+    "kinds": {
+      "products": "Products",
+      "stock": "Stock",
+      "orders": "Orders"
+    }
   }
 }

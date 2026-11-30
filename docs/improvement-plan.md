@@ -437,6 +437,29 @@ niż pełny SSR i wystarczy dla większości sklepów.
   w Keycloak → historia → zamówienie z kontem → wylogowanie).
 - **U3.9b:** zapisane adresy, koszyk na koncie — wynik powyżej.
 
+**Wynik U3.13 — import i eksport CSV (30.11.2026):**
+
+- Decyzje właściciela: import tworzy i aktualizuje (kluczem jest SKU); przetwarzanie
+  synchroniczne z limitem (5000 wierszy, 5 MB), najpierw sprawdzenie bez zapisu; eksport
+  zamówień z danymi kupujących tylko dla ról z `manage_orders` i z wpisem w historii;
+  separator do wyboru przy eksporcie, wykrywany przy imporcie.
+- Nowa aplikacja `backend/apps/exchange`: produkty (wiersz = wariant; ceny
+  `price.<WALUTA>`, kategorie, atrybuty `attr.<kod>`), stany (nowa ilość, zapis jako ruch
+  magazynowy z powodem i autorem), zamówienia (wiersz = zamówienie, pozycje w jednej
+  komórce, adresy dostawy i faktury).
+- Import w jednej transakcji: wszystkie wiersze albo żaden; błędy z numerem wiersza
+  i kolumną. Limity planu działają jak w panelu. Brak kolumny = brak zmiany, pusta
+  komórka = usunięcie wartości.
+- Pliki: UTF-8 z BOM, przy imporcie także Windows-1250; średnik z przecinkiem dziesiętnym
+  dla polskiego Excela; ochrona przed formułami (CSV injection) w obie strony.
+- Model `Transfer`: historia zastosowanych importów i wszystkich eksportów (kto, kiedy,
+  filtry, liczba wierszy); zakładka w ustawieniach organizacji dla właścicieli i adminów.
+- Testy: 21 w backendzie (zabezpieczenia sprawdzone mutacjami: ochrona przed formułami,
+  wycofanie po błędzie, uprawnienia eksportu zamówień i historii, SKU z innego sklepu,
+  limit planu) i test e2e (błąd w pliku → poprawiony plik → import → eksport → historia).
+- Do weryfikacji przez specjalistę: zasady przechowywania i udostępniania eksportu
+  zamówień z danymi osobowymi (RODO) u konkretnego sprzedawcy.
+
 **Wynik U3.10 — atrybuty i filtry (30.11.2026):**
 
 - Decyzje właściciela: po U2.3/U2.6 funkcje katalogu (U3.10, potem U3.13); atrybuty
@@ -477,7 +500,7 @@ niż pełny SSR i wystarczy dla większości sklepów.
 
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
-| U3.13 | **Import i eksport CSV** produktów, stanów i zamówień (z Roadmap v2) | Core | M |
+| U3.13 | **Import i eksport CSV** produktów, stanów i zamówień (z Roadmap v2) — **ukończony 30.11.2026** | Core | M |
 | U3.14 | **Akcje masowe** (zmiana statusu, ceny, archiwizacja) i zapisane filtry list | Core | M |
 | U3.15 | **Wyszukiwarka globalna** (Ctrl+K): zamówienia, produkty, klienci | Core | S |
 | U3.16 | **Centrum powiadomień** w panelu (nowe zamówienie, niski stan, nieudana płatność) ze zdarzeń outboxa | Core | M |
