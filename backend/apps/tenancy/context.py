@@ -81,7 +81,13 @@ def find_tenant(request: Any) -> TenantContext | None:
     cached = getattr(http_request, _CACHE_ATTR, _MISSING)
     if cached is not _MISSING:
         return cast(TenantContext | None, cached)
-    membership = active_membership(request.user, request.session.get(SESSION_KEY))
+    # A request signed with an organization API key acts as the key's technical member;
+    # the session (and its selected organization) plays no part then.
+    key_membership = getattr(getattr(request, "auth", None), "tenant_membership", None)
+    if key_membership is not None:
+        membership = key_membership
+    else:
+        membership = active_membership(request.user, request.session.get(SESSION_KEY))
     tenant = TenantContext(membership) if membership else None
     setattr(http_request, _CACHE_ATTR, tenant)
     return tenant

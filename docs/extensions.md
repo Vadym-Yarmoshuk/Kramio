@@ -98,6 +98,7 @@ KRAMIO_EXTENSIONS=kramio_pro.billing,kramio_pro.payments
 |---|---|
 | Models and migrations | Regular Django app models; use `TenantManager` for organization data |
 | API endpoints | `api_urls` + `api_prefix` (Core prefixes such as `orders` are reserved) |
+| API key access | `api_key_access = False` keeps organization API keys out of the module's endpoints (billing, administration); see [api-keys.md](guides/api-keys.md) |
 | Role capabilities | `register_capability(name, roles)` in `ready()` |
 | Plan limits | `register_limit_checker(fn)`; raise `LimitExceeded(resource, limit)` → HTTP 403 `{"detail", "code": "plan_limit_reached", "resource", "limit"}` |
 | Domain events | `handlers.py` with `@subscribe("order.paid", ...)` is discovered automatically (see [events-outbox.md](events-outbox.md)) |

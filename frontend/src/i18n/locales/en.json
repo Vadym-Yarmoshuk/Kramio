@@ -747,5 +747,28 @@
       "stock": "Stock",
       "orders": "Orders"
     }
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "intro": "Keys for integrations such as an ERP or a wholesaler. A key acts with its role in this organization. It cannot manage members, keys or the organization.",
+    "create": "New API key",
+    "key": "Key",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "never": "Never",
+    "createdBy": "Created by",
+    "nameHint": "For example the system that uses the key.",
+    "roleHint": "The key can do what a member with this role can do.",
+    "expiresHint": "Optional. The key stops working after this day.",
+    "copyNow": "Copy the key {{name}} now. You cannot see it again.",
+    "copy": "Copy the key",
+    "copied": "The key is copied.",
+    "revoke": "Revoke the key",
+    "revokeConfirm": "The key {{name}} stops working at once. Integrations that use it get errors. You cannot undo this.",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    }
   }
 }

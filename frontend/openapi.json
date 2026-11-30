@@ -25,6 +25,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -92,6 +95,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -158,6 +164,9 @@
                     "categories"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -253,6 +262,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -328,6 +340,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -366,6 +381,9 @@
                     "exchange"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -477,6 +495,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -556,6 +577,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -612,6 +636,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -701,6 +728,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -757,6 +787,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -815,6 +848,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -840,6 +876,9 @@
                     "identity"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -867,6 +906,9 @@
                     "identity"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -914,6 +956,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -951,6 +996,168 @@
                 }
             }
         },
+        "/api/v1/integrations/api-keys/": {
+            "get": {
+                "operationId": "integrations_api_keys_list",
+                "summary": "List the organization's API keys",
+                "tags": [
+                    "integrations"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ApiKey"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "integrations_api_keys_create",
+                "summary": "Create an API key (the key is returned once)",
+                "tags": [
+                    "integrations"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiKeyCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiKeyCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiKeyCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiKeyCreated"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
+        "/api/v1/integrations/api-keys/{key_id}/": {
+            "delete": {
+                "operationId": "integrations_api_keys_destroy",
+                "summary": "Revoke an API key (it stops working at once)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "key_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "integrations"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/inventory/adjustments/": {
             "post": {
                 "operationId": "inventory_adjustments_create",
@@ -979,6 +1186,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1046,6 +1256,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1074,6 +1287,9 @@
                     "inventory"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1122,6 +1338,9 @@
                     "inventory"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1255,6 +1474,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1308,6 +1530,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1376,6 +1601,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1472,6 +1700,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1549,6 +1780,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1596,6 +1830,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1667,6 +1904,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1712,6 +1952,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1799,6 +2042,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1846,6 +2092,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -1915,6 +2164,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -1981,6 +2233,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2050,6 +2305,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2128,6 +2386,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -2195,6 +2456,9 @@
                     }
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2273,6 +2537,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -2318,6 +2585,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2365,6 +2635,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2432,6 +2705,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2527,6 +2803,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -2604,6 +2883,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -2671,6 +2953,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2757,6 +3042,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -2861,6 +3149,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -2945,6 +3236,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -2994,6 +3288,9 @@
                     "orders"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3058,6 +3355,9 @@
                     }
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3133,6 +3433,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -3178,6 +3481,9 @@
                     "organizations"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3225,6 +3531,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3282,6 +3591,9 @@
                     "organizations"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3350,6 +3662,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3428,6 +3743,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -3505,6 +3823,9 @@
                     }
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3591,6 +3912,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3788,6 +4112,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -3851,6 +4178,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -3918,6 +4248,9 @@
                     "products"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4013,6 +4346,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4088,6 +4424,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4137,6 +4476,9 @@
                     "products"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4195,6 +4537,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4273,6 +4618,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4330,6 +4678,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4418,6 +4769,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4485,6 +4839,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4572,6 +4929,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4637,6 +4997,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4693,6 +5056,9 @@
                     "products"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4759,6 +5125,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4856,6 +5225,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -4920,6 +5292,9 @@
                     "products"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -4988,6 +5363,9 @@
                     "products"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -5076,6 +5454,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -5151,6 +5532,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -5200,6 +5584,9 @@
                     "products"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -5268,6 +5655,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -5374,6 +5764,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -5440,6 +5833,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -5479,6 +5875,9 @@
                     "shipping"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -5537,6 +5936,9 @@
                     "shipping"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -5614,6 +6016,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8018,6 +8423,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -8064,6 +8472,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8131,6 +8542,9 @@
                     "stores"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8226,6 +8640,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -8303,6 +8720,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -8370,6 +8790,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8476,6 +8899,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -8560,6 +8986,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -8619,6 +9048,9 @@
                     "stores"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8704,6 +9136,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -8770,6 +9205,9 @@
                     "stores"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8838,6 +9276,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -8944,6 +9385,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9028,6 +9472,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9087,6 +9534,9 @@
                     "stores"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -9172,6 +9622,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9250,6 +9703,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9326,6 +9782,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9382,6 +9841,9 @@
                     "stores"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -9450,6 +9912,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -9556,6 +10021,9 @@
                 },
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9640,6 +10108,9 @@
                 ],
                 "security": [
                     {
+                        "apiKey": []
+                    },
+                    {
                         "cookieAuth": []
                     }
                 ],
@@ -9678,6 +10149,9 @@
                     "warehouses"
                 ],
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -9725,6 +10199,9 @@
                     "required": true
                 },
                 "security": [
+                    {
+                        "apiKey": []
+                    },
                     {
                         "cookieAuth": []
                     }
@@ -10009,6 +10486,169 @@
                     "movement_id",
                     "quantity"
                 ]
+            },
+            "ApiKey": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "description": "The visible start of the key: kramio_<prefix>_…"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/ApiKeyRoleEnum"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ApiKeyStatusEnum"
+                    },
+                    "created_by": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "revoked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "created_by",
+                    "expires_at",
+                    "id",
+                    "last_used_at",
+                    "name",
+                    "prefix",
+                    "revoked_at",
+                    "role",
+                    "status"
+                ]
+            },
+            "ApiKeyCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/ApiKeyRoleEnum"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "role"
+                ]
+            },
+            "ApiKeyCreated": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "description": "The visible start of the key: kramio_<prefix>_…"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/ApiKeyRoleEnum"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ApiKeyStatusEnum"
+                    },
+                    "created_by": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "revoked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "token": {
+                        "type": "string",
+                        "description": "The full key. It is shown only in this response."
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "created_by",
+                    "expires_at",
+                    "id",
+                    "last_used_at",
+                    "name",
+                    "prefix",
+                    "revoked_at",
+                    "role",
+                    "status",
+                    "token"
+                ]
+            },
+            "ApiKeyRoleEnum": {
+                "enum": [
+                    "manager",
+                    "sales",
+                    "warehouse",
+                    "accountant",
+                    "viewer"
+                ],
+                "type": "string",
+                "description": "* `manager` - Manager\n* `sales` - Sales\n* `warehouse` - Warehouse\n* `accountant` - Accountant\n* `viewer` - Viewer"
+            },
+            "ApiKeyStatusEnum": {
+                "enum": [
+                    "active",
+                    "expired",
+                    "revoked"
+                ],
+                "type": "string",
+                "description": "* `active` - Active\n* `expired` - Expired\n* `revoked` - Revoked"
             },
             "AppliedDiscount": {
                 "type": "object",
@@ -15734,6 +16374,11 @@
             }
         },
         "securitySchemes": {
+            "apiKey": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Organization API key (Organization → API keys): `Authorization: Bearer kramio_...`. The key acts with its role."
+            },
             "cookieAuth": {
                 "type": "apiKey",
                 "in": "cookie",

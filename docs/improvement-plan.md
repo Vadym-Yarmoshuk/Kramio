@@ -143,12 +143,34 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.7 | **Miniatury obrazów** (WebP/AVIF, kilka rozmiarów) generowane w workerze — **ukończony 28.11.2026** (WebP) | Szybszy sklep, mniej transferu | Core | M |
 | U2.8 | **Cache katalogu** w Valkey, unieważniany przez zdarzenia outboxa, ETag w API sklepu | Mniej zapytań do bazy przy ruchu w sklepie | Core | M |
 | U2.9 | **Lepsze wyszukiwanie:** `pg_trgm` (literówki) i ranking wyników | Klient znajduje produkt mimo błędu w nazwie | Core | S |
-| U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
+| U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień — **ukończony 30.11.2026** | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
 | U2.11 | **Webhooki wychodzące:** podpisane, z ponawianiem i historią dostarczeń (z Roadmap v2) | Zewnętrzne systemy dostają zdarzenia zamówień | Core | M |
 | U2.12 | **Dziennik aktywności organizacji** (kto, co, kiedy zmienił) | Audyt i wsparcie | Core | M |
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.10 — klucze API (30.11.2026):**
+
+- Decyzje właściciela: po U3.13 integracje (U2.10, potem U2.11); klucz dostaje rolę
+  (bez Owner i Admin) zamiast osobnych zakresów; dostęp do całego API panelu bez
+  administracji; opcjonalna data wygaśnięcia.
+- Aplikacja `backend/apps/integrations`: model `ApiKey` (nazwa, prefiks, skrót SHA-256,
+  autor, wygaśnięcie, ostatnie użycie, unieważnienie). Klucz to techniczny członek
+  organizacji (`User.is_service_account`), więc sprawdzanie ról, izolacja tenantów i pola
+  „utworzył” działają bez zmian.
+- `Authorization: Bearer kramio_…` (bez CSRF i sesji); zły klucz → 401, brak roli → 403.
+  Klucz nie sięga do członków, zaproszeń, organizacji, kluczy, sesji, sklepu ani
+  webhooków; moduły wyłączają klucze przez `api_key_access = False`.
+- Panel: zakładka „Klucze API” w organizacji (tworzenie, klucz widoczny raz z
+  kopiowaniem, unieważnianie, ostatnie użycie). Lista członków nie pokazuje kluczy, a ich
+  roli nie można zmienić.
+- Testy: 12 w backendzie (zabezpieczenia sprawdzone mutacjami: blokowane ścieżki,
+  porównanie sekretu, unieważnienie, wygaśnięcie, status organizacji, brak roli Admin,
+  zmiana roli przez listę członków, tenant z klucza), test izolacji z nowymi
+  endpointami i test e2e (tworzenie → użycie bez ciasteczek → unieważnienie → 401).
+- Do zrobienia w Pro: `api_key_access = False` dla rozliczeń i limit członków bez kont
+  technicznych.
 
 **Wynik U2.3 w Core (29.11.2026):**
 

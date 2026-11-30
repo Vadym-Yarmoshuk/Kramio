@@ -21,6 +21,9 @@ RESERVED_PREFIXES = frozenset(
         "orders",
         "payments",
         "storefront",
+        "shipping",
+        "exchange",
+        "integrations",
     }
 )
 
@@ -42,6 +45,8 @@ class ExtensionConfig(AppConfig):
     api_urls: str | None = None
     #: URL prefix; defaults to the app label with "_" replaced by "-".
     api_prefix: str | None = None
+    #: False keeps organization API keys out of these endpoints (billing, administration).
+    api_key_access: bool = True
 
     def get_api_prefix(self) -> str:
         prefix = self.api_prefix or self.label.replace("_", "-")

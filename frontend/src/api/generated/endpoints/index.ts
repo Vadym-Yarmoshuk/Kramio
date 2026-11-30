@@ -1,6 +1,7 @@
 export * from './categories/categories.ts';
 export * from './exchange/exchange.ts';
 export * from './identity/identity.ts';
+export * from './integrations/integrations.ts';
 export * from './inventory/inventory.ts';
 export * from './orders/orders.ts';
 export * from './organizations/organizations.ts';

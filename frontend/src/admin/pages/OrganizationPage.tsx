@@ -22,6 +22,7 @@ import StatusChip from '../../components/StatusChip';
 import { useSession } from '../../session/SessionProvider';
 import useNotifications from '../../hooks/useNotifications/useNotifications';
 import { formatDate } from '../../utils/format';
+import ApiKeysPanel from './ApiKeysPanel';
 import TransferHistory from './TransferHistory';
 
 const ASSIGNABLE_ROLES: OrganizationRole[] = ['admin', 'manager', 'sales', 'warehouse', 'accountant', 'viewer'];
@@ -161,12 +162,14 @@ export default function OrganizationPage() {
             <Tabs value={tab} onChange={(_, value: number) => setTab(value)}>
               <Tab label={t('organization.members')} />
               <Tab label={t('organization.invitations')} />
+              <Tab label={t('apiKeys.title')} />
               <Tab label={t('csv.history')} />
             </Tabs>
             <QueryError error={membersQuery.error ?? invitationsQuery.error} />
             {tab === 0 && <DataGrid autoHeight rows={membersQuery.data ?? []} columns={memberColumns} loading={membersQuery.isFetching} disableRowSelectionOnClick />}
             {tab === 1 && <DataGrid autoHeight rows={invitationsQuery.data ?? []} columns={invitationColumns} loading={invitationsQuery.isFetching} disableRowSelectionOnClick />}
-            {tab === 2 && <TransferHistory />}
+            {tab === 2 && <ApiKeysPanel />}
+            {tab === 3 && <TransferHistory />}
           </>
         )}
       </Stack>
