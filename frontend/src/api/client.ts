@@ -19,6 +19,13 @@ export class ApiError extends Error {
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+/**
+ * Sent on `window` when the organization requires two-step verification that this
+ * session did not use (plan U2.14). The panel then reloads the session and shows the
+ * setup page.
+ */
+export const TWO_FACTOR_REQUIRED_EVENT = 'kramio:two-factor-required';
+
 function readCookie(name: string): string {
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
   return match ? decodeURIComponent(match[1]) : '';
@@ -40,9 +47,11 @@ export function errorMessage(payload: unknown, fallback: string): string {
     if (typeof value === 'string') messages.push(prefix ? `${prefix}: ${value}` : value);
     else if (Array.isArray(value)) value.forEach((item) => collect(item, prefix));
     else if (value && typeof value === 'object') {
-      Object.entries(value).forEach(([key, item]) =>
-        collect(item, key === 'detail' || key === 'non_field_errors' ? prefix : key.replace(/_/g, ' ')),
-      );
+      Object.entries(value).forEach(([key, item]) => {
+        // A machine-readable error code next to `detail` (field errors are always lists).
+        if (key === 'code' && typeof item === 'string') return;
+        collect(item, key === 'detail' || key === 'non_field_errors' ? prefix : key.replace(/_/g, ' '));
+      });
     }
   };
   collect(payload);
@@ -84,6 +93,9 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     payload = text;
   }
   if (!response.ok) {
+    if (response.status === 403 && (payload as { code?: unknown } | null)?.code === 'two_factor_required') {
+      window.dispatchEvent(new Event(TWO_FACTOR_REQUIRED_EVENT));
+    }
     throw new ApiError(response.status, errorMessage(payload, `HTTP ${response.status}`), payload);
   }
   return payload as T;

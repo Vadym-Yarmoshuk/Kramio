@@ -25,6 +25,7 @@ import { formatDate } from '../../utils/format';
 import ActivityPanel from './ActivityPanel';
 import ApiKeysPanel from './ApiKeysPanel';
 import PrivacyPanel from './PrivacyPanel';
+import SecurityPanel from './SecurityPanel';
 import WebhooksPanel from './WebhooksPanel';
 import TransferHistory from './TransferHistory';
 
@@ -154,6 +155,7 @@ export default function OrganizationPage() {
           {t('organization.yourRole', { role: organization ? t(`roles.${organization.role}`) : '' })}
         </Typography>
         {!manage && <Alert severity="info">{t('organization.membersRestricted')}</Alert>}
+        {!manage && <SecurityPanel />}
         {lastLink && (
           <Alert severity="success" onClose={() => setLastLink('')}>
             {t('organization.invitationSent')}
@@ -170,6 +172,7 @@ export default function OrganizationPage() {
               <Tab label={t('csv.history')} />
               <Tab label={t('activity.title')} />
               <Tab label={t('privacy.title')} />
+              <Tab label={t('twoFactor.tab')} />
             </Tabs>
             <QueryError error={membersQuery.error ?? invitationsQuery.error} />
             {tab === 0 && <DataGrid autoHeight rows={membersQuery.data ?? []} columns={memberColumns} loading={membersQuery.isFetching} disableRowSelectionOnClick />}
@@ -179,6 +182,7 @@ export default function OrganizationPage() {
             {tab === 4 && <TransferHistory />}
             {tab === 5 && <ActivityPanel />}
             {tab === 6 && <PrivacyPanel />}
+            {tab === 7 && <SecurityPanel />}
           </>
         )}
       </Stack>

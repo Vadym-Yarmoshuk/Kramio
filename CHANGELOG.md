@@ -67,6 +67,14 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Two-step verification required by the organization (plan U2.14): Organization →
+  Security turns the rule on (owners and admins, from a session that used a second step).
+  Members who signed in with a password only see a setup page: an authenticator app, a
+  security key or a passkey (Keycloak application-initiated actions), then a new sign-in
+  with it. The panel API answers `403 two_factor_required`; API keys are not affected.
+  The panel realm gets the sign-in flow `kramio browser` and the `amr` claim; existing
+  realms run `infrastructure/keycloak/enable-two-factor.sh` once
+  (`docs/guides/two-factor.md`).
 - The buyer's own data (plan U2.13b): on the storefront account page a buyer downloads
   their data (JSON) and deletes the account: saved addresses in every store and the saved
   cart go at once, orders stay with the stores, and Keycloak deletes the sign-in after a

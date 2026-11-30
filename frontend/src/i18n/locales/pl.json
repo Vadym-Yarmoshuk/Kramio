@@ -877,5 +877,24 @@
     "downloads_many": "Sieć IP i przeglądarka pobrań cyfrowych: {{count}} dni",
     "downloads_other": "Sieć IP i przeglądarka pobrań cyfrowych: {{count}} dnia",
     "invoices": "Faktury: przechowywane zgodnie z przepisami podatkowymi (okres potwierdź z księgowym)."
+  },
+  "twoFactor": {
+    "tab": "Bezpieczeństwo",
+    "requiredTitle": "Wymagana weryfikacja dwuetapowa",
+    "requiredText": "Organizacja {{organization}} wymaga weryfikacji dwuetapowej. Twoje bieżące logowanie użyło tylko hasła.",
+    "howTo": "Skonfiguruj aplikację uwierzytelniającą (na przykład Google Authenticator lub 1Password) albo klucz bezpieczeństwa lub passkey. Potem zaloguj się ponownie z jego użyciem. Jeśli masz już drugi etap, zaloguj się ponownie.",
+    "otherOrganizations": "Twoje inne organizacje tego nie wymagają: przełącz je w nagłówku.",
+    "setupApp": "Skonfiguruj aplikację uwierzytelniającą",
+    "setupKey": "Skonfiguruj klucz bezpieczeństwa lub passkey",
+    "signInAgain": "Zaloguj się ponownie",
+    "yourSignIn": "Twoje logowanie",
+    "sessionUsed": "Ta sesja użyła weryfikacji dwuetapowej.",
+    "sessionNotUsed": "Ta sesja użyła tylko hasła. Skonfiguruj drugi etap albo zaloguj się ponownie z tym, który masz.",
+    "ruleTitle": "Zasada organizacji",
+    "ruleLabel": "Wymagaj weryfikacji dwuetapowej od wszystkich członków",
+    "ruleHint": "Członkowie zalogowani tylko hasłem widzą stronę konfiguracji, dopóki nie zalogują się z aplikacją uwierzytelniającą, kluczem bezpieczeństwa lub passkey. Zasada nie dotyczy kluczy API.",
+    "ruleNeedsSession": "Aby to włączyć, najpierw zaloguj się z weryfikacją dwuetapową. Wtedy zasada nie zablokuje Ciebie.",
+    "ruleOn": "Weryfikacja dwuetapowa jest teraz wymagana.",
+    "ruleOff": "Weryfikacja dwuetapowa nie jest już wymagana."
   }
 }

@@ -13,4 +13,6 @@ export interface OrganizationChoice {
   /** @pattern ^[-a-zA-Z0-9_]+$ */
   slug: string;
   role: MembershipRoleEnum;
+  /** Members must sign in with two-step verification to use it. */
+  requires_two_factor: boolean;
 }

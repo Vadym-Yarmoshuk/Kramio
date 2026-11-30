@@ -14,6 +14,7 @@ from django.http import HttpRequest
 from rest_framework import status
 from rest_framework.exceptions import APIException
 
+from backend.apps.identity.two_factor import used_second_factor
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.tenancy.capabilities import role_allows
 
@@ -26,6 +27,19 @@ class NoActiveOrganization(APIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = "Select an active organization first."
     default_code = "no_active_organization"
+
+
+class TwoFactorRequired(APIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_detail = (
+        "This organization requires two-step verification. "
+        "Sign in again with an authenticator app, a security key or a passkey."
+    )
+    default_code = "two_factor_required"
+
+    def __init__(self) -> None:
+        # The panel tells this 403 from a role error by `code` and shows the setup page.
+        super().__init__({"detail": self.default_detail, "code": self.default_code})
 
 
 @dataclass(frozen=True)
@@ -94,11 +108,30 @@ def find_tenant(request: Any) -> TenantContext | None:
 
 
 def current_tenant(request: Any) -> TenantContext:
-    """Tenant for a view protected by `TenantMember`; raises 400 when none is selected."""
+    """Tenant for a view protected by `TenantMember`.
+
+    Raises 400 when no organization is selected, and 403 when the organization requires
+    two-step verification and the session did not use it.
+    """
     tenant = find_tenant(request)
     if tenant is None:
         raise NoActiveOrganization()
+    enforce_two_factor(request, tenant)
     return tenant
+
+
+def enforce_two_factor(request: Any, tenant: TenantContext) -> None:
+    """Raise 403 when the organization requires a second factor the session did not use.
+
+    API keys are not affected: they act as the key's technical member, not as a person.
+    """
+    if not tenant.organization.require_two_factor:
+        return
+    if getattr(getattr(request, "auth", None), "tenant_membership", None) is not None:
+        return
+    if used_second_factor(_http_request(request)):
+        return
+    raise TwoFactorRequired()
 
 
 def select_organization(request: Any, organization_id: Any) -> None:

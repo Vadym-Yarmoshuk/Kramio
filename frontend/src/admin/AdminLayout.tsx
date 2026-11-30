@@ -20,6 +20,7 @@ import type { Permission } from '../session/permissions';
 import { SessionProvider, useSession } from '../session/SessionProvider';
 import HeaderControls from './components/HeaderControls';
 import OnboardingPage from './pages/OnboardingPage';
+import TwoFactorRequiredPage from './pages/TwoFactorRequiredPage';
 import { DemoNotice } from '../demo';
 
 function useNavigation(can: (permission: Permission) => boolean, platformOperator: boolean): SidebarNavigationItem[] {
@@ -85,6 +86,7 @@ function AdminShell() {
     return <Navigate to={`/invite${location.hash}`} replace />;
   }
   const needsOnboarding = !session.organization && location.pathname !== '/invite';
+  const needsTwoFactor = !needsOnboarding && session.twoFactorBlocked && location.pathname !== '/invite';
 
   return (
     <Box sx={{ height: '100dvh' }}>
@@ -93,7 +95,7 @@ function AdminShell() {
         logo={<BrandLogo />}
         headerActions={<HeaderControls />}
       >
-        {needsOnboarding ? <OnboardingPage /> : undefined}
+        {needsOnboarding ? <OnboardingPage /> : needsTwoFactor ? <TwoFactorRequiredPage /> : undefined}
       </DashboardLayout>
       <DemoNotice />
     </Box>

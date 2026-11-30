@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError } from '../api/client';
+import { api, ApiError, TWO_FACTOR_REQUIRED_EVENT } from '../api/client';
 import type { CurrentUser, OrganizationChoice, OrganizationsResponse, Store } from '../api/types';
 import { can, type Permission } from './permissions';
 
@@ -12,6 +12,8 @@ interface SessionValue {
   loading: boolean;
   organizations: OrganizationChoice[];
   organization: OrganizationChoice | null;
+  /** The organization requires two-step verification that this session did not use. */
+  twoFactorBlocked: boolean;
   selectOrganization: (organizationId: string) => Promise<void>;
   stores: Store[];
   store: Store | null;
@@ -49,11 +51,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const organizations = organizationsQuery.data?.organizations ?? NO_ORGANIZATIONS;
   const organization =
     organizations.find((item) => item.id === organizationsQuery.data?.selected_organization_id) ?? null;
+  const twoFactorBlocked = !!organization?.requires_two_factor && !user?.two_factor;
+
+  // An owner can turn the rule on while this session is open: reload, then show the setup page.
+  React.useEffect(() => {
+    const reload = () => void queryClient.invalidateQueries({ queryKey: ['session'] });
+    window.addEventListener(TWO_FACTOR_REQUIRED_EVENT, reload);
+    return () => window.removeEventListener(TWO_FACTOR_REQUIRED_EVENT, reload);
+  }, [queryClient]);
 
   const storesQuery = useQuery({
     queryKey: ['org', organization?.id, 'stores'],
     queryFn: () => api<Store[]>('/api/v1/stores/'),
-    enabled: !!organization,
+    enabled: !!organization && !twoFactorBlocked,
   });
   const stores = React.useMemo(() => storesQuery.data ?? [], [storesQuery.data]);
 
@@ -84,6 +94,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       loading: userQuery.isPending || (!!user && organizationsQuery.isPending),
       organizations,
       organization,
+      twoFactorBlocked,
       selectOrganization: async (organizationId) => {
         await selectMutation.mutateAsync(organizationId);
       },
@@ -101,7 +112,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         window.location.assign(logoutUrl);
       },
     }),
-    [user, userQuery.isPending, organizationsQuery.isPending, organizations, organization, stores, store, selectMutation, queryClient],
+    [user, userQuery.isPending, organizationsQuery.isPending, organizations, organization, twoFactorBlocked, stores, store, selectMutation, queryClient],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
