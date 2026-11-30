@@ -43,6 +43,31 @@ class StorefrontVariantSerializer(serializers.Serializer):
     available = serializers.BooleanField()
 
 
+class StorefrontAttributeSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    value = serializers.CharField()
+
+
+class StorefrontOptionSerializer(serializers.Serializer):
+    """A variant attribute to pick on the product page, with its values in order."""
+
+    code = serializers.CharField()
+    name = serializers.CharField()
+    values = serializers.ListField(child=serializers.CharField())
+
+
+class StorefrontFacetValueSerializer(serializers.Serializer):
+    value = serializers.CharField()
+    count = serializers.IntegerField(help_text="Products with this value among the matches.")
+
+
+class StorefrontFacetSerializer(serializers.Serializer):
+    code = serializers.CharField(help_text="Filter with attr.<code>=<value> (repeat for more).")
+    name = serializers.CharField()
+    values = StorefrontFacetValueSerializer(many=True)
+
+
 class StorefrontProductSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     slug = serializers.SlugField()
@@ -53,6 +78,12 @@ class StorefrontProductSerializer(serializers.Serializer):
     available = serializers.BooleanField()
     images = StorefrontImageSerializer(many=True)
     variants = StorefrontVariantSerializer(many=True)
+    attributes = StorefrontAttributeSerializer(
+        many=True, help_text="Product-level attributes (for example the brand)."
+    )
+    options = StorefrontOptionSerializer(
+        many=True, help_text="Variant attributes to pick (empty in lists)."
+    )
 
 
 class StorefrontCategorySerializer(serializers.Serializer):
@@ -68,6 +99,10 @@ class StorefrontProductPageSerializer(serializers.Serializer):
     page = serializers.IntegerField()
     page_size = serializers.IntegerField()
     results = StorefrontProductSerializer(many=True)
+    facets = StorefrontFacetSerializer(
+        many=True,
+        help_text="Filterable attributes of the products matching the search and category.",
+    )
 
 
 class CartLineSerializer(serializers.Serializer):

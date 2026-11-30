@@ -5,6 +5,7 @@
  * Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie and the organization selected on the server; storefront endpoints are public.
  * OpenAPI spec version: 1.0.0
  */
+import type { StorefrontFacet } from './storefrontFacet.ts';
 import type { StorefrontProduct } from './storefrontProduct.ts';
 
 export interface StorefrontProductPage {
@@ -12,4 +13,6 @@ export interface StorefrontProductPage {
   page: number;
   page_size: number;
   results: StorefrontProduct[];
+  /** Filterable attributes of the products matching the search and category. */
+  facets: StorefrontFacet[];
 }

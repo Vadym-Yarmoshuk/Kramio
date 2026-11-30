@@ -1,5 +1,6 @@
 from django.urls import path
 
+from backend.apps.catalog.attribute_api import store_attribute_detail, store_attributes
 from backend.apps.checkout.settings_api import (
     store_checkout_settings,
     store_shipping_method_detail,
@@ -27,6 +28,16 @@ urlpatterns = [
         "<uuid:store_id>/shipping-methods/<uuid:method_id>/",
         store_shipping_method_detail,
         name="store-shipping-method-detail",
+    ),
+    path(
+        "<uuid:store_id>/attributes/",
+        store_attributes,
+        name="store-attributes",
+    ),
+    path(
+        "<uuid:store_id>/attributes/<uuid:attribute_id>/",
+        store_attribute_detail,
+        name="store-attribute-detail",
     ),
     path(
         "<uuid:store_id>/discount-codes/",

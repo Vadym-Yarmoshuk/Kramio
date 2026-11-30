@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ProductTypeEnum } from './productTypeEnum.ts';
+import type { StorefrontAttribute } from './storefrontAttribute.ts';
 import type { StorefrontImage } from './storefrontImage.ts';
+import type { StorefrontOption } from './storefrontOption.ts';
 import type { StorefrontVariant } from './storefrontVariant.ts';
 
 export interface StorefrontProduct {
@@ -20,4 +22,8 @@ export interface StorefrontProduct {
   available: boolean;
   images: StorefrontImage[];
   variants: StorefrontVariant[];
+  /** Product-level attributes (for example the brand). */
+  attributes: StorefrontAttribute[];
+  /** Variant attributes to pick (empty in lists). */
+  options: StorefrontOption[];
 }

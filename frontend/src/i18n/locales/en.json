@@ -427,7 +427,8 @@
       "checkout": "Checkout and payments",
       "shipping": "Delivery methods",
       "discounts": "Discount codes",
-      "invoices": "Invoices"
+      "invoices": "Invoices",
+      "attributes": "Attributes"
     }
   },
   "branding": {
@@ -660,5 +661,35 @@
     "savedAddress": "Saved address",
     "newAddress": "A new address",
     "saveAddress": "Save this address in my account"
+  },
+  "attributes": {
+    "hint": "Attributes such as size, colour or brand. Shoppers filter by them and pick variants with them.",
+    "create": "New attribute",
+    "edit": "Edit attribute",
+    "code": "Code",
+    "codeHint": "Letters, digits, - and _. Fixed after saving.",
+    "nameHint": "Shown to shoppers, in the store's language.",
+    "level": "Set on",
+    "levels": {
+      "variant": "Variant (size, colour)",
+      "product": "Product (brand)"
+    },
+    "values": "Values",
+    "value": "Value {{number}}",
+    "noValues": "No values yet.",
+    "addValue": "Add a value",
+    "removeValue": "Remove the value",
+    "up": "Move up",
+    "down": "Move down",
+    "saved": "saved",
+    "filterable": "Filter",
+    "filterableHint": "Shoppers can filter by it",
+    "renameHint": "A changed value is renamed on every product and variant. A value in use cannot be removed.",
+    "deleteConfirm": "Delete {{name}}? Only possible when no product or variant uses it.",
+    "none": "—",
+    "filters": "Filters",
+    "clear": "Clear filters",
+    "choose": "Choose {{name}}",
+    "unavailable": "Not available"
   }
 }

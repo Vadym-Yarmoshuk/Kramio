@@ -433,7 +433,8 @@
       "checkout": "Zamówienia i płatności",
       "shipping": "Metody dostawy",
       "discounts": "Kody rabatowe",
-      "invoices": "Faktury"
+      "invoices": "Faktury",
+      "attributes": "Atrybuty"
     }
   },
   "branding": {
@@ -672,5 +673,35 @@
     "savedAddress": "Zapisany adres",
     "newAddress": "Nowy adres",
     "saveAddress": "Zapisz ten adres na moim koncie"
+  },
+  "attributes": {
+    "hint": "Atrybuty takie jak rozmiar, kolor czy marka. Kupujący filtrują po nich i wybierają nimi warianty.",
+    "create": "Nowy atrybut",
+    "edit": "Edytuj atrybut",
+    "code": "Kod",
+    "codeHint": "Litery, cyfry, - i _. Nie zmienia się po zapisaniu.",
+    "nameHint": "Widoczna dla kupujących, w języku sklepu.",
+    "level": "Ustawiany na",
+    "levels": {
+      "variant": "Wariancie (rozmiar, kolor)",
+      "product": "Produkcie (marka)"
+    },
+    "values": "Wartości",
+    "value": "Wartość {{number}}",
+    "noValues": "Brak wartości.",
+    "addValue": "Dodaj wartość",
+    "removeValue": "Usuń wartość",
+    "up": "W górę",
+    "down": "W dół",
+    "saved": "zapisana",
+    "filterable": "Filtr",
+    "filterableHint": "Kupujący mogą po nim filtrować",
+    "renameHint": "Zmieniona wartość zmienia się w każdym produkcie i wariancie. Używanej wartości nie można usunąć.",
+    "deleteConfirm": "Usunąć {{name}}? Tylko gdy żaden produkt ani wariant go nie używa.",
+    "none": "—",
+    "filters": "Filtry",
+    "clear": "Wyczyść filtry",
+    "choose": "Wybierz: {{name}}",
+    "unavailable": "Niedostępne"
   }
 }

@@ -11,6 +11,13 @@ from backend.apps.carts.schemas import (
     StorefrontProductSerializer,
     StorefrontStoreSerializer,
 )
+from backend.apps.catalog.attributes import (
+    defined,
+    filter_products,
+    product_details,
+    selected_from_query,
+)
+from backend.apps.catalog.attributes import facets as attribute_facets
 from backend.apps.catalog.availability import is_available, variants_in_stock
 from backend.apps.catalog.media import (
     STORAGE_ERRORS,
@@ -72,7 +79,7 @@ def _stock_for(store, products):
     )
 
 
-def _product_data(product, store, in_stock_ids):
+def _product_data(product, store, in_stock_ids, *, attributes, with_options=False):
     variants = []
     for variant in product.storefront_variants:
         price = next(iter(variant.storefront_prices), None)
@@ -88,6 +95,9 @@ def _product_data(product, store, in_stock_ids):
                 "available": is_available(product.product_type, variant.id, in_stock_ids),
             }
         )
+    shown, options = product_details(
+        store, product, product.storefront_variants, attributes=attributes
+    )
     return {
         "id": str(product.id),
         "slug": product.slug,
@@ -107,6 +117,8 @@ def _product_data(product, store, in_stock_ids):
             for image in product.storefront_images
         ],
         "variants": variants,
+        "attributes": shown,
+        "options": options if with_options else [],
     }
 
 
@@ -141,6 +153,12 @@ MAX_QUERY_LENGTH = 100
         OpenApiParameter("page_size", int, description="1–100, default 20"),
         OpenApiParameter("q", str, description="Search in name, description and exact SKU"),
         OpenApiParameter("category", str, description="Category slug; subcategories included"),
+        OpenApiParameter(
+            "attr.<code>",
+            str,
+            description="Attribute filter, for example attr.size=1 kg (repeat for more values; "
+            "values of one attribute: any, different attributes: all)",
+        ),
     ],
     responses={200: StorefrontProductPageSerializer, **errors(400, 404)},
     summary="Public products of an active store",
@@ -179,18 +197,27 @@ def storefront_products(request, store_id):
             products = products.filter(
                 id__in=Product.objects.filter(categories__in=subtrees[selected.id]).values("id")
             )
+    # Counts for the filters: the products of this search and category, before the
+    # attribute filters, so every value shows how many products it would add.
+    facets = attribute_facets(store, products)
+    products = filter_products(store, products, selected_from_query(request.GET))
     products = products.order_by("name", "id")
     count = products.count()
     start = (page - 1) * page_size
     page_products = list(products[start : start + page_size])
     in_stock_ids = _stock_for(store, page_products)
-    results = [_product_data(product, store, in_stock_ids) for product in page_products]
+    attributes = defined(store)
+    results = [
+        _product_data(product, store, in_stock_ids, attributes=attributes)
+        for product in page_products
+    ]
     return JsonResponse(
         {
             "count": count,
             "page": page,
             "page_size": page_size,
             "results": results,
+            "facets": facets,
         }
     )
 
@@ -208,7 +235,15 @@ def storefront_product_detail(request, store_id, product_slug):
     product = _storefront_products(store).filter(slug=product_slug).first()
     if product is None:
         return JsonResponse({"detail": "Product not found."}, status=404)
-    return JsonResponse(_product_data(product, store, _stock_for(store, [product])))
+    return JsonResponse(
+        _product_data(
+            product,
+            store,
+            _stock_for(store, [product]),
+            attributes=defined(store),
+            with_options=True,
+        )
+    )
 
 
 @extend_schema(

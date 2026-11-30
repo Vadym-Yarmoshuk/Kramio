@@ -12,6 +12,8 @@ const coffee: CatalogProduct = {
   currency: 'PLN',
   available: true,
   images: [],
+  attributes: [],
+  options: [],
   variants: [
     { id: 'v1', sku: 'BR-250', attributes: { size: '250 g' }, price: '39.00', currency: 'PLN', available: true },
     { id: 'v2', sku: 'BR-1000', attributes: { size: '1 kg' }, price: '129.00', currency: 'PLN', available: true },

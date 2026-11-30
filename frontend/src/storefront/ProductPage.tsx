@@ -21,6 +21,7 @@ import { formatMoney } from '../utils/format';
 import { imageSrcSet, imageUrl } from '../utils/images';
 import { type CatalogProduct, useCatalogProduct } from './api';
 import { useVariantSelection, variantLabel } from './ProductCard';
+import OptionPickers from './OptionPickers';
 import type { StorefrontOutletContext } from './StorefrontLayout';
 import { useStoreTitle } from './useStoreTitle';
 
@@ -83,7 +84,15 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
           <Typography variant="caption">
             {t('storefront.vatIncluded')}
           </Typography>
-          {product.variants.length > 1 && (
+          {product.attributes.length > 0 && (
+            <Typography variant="body2">
+              {product.attributes.map((attribute) => `${attribute.name}: ${attribute.value}`).join(' · ')}
+            </Typography>
+          )}
+          {product.options.length > 0 && product.variants.length > 1 && (
+            <OptionPickers product={product} variant={variant} onSelect={setVariantId} />
+          )}
+          {product.options.length === 0 && product.variants.length > 1 && (
             <ToggleButtonGroup exclusive value={variantId} onChange={(_, value: string | null) => value && setVariantId(value)} sx={{ flexWrap: 'wrap' }}>
               {product.variants.map((option) => (
                 <ToggleButton key={option.id} value={option.id} disabled={!option.available}>

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CategorySummary } from './categorySummary.ts';
+import type { ProductAttributes } from './productAttributes.ts';
 import type { ProductStatusEnum } from './productStatusEnum.ts';
 import type { ProductTypeEnum } from './productTypeEnum.ts';
 
@@ -25,6 +26,8 @@ export interface Product {
      * @pattern ^-?\d{0,3}(?:\.\d{0,2})?$
      */
   vat_rate_percent: string | null;
+  /** Product-level attribute values by code, for example {"brand": "Acme"}. */
+  attributes: ProductAttributes;
   readonly categories: readonly CategorySummary[];
   readonly created_at: string;
   readonly updated_at: string;

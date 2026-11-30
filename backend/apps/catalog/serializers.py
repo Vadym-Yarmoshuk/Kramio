@@ -5,6 +5,7 @@ from django.utils.text import slugify
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from backend.apps.catalog.attributes import AttributeError_, clean_attributes
 from backend.apps.catalog.models import Category, Price, Product, ProductCategory, ProductVariant
 from backend.apps.stores.models import Store
 
@@ -34,6 +35,11 @@ class ProductSerializer(serializers.ModelSerializer):
         allow_null=True,
         help_text="VAT rate in percent; empty: the store's rate.",
     )
+    attributes = serializers.DictField(
+        child=serializers.CharField(max_length=255, allow_blank=True),
+        required=False,
+        help_text='Product-level attribute values by code, for example {"brand": "Acme"}.',
+    )
     category_ids = serializers.PrimaryKeyRelatedField(
         source="categories",
         queryset=Category.objects.none(),
@@ -54,6 +60,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "description",
             "status",
             "vat_rate_percent",
+            "attributes",
             "categories",
             "category_ids",
             "created_at",
@@ -94,6 +101,11 @@ class ProductSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"store_id": "A product cannot be moved to another store."}
             )
+        if "attributes" in attrs:
+            try:
+                attrs["attributes"] = clean_attributes(store, "product", attrs["attributes"])
+            except AttributeError_ as exc:
+                raise serializers.ValidationError({"attributes": str(exc)}) from None
         categories = attrs.get("categories")
         if categories is not None and any(category.store_id != store.id for category in categories):
             raise serializers.ValidationError(
@@ -301,7 +313,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     def validate_attributes(self, value):
         if not isinstance(value, dict):
             raise serializers.ValidationError("Attributes must be a JSON object.")
-        return value
+        store = self.context.get("store")
+        if store is None:
+            return value
+        try:
+            return clean_attributes(store, "variant", value)
+        except AttributeError_ as exc:
+            raise serializers.ValidationError(str(exc)) from None
 
     def validate(self, attrs):
         sku = attrs.get("sku", self.instance.sku if self.instance else "")

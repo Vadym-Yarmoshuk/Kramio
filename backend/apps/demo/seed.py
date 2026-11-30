@@ -25,6 +25,8 @@ from PIL import Image, ImageDraw, ImageFont
 from backend.apps.catalog.inventory_models import StockItem, Warehouse
 from backend.apps.catalog.media import STORAGE_ERRORS
 from backend.apps.catalog.models import (
+    Attribute,
+    AttributeValue,
     Category,
     Price,
     Product,
@@ -67,7 +69,15 @@ class ProductSpec:
     status: str = Product.Status.ACTIVE
     stock: int = 60
     pages: list[str] = field(default_factory=list)
+    attributes: dict[str, str] = field(default_factory=dict)  # product level, e.g. roast
 
+
+# Store attributes: (code, name, level, values in order). Shoppers filter by them.
+ATTRIBUTES = [
+    ("size", "Size", Attribute.Level.VARIANT, ["250 g", "1 kg"]),
+    ("roast", "Roast", Attribute.Level.PRODUCT, ["Light", "Medium", "Medium-dark"]),
+    ("colour", "Colour", Attribute.Level.VARIANT, ["White", "Black"]),
+]
 
 CATEGORIES = [
     ("Coffee", "coffee", None),
@@ -87,18 +97,21 @@ PRODUCTS = [
             ("BR-SANTOS-250", {"size": "250 g"}, "39.00"),
             ("BR-SANTOS-1000", {"size": "1 kg"}, "129.00"),
         ],
+        attributes={"roast": "Medium-dark"},
     ),
     ProductSpec(
         "House Blend Espresso",
         "espresso",
         "Our everyday blend of Brazil and Guatemala. Works with milk.",
         [("HOUSE-250", {"size": "250 g"}, "35.00"), ("HOUSE-1000", {"size": "1 kg"}, "119.00")],
+        attributes={"roast": "Medium"},
     ),
     ProductSpec(
         "Decaf Colombia",
         "espresso",
         "Sugarcane-process decaf with caramel and red apple.",
         [("DECAF-250", {"size": "250 g"}, "42.00")],
+        attributes={"roast": "Medium"},
     ),
     ProductSpec(
         "Ethiopia Yirgacheffe",
@@ -108,6 +121,7 @@ PRODUCTS = [
             ("ET-YIRGA-250", {"size": "250 g"}, "49.00"),
             ("ET-YIRGA-1000", {"size": "1 kg"}, "159.00"),
         ],
+        attributes={"roast": "Light"},
     ),
     ProductSpec(
         "Colombia Huila",
@@ -117,6 +131,7 @@ PRODUCTS = [
             ("CO-HUILA-250", {"size": "250 g"}, "45.00"),
             ("CO-HUILA-1000", {"size": "1 kg"}, "149.00"),
         ],
+        attributes={"roast": "Light"},
     ),
     ProductSpec(
         "Kenya Kiambu (coming soon)",
@@ -124,14 +139,15 @@ PRODUCTS = [
         "Blackcurrant and grapefruit. Arrives next month.",
         [("KE-KIAMBU-250", {"size": "250 g"}, "55.00")],
         status=Product.Status.DRAFT,
+        attributes={"roast": "Light"},
     ),
     ProductSpec(
         "Pour-over dripper",
         "equipment",
         "Ceramic cone dripper for one or two cups.",
         [
-            ("DRIPPER-WHITE", {"colour": "white"}, "89.00"),
-            ("DRIPPER-BLACK", {"colour": "black"}, "89.00"),
+            ("DRIPPER-WHITE", {"colour": "White"}, "89.00"),
+            ("DRIPPER-BLACK", {"colour": "Black"}, "89.00"),
         ],
         stock=25,
     ),
@@ -354,6 +370,19 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
             min_items_total=Decimal(min_total) if min_total else None,
         )
     warehouse = Warehouse.objects.create(organization=organization, name="Warsaw", slug="warsaw")
+    for position, (code, name, level, values) in enumerate(ATTRIBUTES):
+        attribute = Attribute.objects.create(
+            organization=organization,
+            store=store,
+            code=code,
+            name=name,
+            level=level,
+            position=position,
+        )
+        AttributeValue.objects.bulk_create(
+            AttributeValue(attribute=attribute, value=value, position=index)
+            for index, value in enumerate(values)
+        )
 
     categories: dict[str, Category] = {}
     for name, cat_slug, parent in CATEGORIES:
@@ -373,6 +402,7 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
             name=spec.name,
             slug=spec.name.lower().replace(" ", "-").replace("(", "").replace(")", ""),
             description=spec.description,
+            attributes=spec.attributes,
             product_type=Product.Type.DIGITAL if spec.digital else Product.Type.PHYSICAL,
             status=spec.status,
             vat_rate_percent=EBOOK_VAT if spec.digital else None,

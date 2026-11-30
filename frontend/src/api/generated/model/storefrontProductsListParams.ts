@@ -7,6 +7,8 @@
  */
 
 export type StorefrontProductsListParams = {
+  /** Attribute filter, for example attr.size=1 kg (repeat for more values; values of one attribute: any, different attributes: all) */
+  'attr.<code>'?: string;
   /** Category slug; subcategories included */
   category?: string;
   page?: number;
