@@ -136,10 +136,10 @@ Po zmianie strona podaje tylko rolę elementu:
 |---|---|---|---|---|
 | U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM — **ukończony 29.11.2026** (Core i Pro) | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
 | U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG — **ukończony 28.11.2026** | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
-| U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) — **Core ukończony 29.11.2026** | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
+| U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) — **ukończony 29.11.2026** (Core i Pro) | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
 | U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
 | U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera | Diagnoza wolnych żądań i zadań | Core | M |
-| U2.6 | **Kopie poza serwerem:** `pg_dump` i pliki do S3, szyfrowanie, retencja, comiesięczny test odtworzenia | Kopia przetrwa utratę serwera | Pro | M |
+| U2.6 | **Kopie poza serwerem:** `pg_dump` i pliki do S3, szyfrowanie, retencja, comiesięczny test odtworzenia — **ukończony 30.11.2026** | Kopia przetrwa utratę serwera | Pro | M |
 | U2.7 | **Miniatury obrazów** (WebP/AVIF, kilka rozmiarów) generowane w workerze — **ukończony 28.11.2026** (WebP) | Szybszy sklep, mniej transferu | Core | M |
 | U2.8 | **Cache katalogu** w Valkey, unieważniany przez zdarzenia outboxa, ETag w API sklepu | Mniej zapytań do bazy przy ruchu w sklepie | Core | M |
 | U2.9 | **Lepsze wyszukiwanie:** `pg_trgm` (literówki) i ranking wyników | Klient znajduje produkt mimo błędu w nazwie | Core | S |
@@ -163,7 +163,22 @@ Po zmianie strona podaje tylko rolę elementu:
   sprawdza każde zdarzenie jeszcze raz.
 - Testy: filtr zdarzeń, brak raportowania bez DSN, pełna ścieżka z SDK (błąd w żądaniu
   Django bez ciasteczka, tokenu zamówienia i klucza z adresu).
-- Następnie: konfiguracja w Pro (zmienne w `compose.prod.yaml`) razem z U2.6.
+- Pro: `SENTRY_DSN`, `SENTRY_ENVIRONMENT` i wersja `kramio@<KRAMIO_VERSION>` w kontenerach
+  aplikacji (Kramio-pro PR #14).
+
+**Wynik U2.6 — kopie poza serwerem (30.11.2026, Pro):**
+
+- Zrzuty baz opuszczają serwer tylko zaszyfrowane `age` dla `BACKUP_AGE_RECIPIENT`; serwer
+  ma tylko klucz publiczny. S3 bez klucza: kontener się nie uruchamia.
+- Retencja poza serwerem (`BACKUP_S3_KEEP_DAYS`, 30 dni), kopia plików z bucketu (zdjęcia,
+  produkty cyfrowe) do `<prefix>/files/` (szyfrowanie po stronie dostawcy: `BACKUP_S3_SSE`).
+- `kramio-backup once` (kod wyjścia zgłasza błąd) i `restore-check` (profil `tools`,
+  tymczasowy PostgreSQL bez sieci, co miesiąc przez cron na hoście).
+- Naprawiony błąd: nieudany `pg_dump` zostawiał pusty zrzut, który wypierał dobre kopie z
+  rotacji i trafiał do S3.
+- Test integracyjny w izolowanej sieci Dockera (PostgreSQL 18.7, RustFS jako S3):
+  szyfrowanie i odszyfrowanie, retencja, pliki, obsługa błędu, test odtworzenia.
+  **Nie sprawdzono:** prawdziwego dostawcy S3.
 
 **Wynik U2.7 (28.11.2026):**
 
