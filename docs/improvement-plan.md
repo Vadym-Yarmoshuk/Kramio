@@ -144,11 +144,32 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.8 | **Cache katalogu** w Valkey, unieważniany przez zdarzenia outboxa, ETag w API sklepu | Mniej zapytań do bazy przy ruchu w sklepie | Core | M |
 | U2.9 | **Lepsze wyszukiwanie:** `pg_trgm` (literówki) i ranking wyników | Klient znajduje produkt mimo błędu w nazwie | Core | S |
 | U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień — **ukończony 30.11.2026** | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
-| U2.11 | **Webhooki wychodzące:** podpisane, z ponawianiem i historią dostarczeń (z Roadmap v2) | Zewnętrzne systemy dostają zdarzenia zamówień | Core | M |
+| U2.11 | **Webhooki wychodzące:** podpisane, z ponawianiem i historią dostarczeń (z Roadmap v2) — **ukończony 30.11.2026** | Zewnętrzne systemy dostają zdarzenia zamówień | Core | M |
 | U2.12 | **Dziennik aktywności organizacji** (kto, co, kiedy zmienił) | Audyt i wsparcie | Core | M |
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.11 — webhooki wychodzące (30.11.2026):**
+
+- Decyzje właściciela: istniejące zdarzenia biznesowe (zamówienia, płatności, przesyłki,
+  faktury); koperta z aktualnym stanem obiektu; 8 prób w ciągu około doby, wyłączenie
+  endpointu po 3 dobach błędów z e-mailem do właścicieli.
+- Modele `WebhookEndpoint` (adres, zdarzenia, sekret, stan błędów) i `WebhookDelivery`
+  (treść, status, próby z historią). Handler outboxa tworzy jedno dostarczenie na
+  endpoint (unikalne, więc powtórzenie handlera nic nie dodaje); zadanie Celery wysyła je
+  poza blokadą bazy; beat co minutę ponawia zaległe; dostarczenia są trzymane 30 dni.
+- Podpis `Kramio-Signature: t=…,v1=HMAC-SHA256("t." + treść)`; sekret widoczny raz,
+  z rotacją. Ochrona przed SSRF: tylko publiczne adresy https, sprawdzane przy każdej
+  próbie, połączenie do sprawdzonego IP z weryfikacją TLS, bez przekierowań (lokalnie
+  `WEBHOOKS_ALLOW_HTTP` i `WEBHOOKS_ALLOW_PRIVATE`).
+- Panel: zakładka „Webhooki” w organizacji (tworzenie, zdarzenia, test, włączanie,
+  rotacja sekretu, dostarczenia z ponowieniem). Klucze API nie mają dostępu.
+- Testy: 13 w backendzie z prawdziwym lokalnym odbiorcą HTTP (zabezpieczenia sprawdzone
+  mutacjami: adresy prywatne, tylko https, dane logowania w adresie, przekierowania,
+  filtr organizacji i zdarzeń, jedno dostarczenie na endpoint, podpis ze znacznikiem
+  czasu, wyłączanie, odbiorcy e-maila, limit prób), test izolacji z 7 nowymi
+  endpointami i test e2e (endpoint → sekret → zdarzenie testowe → próba w historii).
 
 **Wynik U2.10 — klucze API (30.11.2026):**
 

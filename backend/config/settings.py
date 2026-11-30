@@ -288,6 +288,9 @@ SPECTACULAR_SETTINGS = {
         "StoreStatusEnum": "backend.apps.stores.models.Store.Status",
         "ApiKeyRoleEnum": "backend.apps.integrations.keys.KEY_ROLE_CHOICES",
         "ApiKeyStatusEnum": "backend.apps.integrations.keys.KEY_STATUS_CHOICES",
+        # Refunds and webhook deliveries share pending, succeeded, failed.
+        "RefundStatusEnum": "backend.apps.payments.models.Refund.Status",
+        "WebhookEventTypeEnum": "backend.apps.integrations.webhook_api.EVENT_CHOICES",
         "ProductTypeEnum": "backend.apps.catalog.models.Product.Type",
         "ProductStatusEnum": "backend.apps.catalog.models.Product.Status",
         # Variants and categories share the same values: active, archived.
@@ -354,6 +357,12 @@ CELERY_BEAT_SCHEDULE = {
     "purge-carts": {"task": "carts.purge", "schedule": 24 * 60 * 60},
     # Read tracking of open shipments from their carriers (webhooks may not reach us).
     "refresh-shipments": {"task": "shipping.refresh_shipments", "schedule": 15 * 60},
+    # Outgoing webhooks: attempts that are due, and old deliveries.
+    "retry-webhooks": {"task": "integrations.retry_webhooks", "schedule": 60.0},
+    "purge-webhook-deliveries": {
+        "task": "integrations.purge_webhook_deliveries",
+        "schedule": 24 * 60 * 60,
+    },
 }
 
 # Simulated online payment gateway for local development only. Never enable in production.
@@ -396,6 +405,13 @@ if DEMO_MODE:
 
 OUTBOX_DISPATCH_ON_COMMIT = os.getenv("OUTBOX_DISPATCH_ON_COMMIT", "1") == "1"
 OUTBOX_RETENTION_DAYS = 30
+
+# Outgoing webhooks (docs/guides/webhooks.md). Local development may send to http:// and
+# to private addresses (a receiver in Docker); production allows only public https.
+WEBHOOKS_ALLOW_HTTP = os.getenv("WEBHOOKS_ALLOW_HTTP", "1" if DEBUG else "0") == "1"
+WEBHOOKS_ALLOW_PRIVATE = os.getenv("WEBHOOKS_ALLOW_PRIVATE", "1" if DEBUG else "0") == "1"
+WEBHOOK_DISABLE_AFTER_DAYS = 3
+WEBHOOK_DELIVERY_RETENTION_DAYS = 30
 # Invitations expire after 7 days, so their tokens are never needed after that.
 OUTBOX_SENSITIVE_RETENTION_DAYS = 8
 

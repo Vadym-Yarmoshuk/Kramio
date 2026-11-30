@@ -12,6 +12,7 @@ being listed in ENDPOINTS, so new endpoints cannot skip these checks.
 """
 
 import json
+import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -39,6 +40,7 @@ from backend.apps.digital.models import DigitalAsset, DigitalDelivery
 from backend.apps.discounts.models import DiscountCode
 from backend.apps.extensions.base import extension_configs
 from backend.apps.integrations.keys import create_key
+from backend.apps.integrations.models import WebhookDelivery, WebhookEndpoint
 from backend.apps.invoices.models import Invoice, InvoiceCorrection
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
@@ -107,6 +109,13 @@ ENDPOINTS = (
     Endpoint("exchange-history", ("GET",)),
     Endpoint("integration-api-keys", ("GET", "POST")),
     Endpoint("integration-api-key-detail", ("DELETE",), ("key_id",)),
+    Endpoint("integration-webhook-events", ("GET",)),
+    Endpoint("integration-webhooks", ("GET", "POST")),
+    Endpoint("integration-webhook-detail", ("PATCH", "DELETE"), ("endpoint_id",)),
+    Endpoint("integration-webhook-rotate-secret", ("POST",), ("endpoint_id",)),
+    Endpoint("integration-webhook-test", ("POST",), ("endpoint_id",)),
+    Endpoint("integration-webhook-deliveries", ("GET",), ("endpoint_id",)),
+    Endpoint("integration-webhook-delivery-retry", ("POST",), ("webhook_delivery_id",)),
     Endpoint("customer-list-create", ("GET", "POST")),
     Endpoint("customer-detail", ("GET", "PATCH"), ("customer_id",)),
     Endpoint("customer-address-list-create", ("GET", "POST"), ("customer_id",)),
@@ -296,9 +305,25 @@ def build_graph(organization, owner, prefix):
     api_key, _ = create_key(
         organization, name=f"{prefix} ERP", role="viewer", expires_at=None, created_by=owner
     )
+    webhook = WebhookEndpoint.objects.create(
+        organization=organization,
+        url=f"https://{prefix}.example.com/hooks",
+        events=["order.paid"],
+        secret=f"whsec_{prefix}",
+    )
+    webhook_delivery = WebhookDelivery.objects.create(
+        organization=organization,
+        endpoint=webhook,
+        event_id=uuid.uuid4(),
+        event_type="order.paid",
+        payload={},
+        status=WebhookDelivery.Status.FAILED,
+    )
     return {
         "organization_id": organization.id,
         "key_id": api_key.id,
+        "endpoint_id": webhook.id,
+        "webhook_delivery_id": webhook_delivery.id,
         "store_id": store.id,
         "category_id": category.id,
         "product_id": product.id,
