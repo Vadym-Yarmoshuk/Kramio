@@ -67,6 +67,12 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- The buyer's own data (plan U2.13b): on the storefront account page a buyer downloads
+  their data (JSON) and deletes the account: saved addresses in every store and the saved
+  cart go at once, orders stay with the stores, and Keycloak deletes the sign-in after a
+  new password check (application-initiated action `delete_account`, no admin rights).
+  The buyer realm file switches the action on; existing realms need two `kcadm` commands
+  (`docs/guides/buyer-accounts.md`).
 - GDPR tools in the panel (plan U2.13a): owners and admins export everything the
   organization keeps about a customer (JSON) and erase the personal data: placeholders
   for the contact data, addresses deleted, order address snapshots reduced to the

@@ -1,5 +1,7 @@
 """Storefront endpoints for buyer accounts: state, sign-in, callback, sign-out, orders."""
 
+import json
+
 from django.conf import settings
 from django.db.models import Q
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
@@ -9,7 +11,13 @@ from rest_framework import serializers
 
 from backend.apps.buyers import oidc
 from backend.apps.buyers.models import BuyerAddress
-from backend.apps.buyers.services import AddressError, save_address, set_default
+from backend.apps.buyers.services import (
+    AddressError,
+    delete_account,
+    export_account,
+    save_address,
+    set_default,
+)
 from backend.apps.carts.api import _json_body, _store_or_404
 from backend.apps.checkout.serializers import AddressSerializer
 from backend.apps.openapi import errors
@@ -113,6 +121,8 @@ def auth_callback(request):
     if not settings.BUYER_ACCOUNTS_ENABLED:
         return _disabled()
     flow = request.session.get(oidc.SESSION_FLOW) or {}
+    if flow.get("delete"):
+        return _deletion_done(request)
     back = flow.get("next", "/")  # already checked by safe_next() when the flow started
     try:
         _, back = oidc.finish(
@@ -280,3 +290,75 @@ def account_address_detail(request, store_id, address_id):
     if make_default:
         set_default(address)
     return JsonResponse(SavedAddressSerializer(address).data)
+
+
+# --- The buyer's own data (GDPR, plan U2.13b) -------------------------------------------
+
+
+class AccountDeletionSerializer(serializers.Serializer):
+    delete_url = serializers.CharField(
+        help_text="Keycloak's page where the buyer confirms deleting the sign-in account."
+    )
+
+
+@extend_schema(
+    responses={
+        200: OpenApiResponse(response=OpenApiTypes.OBJECT, description="application/json file"),
+        **errors(401, 404),
+    },
+    summary="Download the signed-in buyer's data (account, this store's addresses and orders)",
+    tags=["storefront"],
+)
+@storefront_api(["GET"])
+def account_export(request, store_id):
+    store, buyer, error = _signed_in_store(request, store_id)
+    if error:
+        return error
+    response = HttpResponse(
+        json.dumps(export_account(buyer, store), ensure_ascii=False, indent=2),
+        content_type="application/json; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'attachment; filename="my-data.json"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@extend_schema(
+    request=None,
+    responses={200: AccountDeletionSerializer, **errors(401, 403, 404, 429)},
+    summary="Delete the buyer account, then confirm deleting the sign-in at Keycloak",
+    tags=["storefront"],
+)
+@storefront_api(["POST"])
+@rate_limit("sensitive")
+def account_delete(request, store_id):
+    """Deletes the account's data here at once (saved addresses in every store, carts;
+    orders stay with the stores), signs the buyer out, and returns Keycloak's page that
+    deletes the sign-in account after the buyer confirms."""
+    if not settings.BUYER_ACCOUNTS_ENABLED:
+        return _disabled()
+    store, buyer, error = _signed_in_store(request, store_id)
+    if error:
+        return error
+    delete_account(buyer)
+    oidc.forget(request.session)
+    url = oidc.start(
+        request.session, store_id=str(store.id), next_path=f"/store/{store.id}", delete=True
+    )
+    return JsonResponse({"delete_url": url})
+
+
+def _deletion_done(request):
+    """Keycloak comes back after the deletion page: tell the storefront what happened."""
+    try:
+        store_id, deleted = oidc.finish_deletion(
+            request.session,
+            state=request.GET.get("state", ""),
+            status=request.GET.get("kc_action_status", ""),
+        )
+    except oidc.SignInError:
+        return HttpResponseRedirect(f"{settings.STOREFRONT_BASE_URL}/")
+    result = "deleted" if deleted else "signin_kept"
+    return HttpResponseRedirect(
+        f"{settings.STOREFRONT_BASE_URL}/store/{store_id}/account?account={result}"
+    )

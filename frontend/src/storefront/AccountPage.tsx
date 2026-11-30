@@ -17,6 +17,7 @@ import { formatDate, formatMoney } from '../utils/format';
 import { type AccountOrder, accountLoginUrl, storefrontBase, useBuyerAccount, useStorefrontStore } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import AccountAddresses from './AccountAddresses';
+import AccountPrivacy from './AccountPrivacy';
 
 /** The buyer's account in this store: who is signed in and the orders placed here. */
 export default function AccountPage() {
@@ -48,6 +49,8 @@ export default function AccountPage() {
         <Stack spacing={2.5}>
           <Typography variant="h5">{t('account.title')}</Typography>
           {params.get('signin') === 'failed' && <Alert severity="warning">{t('account.signInFailed')}</Alert>}
+          {params.get('account') === 'deleted' && <Alert severity="success">{t('account.privacy.deleted')}</Alert>}
+          {params.get('account') === 'signin_kept' && <Alert severity="info">{t('account.privacy.signInKept')}</Alert>}
           {!accountQuery.data.enabled && <Alert severity="info">{t('account.disabled')}</Alert>}
           {accountQuery.data.enabled && !account && (
             <>
@@ -94,6 +97,8 @@ export default function AccountPage() {
               ))}
               <Divider />
               <AccountAddresses storeId={storeId} />
+              <Divider />
+              <AccountPrivacy storeId={storeId} />
               <Typography variant="caption">{t('account.scope')}</Typography>
             </>
           )}

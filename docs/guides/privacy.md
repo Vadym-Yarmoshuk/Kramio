@@ -68,10 +68,14 @@ Fixed periods for all organizations:
 | Guest carts | see `carts.purge` | — |
 | Invoices | not deleted | tax law |
 
+## The buyer's own requests
+
+Buyers with an account download their data and delete the account themselves in the
+storefront ([buyer-accounts.md](buyer-accounts.md#the-buyers-own-data)). Orders stay with
+the stores; a store erases its customer data here.
+
 ## Not covered yet
 
-- Buyers cannot yet download or delete their own data from the storefront account
-  (plan U2.13b).
 - Backups keep copies until they expire (the backup service in Kramio Pro); an erasure
   does not change existing backups.
 - Emails already sent and data in external systems (payment providers, carriers, your

@@ -7674,6 +7674,132 @@
                 }
             }
         },
+        "/api/v1/storefront/stores/{store_id}/account/delete/": {
+            "post": {
+                "operationId": "storefront_stores_account_delete_create",
+                "description": "Deletes the account's data here at once (saved addresses in every store, carts;\norders stay with the stores), signs the buyer out, and returns Keycloak's page that\ndeletes the sign-in account after the buyer confirms.",
+                "summary": "Delete the buyer account, then confirm deleting the sign-in at Keycloak",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountDeletion"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not signed in"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/account/export/": {
+            "get": {
+                "operationId": "storefront_stores_account_export_retrieve",
+                "summary": "Download the signed-in buyer's data (account, this store's addresses and orders)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": "application/json file"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not signed in"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/storefront/stores/{store_id}/account/logout/": {
             "post": {
                 "operationId": "storefront_stores_account_logout_create",
@@ -11236,6 +11362,18 @@
     },
     "components": {
         "schemas": {
+            "AccountDeletion": {
+                "type": "object",
+                "properties": {
+                    "delete_url": {
+                        "type": "string",
+                        "description": "Keycloak's page where the buyer confirms deleting the sign-in account."
+                    }
+                },
+                "required": [
+                    "delete_url"
+                ]
+            },
             "AccountOrder": {
                 "type": "object",
                 "properties": {

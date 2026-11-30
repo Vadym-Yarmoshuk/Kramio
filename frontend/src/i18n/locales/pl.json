@@ -672,7 +672,16 @@
     "addAddress": "Dodaj adres",
     "savedAddress": "Zapisany adres",
     "newAddress": "Nowy adres",
-    "saveAddress": "Zapisz ten adres na moim koncie"
+    "saveAddress": "Zapisz ten adres na moim koncie",
+    "privacy": {
+      "title": "Twoje dane",
+      "download": "Pobierz moje dane",
+      "delete": "Usuń moje konto",
+      "deleteConfirm": "Usuń konto",
+      "deleteWarning": "Twoje konto, zapisane adresy (we wszystkich sklepach) i zapisany koszyk zostaną usunięte teraz. Zamówienia zostają w sklepach, bo są potrzebne do faktur i zwrotów. Potem strona logowania poprosi o hasło i o potwierdzenie usunięcia także danych logowania. Następnie możesz wrócić do sklepu.",
+      "deleted": "Twoje konto i dane logowania są usunięte.",
+      "signInKept": "Dane Twojego konta są usunięte. Dane logowania nie zostały usunięte; możesz zalogować się ponownie albo usunąć je później."
+    }
   },
   "attributes": {
     "hint": "Atrybuty takie jak rozmiar, kolor czy marka. Kupujący filtrują po nich i wybierają nimi warianty.",
