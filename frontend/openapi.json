@@ -17,8 +17,10 @@
                         "schema": {
                             "type": "string",
                             "enum": [
+                                "anonymized",
                                 "created",
                                 "deleted",
+                                "exported",
                                 "updated"
                             ]
                         }
@@ -4781,6 +4783,272 @@
                             }
                         },
                         "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/customers/{customer_id}/anonymize/": {
+            "post": {
+                "operationId": "privacy_customers_anonymize_create",
+                "summary": "Erase a customer's personal data (orders and invoices stay)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "customer_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "privacy"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnonymizeRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnonymizeRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnonymizeRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnonymizeResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/customers/{customer_id}/export/": {
+            "get": {
+                "operationId": "privacy_customers_export_retrieve",
+                "summary": "Download everything the organization keeps about a customer (GDPR)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "customer_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "privacy"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": "application/json file"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/privacy/settings/": {
+            "get": {
+                "operationId": "privacy_settings_retrieve",
+                "summary": "Data retention settings",
+                "tags": [
+                    "privacy"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrivacySettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "privacy_settings_partial_update",
+                "summary": "Change data retention settings",
+                "tags": [
+                    "privacy"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPrivacySettingsRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPrivacySettingsRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPrivacySettingsRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrivacySettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
                     }
                 }
             }
@@ -11115,10 +11383,12 @@
                 "enum": [
                     "created",
                     "updated",
-                    "deleted"
+                    "deleted",
+                    "anonymized",
+                    "exported"
                 ],
                 "type": "string",
-                "description": "* `created` - Created\n* `updated` - Updated\n* `deleted` - Deleted"
+                "description": "* `created` - Created\n* `updated` - Updated\n* `deleted` - Deleted\n* `anonymized` - Personal data erased\n* `exported` - Personal data exported"
             },
             "ActorTypeEnum": {
                 "enum": [
@@ -11281,6 +11551,51 @@
                 "required": [
                     "movement_id",
                     "quantity"
+                ]
+            },
+            "AnonymizeRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "confirm_email": {
+                        "type": "string",
+                        "format": "email",
+                        "minLength": 1,
+                        "description": "The customer's current email, typed again to confirm."
+                    }
+                },
+                "required": [
+                    "confirm_email"
+                ]
+            },
+            "AnonymizeResult": {
+                "type": "object",
+                "properties": {
+                    "orders": {
+                        "type": "integer"
+                    },
+                    "addresses": {
+                        "type": "integer"
+                    },
+                    "saved_checkout_addresses": {
+                        "type": "integer"
+                    },
+                    "download_records": {
+                        "type": "integer"
+                    },
+                    "webhook_deliveries": {
+                        "type": "integer"
+                    },
+                    "activity_entries": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "activity_entries",
+                    "addresses",
+                    "download_records",
+                    "orders",
+                    "saved_checkout_addresses",
+                    "webhook_deliveries"
                 ]
             },
             "ApiKey": {
@@ -12339,6 +12654,12 @@
                         "type": "string",
                         "maxLength": 40
                     },
+                    "anonymized_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time",
@@ -12346,6 +12667,7 @@
                     }
                 },
                 "required": [
+                    "anonymized_at",
                     "created_at",
                     "email",
                     "first_name",
@@ -14623,6 +14945,18 @@
                     }
                 }
             },
+            "PatchedPrivacySettingsRequest": {
+                "type": "object",
+                "properties": {
+                    "anonymize_customers_after_months": {
+                        "type": "integer",
+                        "maximum": 240,
+                        "minimum": 6,
+                        "nullable": true,
+                        "description": "Erase customers inactive for this many months; null: never."
+                    }
+                }
+            },
             "PatchedProductImageUpdateRequest": {
                 "type": "object",
                 "properties": {
@@ -15089,6 +15423,36 @@
                 "required": [
                     "amount",
                     "currency"
+                ]
+            },
+            "PrivacySettings": {
+                "type": "object",
+                "properties": {
+                    "anonymize_customers_after_months": {
+                        "type": "integer",
+                        "maximum": 240,
+                        "minimum": 6,
+                        "nullable": true,
+                        "description": "Erase customers inactive for this many months; null: never."
+                    },
+                    "activity_retention_days": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "webhook_delivery_retention_days": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "download_details_retention_days": {
+                        "type": "integer",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "activity_retention_days",
+                    "anonymize_customers_after_months",
+                    "download_details_retention_days",
+                    "webhook_delivery_retention_days"
                 ]
             },
             "Product": {

@@ -25,7 +25,8 @@ Więcej zrzutów ekranu jest w [README po angielsku](README.md).
   stanów, rezerwacje, import i eksport CSV produktów, stanów i zamówień.
 - **Integracje:** klucze API organizacji z rolą, widoczne raz i zapisane jako skrót (hash);
   podpisane webhooki wychodzące z ponawianiem i historią dostarczeń; dziennik aktywności
-  ze wszystkimi zmianami z panelu.
+  ze wszystkimi zmianami z panelu; eksport i usuwanie danych klienta (RODO) z okresami
+  przechowywania.
 - **Sklep i checkout:** koszyk gościa, wyszukiwanie i filtr kategorii, checkout w 3
   krokach z VAT, filtry atrybutów produktów i wybór wariantu, konta kupujących z historią zamówień (osobny realm Keycloak), metody dostawy, punkty odbioru i śledzenie przesyłek (punkt rozszerzeń dla przewoźników), kody rabatowe, faktury PDF, przelew, idempotentne składanie zamówień, strona statusu
   zamówienia, e-maile. Osobna aplikacja i host; strony produktów mają Open Graph i JSON-LD

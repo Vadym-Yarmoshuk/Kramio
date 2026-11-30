@@ -29,6 +29,8 @@ import { useSession } from '../../../session/SessionProvider';
 import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import { formatDateTime, formatMoney } from '../../../utils/format';
 import { CustomerFields, emptyCustomer } from './CustomersPage';
+import CustomerPrivacyActions from './CustomerPrivacyActions';
+import Alert from '@mui/material/Alert';
 
 const emptyAddress: AddressForm = {
   address_type: 'shipping',
@@ -88,21 +90,30 @@ export default function CustomerDetailPage() {
       title={name}
       breadcrumbs={[{ title: t('customers.title'), path: '/customers' }, { title: name }]}
       actions={
-        customer &&
-        editable && (
-          <Button
-            variant="outlined"
-            onClick={() => {
-              setCustomerForm({ email: customer.email, first_name: customer.first_name, last_name: customer.last_name, phone: customer.phone });
-              setEditingCustomer(true);
-            }}
-          >
-            {t('common.edit')}
-          </Button>
+        customer && (
+          <Stack direction="row" spacing={1}>
+            <CustomerPrivacyActions customer={customer} />
+            {editable && (
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setCustomerForm({ email: customer.email, first_name: customer.first_name, last_name: customer.last_name, phone: customer.phone });
+                  setEditingCustomer(true);
+                }}
+              >
+                {t('common.edit')}
+              </Button>
+            )}
+          </Stack>
         )
       }
     >
       <QueryError error={customerQuery.error} />
+      {customer?.anonymized_at && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {t('privacy.anonymizedOn', { date: formatDateTime(customer.anonymized_at) })}
+        </Alert>
+      )}
       {customer && (
         <Stack spacing={3}>
           <Typography variant="hint">

@@ -25,6 +25,7 @@ RESERVED_PREFIXES = frozenset(
         "exchange",
         "integrations",
         "activity",
+        "privacy",
     }
 )
 

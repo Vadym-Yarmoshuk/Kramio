@@ -41,8 +41,8 @@ class StatusChangeSerializer(serializers.Serializer):
 class CustomerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Customer
-        fields = ("id", "email", "first_name", "last_name", "phone", "created_at")
-        read_only_fields = ("id", "created_at")
+        fields = ("id", "email", "first_name", "last_name", "phone", "anonymized_at", "created_at")
+        read_only_fields = ("id", "anonymized_at", "created_at")
 
     def validate_email(self, value):
         return value.strip().lower()

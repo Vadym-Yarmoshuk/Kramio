@@ -16,5 +16,7 @@ export interface Customer {
   last_name: string;
   /** @maxLength 40 */
   phone: string;
+  /** @nullable */
+  readonly anonymized_at: string | null;
   readonly created_at: string;
 }

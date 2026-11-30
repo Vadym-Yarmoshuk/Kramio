@@ -146,9 +146,33 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień — **ukończony 30.11.2026** | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
 | U2.11 | **Webhooki wychodzące:** podpisane, z ponawianiem i historią dostarczeń (z Roadmap v2) — **ukończony 30.11.2026** | Zewnętrzne systemy dostają zdarzenia zamówień | Core | M |
 | U2.12 | **Dziennik aktywności organizacji** (kto, co, kiedy zmienił) — **ukończony 30.11.2026** | Audyt i wsparcie | Core | M |
-| U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania | Obowiązki administratora danych | Core | M |
+| U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania — **U2.13a (panel) ukończony 30.11.2026**, U2.13b (konto kupującego) w toku | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.13a — RODO w panelu (30.11.2026):**
+
+- Decyzje właściciela: anonimizacja zamiast usuwania (zamówienia i faktury zostają);
+  eksport i usuwanie w panelu oraz z konta kupującego (dwa kroki: U2.13a panel, U2.13b
+  konto kupującego); automatyczne usuwanie nieaktywnych klientów jako ustawienie
+  organizacji, domyślnie wyłączone.
+- Aplikacja `backend/apps/privacy`: eksport JSON wszystkiego, co organizacja ma o kliencie
+  (z wpisem w dzienniku), i anonimizacja w jednej transakcji: dane kontaktowe zastąpione,
+  adresy usunięte, migawki adresów w zamówieniach tylko z krajem, NIP i powiązanie z kontem
+  kupującego usunięte, IP i przeglądarka pobrań, treści webhooków i wpisy dziennika
+  wyczyszczone. Dziennik dostaje jeden wpis „dane usunięte” bez danych (automatyczne wpisy
+  są wtedy wyłączone).
+- Klientów z otwartymi zamówieniami nie można usunąć; potwierdzenie wymaga wpisania
+  e-maila klienta; tylko właściciel i admin.
+- Retencja: ustawienie „usuwaj nieaktywnych klientów po N miesiącach” (12–120 lub nigdy)
+  i nocne zadanie; IP i przeglądarka pobrań cyfrowych 90 dni.
+- Panel: przyciski na stronie klienta, zakładka „Prywatność” w organizacji.
+- Testy: 10 w backendzie (zabezpieczenia sprawdzone mutacjami: otwarte zamówienia,
+  potwierdzenie e-mailem, brak kopii w dzienniku, czyszczenie dziennika, webhooków,
+  pobrań i migawek adresów, tenant, dostęp, wyłączone ustawienie), test izolacji z 3
+  nowymi endpointami, test e2e (eksport → usunięcie z potwierdzeniem).
+- Do weryfikacji przez specjalistę: okres przechowywania faktur i danych zamówień,
+  podstawa prawna zachowania zamówień po anonimizacji, proces obsługi żądań klientów.
 
 **Wynik U2.12 — dziennik aktywności (30.11.2026):**
 

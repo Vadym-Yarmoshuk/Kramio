@@ -24,6 +24,7 @@ import useNotifications from '../../hooks/useNotifications/useNotifications';
 import { formatDate } from '../../utils/format';
 import ActivityPanel from './ActivityPanel';
 import ApiKeysPanel from './ApiKeysPanel';
+import PrivacyPanel from './PrivacyPanel';
 import WebhooksPanel from './WebhooksPanel';
 import TransferHistory from './TransferHistory';
 
@@ -168,6 +169,7 @@ export default function OrganizationPage() {
               <Tab label={t('webhooks.title')} />
               <Tab label={t('csv.history')} />
               <Tab label={t('activity.title')} />
+              <Tab label={t('privacy.title')} />
             </Tabs>
             <QueryError error={membersQuery.error ?? invitationsQuery.error} />
             {tab === 0 && <DataGrid autoHeight rows={membersQuery.data ?? []} columns={memberColumns} loading={membersQuery.isFetching} disableRowSelectionOnClick />}
@@ -176,6 +178,7 @@ export default function OrganizationPage() {
             {tab === 3 && <WebhooksPanel />}
             {tab === 4 && <TransferHistory />}
             {tab === 5 && <ActivityPanel />}
+            {tab === 6 && <PrivacyPanel />}
           </>
         )}
       </Stack>

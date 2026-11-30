@@ -10,7 +10,9 @@ export type ActivityRetrieveAction = typeof ActivityRetrieveAction[keyof typeof 
 
 
 export const ActivityRetrieveAction = {
+  anonymized: 'anonymized',
   created: 'created',
   deleted: 'deleted',
+  exported: 'exported',
   updated: 'updated',
 } as const;
