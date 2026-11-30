@@ -4,6 +4,8 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
+import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
+import FileUploadIcon from '@mui/icons-material/FileUploadOutlined';
 import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -14,6 +16,8 @@ import PageContainer from '../../../layout/dashboard/PageContainer';
 import StatusChip from '../../../components/StatusChip';
 import QueryError from '../../../components/QueryError';
 import FormDialog from '../../../components/FormDialog';
+import CsvExportDialog from '../../components/CsvExportDialog';
+import CsvImportDialog from '../../components/CsvImportDialog';
 import { useSession } from '../../../session/SessionProvider';
 import { formatDate } from '../../../utils/format';
 
@@ -70,6 +74,9 @@ export default function ProductsPage() {
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [creating, setCreating] = React.useState(false);
+  const [exporting, setExporting] = React.useState(false);
+  const [importing, setImporting] = React.useState(false);
+  const queryClient = useQueryClient();
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -127,11 +134,21 @@ export default function ProductsPage() {
       title={t('products.title')}
       breadcrumbs={[{ title: t('products.title') }]}
       actions={
-        can('manageCatalog') && (
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} disabled={!store}>
-            {t('products.create')}
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={() => setExporting(true)} disabled={!store}>
+            {t('csv.export')}
           </Button>
-        )
+          {can('manageCatalog') && (
+            <Button variant="outlined" startIcon={<FileUploadIcon />} onClick={() => setImporting(true)} disabled={!store}>
+              {t('csv.import')}
+            </Button>
+          )}
+          {can('manageCatalog') && (
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)} disabled={!store}>
+              {t('products.create')}
+            </Button>
+          )}
+        </Stack>
       }
     >
       <Stack spacing={2} sx={{ flex: 1 }}>
@@ -160,6 +177,23 @@ export default function ProductsPage() {
         />
       </Stack>
       <CreateProductDialog open={creating} onClose={() => setCreating(false)} />
+      <CsvExportDialog
+        open={exporting}
+        onClose={() => setExporting(false)}
+        title={t('csv.exportProducts')}
+        url="/api/v1/exchange/products/export/"
+        params={{ store_id: store?.id }}
+        filename={`products-${store?.slug ?? 'store'}.csv`}
+      />
+      <CsvImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        title={t('csv.importProducts', { store: store?.name ?? '' })}
+        help={t('csv.productsHelp')}
+        url="/api/v1/exchange/products/import/"
+        fields={{ store_id: store?.id ?? '' }}
+        onImported={() => void queryClient.invalidateQueries({ queryKey: ['org', organization?.id] })}
+      />
     </PageContainer>
   );
 }

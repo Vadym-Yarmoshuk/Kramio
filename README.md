@@ -28,7 +28,8 @@ the panel also lists **Billing**).
   tenant; every panel endpoint is covered by an automated isolation test.
 - **Catalog and inventory**: products (physical and digital), variants, prices,
   categories, images in private S3 storage with WebP renditions made in the background,
-  warehouses, audited stock movements, reservations.
+  warehouses, audited stock movements, reservations, CSV import and export of products,
+  stock and orders.
 - **Storefront and checkout**: guest cart, search and category filter, 3-step checkout
   with VAT, product attribute filters and variant pickers, buyer accounts with order history (separate Keycloak realm), shipping methods, pickup points and shipment tracking (carrier extension point), discount codes, PDF invoices, bank transfer, idempotent order placement, order status
   page, emails. Its own app and host; product pages carry Open Graph and JSON-LD for

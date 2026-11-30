@@ -358,6 +358,453 @@
                 }
             }
         },
+        "/api/v1/exchange/history/": {
+            "get": {
+                "operationId": "exchange_history_list",
+                "summary": "The last 100 imports and exports (owners and admins)",
+                "tags": [
+                    "exchange"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Transfer"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
+        "/api/v1/exchange/orders/export/": {
+            "get": {
+                "operationId": "exchange_orders_export_retrieve",
+                "summary": "Export orders as CSV, with buyers' personal data (recorded in the history)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day (inclusive)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day (inclusive)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "delimiter",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comma",
+                                "semicolon"
+                            ]
+                        },
+                        "description": "Cell separator; with semicolon, decimals use a comma (Excel in Polish)."
+                    },
+                    {
+                        "in": "query",
+                        "name": "payment_status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "cancelled",
+                                "failed",
+                                "not_required",
+                                "paid",
+                                "partially_refunded",
+                                "pending",
+                                "refunded"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "cancelled",
+                                "completed",
+                                "confirmed",
+                                "draft",
+                                "processing",
+                                "refunded",
+                                "shipped"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "exchange"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "text/csv (UTF-8 with BOM)"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/exchange/products/export/": {
+            "get": {
+                "operationId": "exchange_products_export_retrieve",
+                "summary": "Export a store's products as CSV (one row per variant)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "delimiter",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comma",
+                                "semicolon"
+                            ]
+                        },
+                        "description": "Cell separator; with semicolon, decimals use a comma (Excel in Polish)."
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "exchange"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "text/csv (UTF-8 with BOM)"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/exchange/products/import/": {
+            "post": {
+                "operationId": "exchange_products_import_create",
+                "summary": "Check or import products from CSV (create and update by SKU)",
+                "tags": [
+                    "exchange"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductImportUploadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/exchange/stock/export/": {
+            "get": {
+                "operationId": "exchange_stock_export_retrieve",
+                "summary": "Export stock per SKU and warehouse as CSV",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "delimiter",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comma",
+                                "semicolon"
+                            ]
+                        },
+                        "description": "Cell separator; with semicolon, decimals use a comma (Excel in Polish)."
+                    },
+                    {
+                        "in": "query",
+                        "name": "warehouse_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "One warehouse only"
+                    }
+                ],
+                "tags": [
+                    "exchange"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "text/csv (UTF-8 with BOM)"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/exchange/stock/import/": {
+            "post": {
+                "operationId": "exchange_stock_import_create",
+                "summary": "Check or import stock quantities from CSV (audited as stock movements)",
+                "tags": [
+                    "exchange"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockImportUploadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
         "/api/v1/identity/auth/logout/": {
             "post": {
                 "operationId": "identity_auth_logout_create",
@@ -11041,6 +11488,14 @@
                 "type": "string",
                 "description": "* `active` - Active\n* `revoked` - Revoked"
             },
+            "DirectionEnum": {
+                "enum": [
+                    "import",
+                    "export"
+                ],
+                "type": "string",
+                "description": "* `import` - Import\n* `export` - Export"
+            },
             "DiscountCode": {
                 "type": "object",
                 "properties": {
@@ -11267,6 +11722,61 @@
                 },
                 "required": [
                     "detail"
+                ]
+            },
+            "ImportError": {
+                "type": "object",
+                "properties": {
+                    "row": {
+                        "type": "integer",
+                        "description": "Row in the file; 1 is the header row."
+                    },
+                    "column": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "column",
+                    "message",
+                    "row"
+                ]
+            },
+            "ImportReport": {
+                "type": "object",
+                "properties": {
+                    "applied": {
+                        "type": "boolean",
+                        "description": "True when the rows were saved."
+                    },
+                    "rows": {
+                        "type": "integer"
+                    },
+                    "totals": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "error_count": {
+                        "type": "integer"
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ImportError"
+                        },
+                        "description": "The first 200 errors."
+                    }
+                },
+                "required": [
+                    "applied",
+                    "error_count",
+                    "errors",
+                    "rows",
+                    "totals"
                 ]
             },
             "InvitableRoleEnum": {
@@ -13270,6 +13780,28 @@
                     "image"
                 ]
             },
+            "ProductImportUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Check the file without saving (the default)."
+                    },
+                    "store_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "file",
+                    "store_id"
+                ]
+            },
             "ProductRequest": {
                 "type": "object",
                 "properties": {
@@ -14420,6 +14952,27 @@
                     "to_status"
                 ]
             },
+            "StockImportUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "binary"
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Check the file without saving (the default)."
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "file"
+                ]
+            },
             "StockItem": {
                 "type": "object",
                 "properties": {
@@ -15059,6 +15612,64 @@
                     "quantity",
                     "revenue"
                 ]
+            },
+            "Transfer": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/TransferKindEnum"
+                    },
+                    "direction": {
+                        "$ref": "#/components/schemas/DirectionEnum"
+                    },
+                    "store": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "user": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "filename": {
+                        "type": "string"
+                    },
+                    "details": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "rows": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "details",
+                    "direction",
+                    "filename",
+                    "id",
+                    "kind",
+                    "rows",
+                    "store",
+                    "user"
+                ]
+            },
+            "TransferKindEnum": {
+                "enum": [
+                    "products",
+                    "stock",
+                    "orders"
+                ],
+                "type": "string",
+                "description": "* `products` - Products\n* `stock` - Stock\n* `orders` - Orders"
             },
             "Warehouse": {
                 "type": "object",

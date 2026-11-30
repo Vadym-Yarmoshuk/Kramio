@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "backend.apps.digital.apps.DigitalConfig",
     "backend.apps.demo.apps.DemoConfig",
     "backend.apps.seo.apps.SeoConfig",
+    "backend.apps.exchange.apps.ExchangeConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
