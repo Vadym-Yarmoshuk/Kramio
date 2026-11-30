@@ -66,6 +66,10 @@ export type ImportReport = Api.ImportReport;
 export type ApiKey = Api.ApiKey;
 export type ApiKeyCreated = Api.ApiKeyCreated;
 export type ApiKeyRole = Api.ApiKeyRoleEnum;
+export type WebhookEndpoint = Api.WebhookEndpoint;
+export type WebhookEndpointWithSecret = Api.WebhookEndpointWithSecret;
+export type WebhookDelivery = Api.WebhookDelivery;
+export type WebhookEvent = Api.WebhookEvent;
 export type Transfer = Api.Transfer;
 
 /** DRF page-number pagination (`count`, `next`, `previous`, `results`). */

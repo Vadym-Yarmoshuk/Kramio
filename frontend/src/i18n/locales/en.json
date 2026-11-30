@@ -770,5 +770,42 @@
       "expired": "Expired",
       "revoked": "Revoked"
     }
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "intro": "Kramio sends a signed POST request to your address when an event happens, for example a paid order. Failed requests are retried for about a day.",
+    "create": "New webhook",
+    "url": "Address (URL)",
+    "urlHint": "A public https:// address of your system.",
+    "description": "Description",
+    "events": "Events",
+    "lastSuccess": "Last success",
+    "state": {
+      "active": "Active",
+      "failing": "Failing",
+      "off": "Off"
+    },
+    "deliveries": "Deliveries",
+    "deliveriesOf": "Deliveries to {{url}}",
+    "sendTest": "Send a test event",
+    "testSent": "The test event is on its way.",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "rotate": "New signing secret",
+    "secret": "Signing secret",
+    "copySecret": "Copy the signing secret for {{url}} now. You cannot see it again. Your system uses it to check the Kramio-Signature header.",
+    "delete": "Delete the webhook",
+    "deleteConfirm": "Kramio stops sending events to {{url}} and deletes its delivery history.",
+    "when": "Created",
+    "event": "Event",
+    "attempts": "Attempts",
+    "response": "Response",
+    "error": "Error",
+    "resend": "Send again",
+    "deliveryStatus": {
+      "pending": "Pending",
+      "succeeded": "Delivered",
+      "failed": "Failed"
+    }
   }
 }

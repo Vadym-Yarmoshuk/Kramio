@@ -67,6 +67,13 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Outgoing webhooks (plan U2.11): owners and admins add endpoints (Organization →
+  Webhooks) for order, payment, shipment and invoice events. Each request carries the
+  object's current state and an HMAC-SHA256 signature (`Kramio-Signature`, secret shown
+  once, rotatable). 8 attempts in about a day, then failed; an endpoint failing for 3
+  days is switched off and the owners get an email. Delivery history with manual resend
+  and a test event. Only public https addresses (checked on each attempt, no redirects).
+  Guide: `docs/guides/webhooks.md`.
 - Organization API keys (plan U2.10): owners and admins create keys for integrations
   (Organization → API keys) with a role (Manager, Sales, Warehouse, Accountant, Viewer)
   and an optional expiry date. `Authorization: Bearer kramio_...`; no CSRF, no session.

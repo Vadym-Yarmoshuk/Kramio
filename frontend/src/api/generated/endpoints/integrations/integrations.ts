@@ -8,7 +8,13 @@
 import type {
   ApiKey,
   ApiKeyCreateRequest,
-  ApiKeyCreated
+  ApiKeyCreated,
+  PatchedWebhookEndpointWriteRequest,
+  WebhookDelivery,
+  WebhookEndpoint,
+  WebhookEndpointWithSecret,
+  WebhookEndpointWriteRequest,
+  WebhookEvent
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -96,6 +102,214 @@ export const integrationsApiKeysDestroy = async (keyId: string, options?: Parame
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhookDeliveriesRetryCreateUrl = (webhookDeliveryId: string,) => {
+
+
+
+
+  return `/api/v1/integrations/webhook-deliveries/${webhookDeliveryId}/retry/`
+}
+
+/**
+ * @summary Send a delivery again now (a new series of attempts)
+ */
+export const integrationsWebhookDeliveriesRetryCreate = async (webhookDeliveryId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookDelivery> => {
+
+  return orvalFetch<WebhookDelivery>(getIntegrationsWebhookDeliveriesRetryCreateUrl(webhookDeliveryId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhookEventsListUrl = () => {
+
+
+
+
+  return `/api/v1/integrations/webhook-events/`
+}
+
+/**
+ * @summary Events that webhooks can send
+ */
+export const integrationsWebhookEventsList = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookEvent[]> => {
+
+  return orvalFetch<WebhookEvent[]>(getIntegrationsWebhookEventsListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhooksListUrl = () => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/`
+}
+
+/**
+ * @summary List webhook endpoints
+ */
+export const integrationsWebhooksList = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookEndpoint[]> => {
+
+  return orvalFetch<WebhookEndpoint[]>(getIntegrationsWebhooksListUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhooksCreateUrl = () => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/`
+}
+
+/**
+ * @summary Add a webhook endpoint (the signing secret is returned once)
+ */
+export const integrationsWebhooksCreate = async (webhookEndpointWriteRequest: WebhookEndpointWriteRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookEndpointWithSecret> => {
+
+  return orvalFetch<WebhookEndpointWithSecret>(getIntegrationsWebhooksCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(webhookEndpointWriteRequest)
+  }
+);}
+
+
+export const getIntegrationsWebhooksPartialUpdateUrl = (endpointId: string,) => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/${endpointId}/`
+}
+
+/**
+ * @summary Change a webhook endpoint (switching it on clears its failure state)
+ */
+export const integrationsWebhooksPartialUpdate = async (endpointId: string,
+    patchedWebhookEndpointWriteRequest?: PatchedWebhookEndpointWriteRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookEndpoint> => {
+
+  return orvalFetch<WebhookEndpoint>(getIntegrationsWebhooksPartialUpdateUrl(endpointId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedWebhookEndpointWriteRequest)
+  }
+);}
+
+
+export const getIntegrationsWebhooksDestroyUrl = (endpointId: string,) => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/${endpointId}/`
+}
+
+/**
+ * @summary Delete a webhook endpoint and its deliveries
+ */
+export const integrationsWebhooksDestroy = async (endpointId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+  return orvalFetch<void>(getIntegrationsWebhooksDestroyUrl(endpointId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhooksDeliveriesListUrl = (endpointId: string,) => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/${endpointId}/deliveries/`
+}
+
+/**
+ * @summary The endpoint's last 100 deliveries
+ */
+export const integrationsWebhooksDeliveriesList = async (endpointId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookDelivery[]> => {
+
+  return orvalFetch<WebhookDelivery[]>(getIntegrationsWebhooksDeliveriesListUrl(endpointId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhooksRotateSecretCreateUrl = (endpointId: string,) => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/${endpointId}/rotate-secret/`
+}
+
+/**
+ * @summary Replace the signing secret (the old one stops working at once)
+ */
+export const integrationsWebhooksRotateSecretCreate = async (endpointId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookEndpointWithSecret> => {
+
+  return orvalFetch<WebhookEndpointWithSecret>(getIntegrationsWebhooksRotateSecretCreateUrl(endpointId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getIntegrationsWebhooksTestCreateUrl = (endpointId: string,) => {
+
+
+
+
+  return `/api/v1/integrations/webhooks/${endpointId}/test/`
+}
+
+/**
+ * @summary Send a test event (webhook.test) to the endpoint
+ */
+export const integrationsWebhooksTestCreate = async (endpointId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<WebhookDelivery> => {
+
+  return orvalFetch<WebhookDelivery>(getIntegrationsWebhooksTestCreateUrl(endpointId),
+  {
+    ...options,
+    method: 'POST'
 
 
   }

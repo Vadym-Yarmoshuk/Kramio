@@ -782,5 +782,42 @@
       "expired": "Wygasł",
       "revoked": "Unieważniony"
     }
+  },
+  "webhooks": {
+    "title": "Webhooki",
+    "intro": "Kramio wysyła podpisane żądanie POST na Twój adres, gdy zdarzy się zdarzenie, na przykład opłacenie zamówienia. Nieudane żądania są ponawiane przez około dobę.",
+    "create": "Nowy webhook",
+    "url": "Adres (URL)",
+    "urlHint": "Publiczny adres https:// Twojego systemu.",
+    "description": "Opis",
+    "events": "Zdarzenia",
+    "lastSuccess": "Ostatni sukces",
+    "state": {
+      "active": "Aktywny",
+      "failing": "Błędy",
+      "off": "Wyłączony"
+    },
+    "deliveries": "Dostarczenia",
+    "deliveriesOf": "Dostarczenia do {{url}}",
+    "sendTest": "Wyślij zdarzenie testowe",
+    "testSent": "Zdarzenie testowe jest w drodze.",
+    "switchOff": "Wyłącz",
+    "switchOn": "Włącz",
+    "rotate": "Nowy sekret podpisu",
+    "secret": "Sekret podpisu",
+    "copySecret": "Skopiuj teraz sekret podpisu dla {{url}}. Nie zobaczysz go ponownie. Twój system używa go do sprawdzenia nagłówka Kramio-Signature.",
+    "delete": "Usuń webhook",
+    "deleteConfirm": "Kramio przestanie wysyłać zdarzenia na {{url}} i usunie historię dostarczeń.",
+    "when": "Utworzono",
+    "event": "Zdarzenie",
+    "attempts": "Próby",
+    "response": "Odpowiedź",
+    "error": "Błąd",
+    "resend": "Wyślij ponownie",
+    "deliveryStatus": {
+      "pending": "Oczekuje",
+      "succeeded": "Dostarczono",
+      "failed": "Nieudane"
+    }
   }
 }
