@@ -67,6 +67,14 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Organization API keys (plan U2.10): owners and admins create keys for integrations
+  (Organization → API keys) with a role (Manager, Sales, Warehouse, Accountant, Viewer)
+  and an optional expiry date. `Authorization: Bearer kramio_...`; no CSRF, no session.
+  The key is shown once and stored as a hash; revoking stops it at once; the list shows
+  the last use. A key acts as a technical member, so role checks and tenant isolation
+  stay the same; it never reaches members, invitations, organizations, keys, sessions,
+  the storefront or webhooks. Extensions can turn keys off (`api_key_access = False`).
+  Guide: `docs/guides/api-keys.md`.
 - CSV import and export (plan U3.13): products (one row per variant, keyed by SKU; create
   and update; prices per currency, categories, attributes), stock (new quantities, saved
   as stock movements) and orders (with buyers' data; only for members who manage

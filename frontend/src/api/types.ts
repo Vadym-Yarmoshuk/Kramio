@@ -63,6 +63,9 @@ export type DeliveryAction = Api.DigitalDeliveryActionEnum;
 export type DownloadUnavailableReason = Api.DownloadUnavailableReasonEnum;
 
 export type ImportReport = Api.ImportReport;
+export type ApiKey = Api.ApiKey;
+export type ApiKeyCreated = Api.ApiKeyCreated;
+export type ApiKeyRole = Api.ApiKeyRoleEnum;
 export type Transfer = Api.Transfer;
 
 /** DRF page-number pagination (`count`, `next`, `previous`, `results`). */

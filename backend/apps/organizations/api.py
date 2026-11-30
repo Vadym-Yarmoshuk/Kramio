@@ -219,6 +219,7 @@ def organization_members(request, organization_id):
         Membership.objects.filter(
             organization_id=organization_id,
             status__in=(Membership.Status.ACTIVE, Membership.Status.SUSPENDED),
+            user__is_service_account=False,  # API keys are managed on their own page
         )
         .select_related("user")
         .order_by("user__email")
@@ -266,6 +267,8 @@ def update_organization_member(request, organization_id, membership_id):
         Membership.objects.filter(
             id=membership_id,
             organization_id=organization_id,
+            # An API key's role changes only through a new key, never to Admin or Owner.
+            user__is_service_account=False,
         )
         .select_related("user")
         .first()

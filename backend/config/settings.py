@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "backend.apps.demo.apps.DemoConfig",
     "backend.apps.seo.apps.SeoConfig",
     "backend.apps.exchange.apps.ExchangeConfig",
+    "backend.apps.integrations.apps.IntegrationsConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -241,6 +242,8 @@ RATE_LIMITS = {
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        # First, so a bad key answers 401; requests without a key are unchanged (403).
+        "backend.apps.integrations.authentication.ApiKeyAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
@@ -283,6 +286,8 @@ SPECTACULAR_SETTINGS = {
             "backend.apps.organizations.serializers.MANAGEABLE_MEMBER_STATUSES"
         ),
         "StoreStatusEnum": "backend.apps.stores.models.Store.Status",
+        "ApiKeyRoleEnum": "backend.apps.integrations.keys.KEY_ROLE_CHOICES",
+        "ApiKeyStatusEnum": "backend.apps.integrations.keys.KEY_STATUS_CHOICES",
         "ProductTypeEnum": "backend.apps.catalog.models.Product.Type",
         "ProductStatusEnum": "backend.apps.catalog.models.Product.Status",
         # Variants and categories share the same values: active, archived.

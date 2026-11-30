@@ -759,5 +759,28 @@
       "stock": "Stany",
       "orders": "Zamówienia"
     }
+  },
+  "apiKeys": {
+    "title": "Klucze API",
+    "intro": "Klucze dla integracji, na przykład z ERP albo hurtownią. Klucz działa z wybraną rolą w tej organizacji. Nie może zarządzać członkami, kluczami ani organizacją.",
+    "create": "Nowy klucz API",
+    "key": "Klucz",
+    "lastUsed": "Ostatnie użycie",
+    "expires": "Wygasa",
+    "never": "Nigdy",
+    "createdBy": "Utworzył",
+    "nameHint": "Na przykład nazwa systemu, który używa klucza.",
+    "roleHint": "Klucz może robić to samo co członek z tą rolą.",
+    "expiresHint": "Opcjonalnie. Po tym dniu klucz przestaje działać.",
+    "copyNow": "Skopiuj teraz klucz {{name}}. Nie zobaczysz go ponownie.",
+    "copy": "Skopiuj klucz",
+    "copied": "Klucz jest skopiowany.",
+    "revoke": "Unieważnij klucz",
+    "revokeConfirm": "Klucz {{name}} od razu przestanie działać. Integracje, które go używają, dostaną błędy. Nie można tego cofnąć.",
+    "status": {
+      "active": "Aktywny",
+      "expired": "Wygasł",
+      "revoked": "Unieważniony"
+    }
   }
 }

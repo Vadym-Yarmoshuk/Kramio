@@ -30,6 +30,7 @@ urlpatterns = [
     path("api/v1/warehouses/", include("backend.apps.catalog.warehouse_urls")),
     path("api/v1/inventory/", include("backend.apps.catalog.inventory_urls")),
     path("api/v1/exchange/", include("backend.apps.exchange.urls")),
+    path("api/v1/integrations/", include("backend.apps.integrations.urls")),
     path("api/v1/orders/", include("backend.apps.orders.urls")),
     path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
     path("api/v1/orders/", include(payment_urls.staff_urlpatterns)),

@@ -16,6 +16,9 @@ class User(AbstractUser):
     display_name = models.CharField(max_length=255, blank=True)
     avatar_url = models.URLField(blank=True)
     email_verified = models.BooleanField(default=False)
+    # The technical user behind an organization API key: no password, no sign-in, not
+    # listed among the members (backend/apps/integrations).
+    is_service_account = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

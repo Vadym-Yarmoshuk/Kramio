@@ -38,6 +38,7 @@ from backend.apps.checkout.models import ShippingMethod
 from backend.apps.digital.models import DigitalAsset, DigitalDelivery
 from backend.apps.discounts.models import DiscountCode
 from backend.apps.extensions.base import extension_configs
+from backend.apps.integrations.keys import create_key
 from backend.apps.invoices.models import Invoice, InvoiceCorrection
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
@@ -104,6 +105,8 @@ ENDPOINTS = (
     Endpoint("exchange-stock-import", ("POST",)),
     Endpoint("exchange-orders-export", ("GET",)),
     Endpoint("exchange-history", ("GET",)),
+    Endpoint("integration-api-keys", ("GET", "POST")),
+    Endpoint("integration-api-key-detail", ("DELETE",), ("key_id",)),
     Endpoint("customer-list-create", ("GET", "POST")),
     Endpoint("customer-detail", ("GET", "PATCH"), ("customer_id",)),
     Endpoint("customer-address-list-create", ("GET", "POST"), ("customer_id",)),
@@ -290,8 +293,12 @@ def build_graph(organization, owner, prefix):
         status=Shipment.Status.IN_TRANSIT,
         tracking_number=f"{prefix.upper()}123",
     )
+    api_key, _ = create_key(
+        organization, name=f"{prefix} ERP", role="viewer", expires_at=None, created_by=owner
+    )
     return {
         "organization_id": organization.id,
+        "key_id": api_key.id,
         "store_id": store.id,
         "category_id": category.id,
         "product_id": product.id,
