@@ -12,6 +12,7 @@
 | [Theming](guides/theming.md) | White and Black themes, colour roles, styling pages without colours |
 | [Checkout defaults](guides/checkout-defaults.md) | VAT, shipping, payment and consumer-law settings |
 | [Invoices](guides/invoices.md) | Seller settings, automatic and manual invoices, numbering, PDF |
+| [Product attributes](guides/attributes.md) | Sizes, colours, brands; storefront filters and variant pickers |
 | [Buyer accounts](guides/buyer-accounts.md) | Buyer sign-up and sign-in (separate Keycloak realm), order history, setup |
 | [Shipping](guides/shipping.md) | Carriers, pickup points at checkout, shipments, labels, tracking |
 | [Deployment](guides/deployment.md) | Production options |

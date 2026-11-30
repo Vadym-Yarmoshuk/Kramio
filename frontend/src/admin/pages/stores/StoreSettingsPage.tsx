@@ -32,8 +32,9 @@ import { moduleStoreSettingsTabs } from '../../../modules/registry';
 import DiscountCodesPanel from './DiscountCodesPanel';
 import InvoiceSettingsPanel from './InvoiceSettingsPanel';
 import ShippingMethodsPanel from './ShippingMethodsPanel';
+import AttributesPanel from './AttributesPanel';
 
-const CORE_TABS = ['general', 'branding', 'checkout', 'shipping', 'discounts', 'invoices'] as const;
+const CORE_TABS = ['general', 'branding', 'attributes', 'checkout', 'shipping', 'discounts', 'invoices'] as const;
 
 type StoreChange = { kind: 'patch'; body: Partial<Store> } | { kind: 'logo'; file: File } | { kind: 'removeLogo' };
 
@@ -334,6 +335,7 @@ export default function StoreSettingsPage() {
           {tab === 'general' && <GeneralPanel key={store.updated_at} store={store} editable={editable} />}
           {tab === 'branding' && <BrandingPanel key={store.updated_at} store={store} editable={editable} />}
           {tab === 'checkout' && <CheckoutPanel store={store} editable={editable} />}
+          {tab === 'attributes' && <AttributesPanel store={store} editable={editable} />}
           {tab === 'shipping' && <ShippingMethodsPanel store={store} editable={editable} />}
           {tab === 'discounts' && <DiscountCodesPanel store={store} editable={editable} />}
           {tab === 'invoices' && <InvoiceSettingsPanel store={store} editable={editable} />}

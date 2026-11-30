@@ -151,7 +151,7 @@ def page_meta(store_id, rest: str = "") -> PageMeta:
                 status=404,
                 **common,
             )
-        data = _product_data(product, store, _stock_for(store, [product]))
+        data = _product_data(product, store, _stock_for(store, [product]), attributes={})
         url = absolute(f"/store/{store.id}/product/{product.slug}")
         # The 1280 px rendition suits link previews; without it the original is served.
         images = [absolute(f"{image['url']}?w=1280") for image in data["images"]]

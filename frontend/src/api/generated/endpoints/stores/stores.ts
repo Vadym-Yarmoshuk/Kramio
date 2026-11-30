@@ -6,10 +6,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  Attribute,
+  AttributeRequest,
   CheckoutSettings,
   DiscountCode,
   DiscountCodeRequest,
   InvoiceSettings,
+  PatchedAttributeRequest,
   PatchedCheckoutSettingsRequest,
   PatchedDiscountCodeRequest,
   PatchedInvoiceSettingsRequest,
@@ -133,6 +136,104 @@ export const storesPartialUpdate = async (storeId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(patchedStoreRequest)
+  }
+);}
+
+
+export const getStoresAttributesListUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/attributes/`
+}
+
+/**
+ * @summary The store's product attributes
+ */
+export const storesAttributesList = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Attribute[]> => {
+
+  return orvalFetch<Attribute[]>(getStoresAttributesListUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStoresAttributesCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/attributes/`
+}
+
+/**
+ * @summary Add a product attribute
+ */
+export const storesAttributesCreate = async (storeId: string,
+    attributeRequest: AttributeRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<Attribute> => {
+
+  return orvalFetch<Attribute>(getStoresAttributesCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(attributeRequest)
+  }
+);}
+
+
+export const getStoresAttributesPartialUpdateUrl = (storeId: string,
+    attributeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/attributes/${attributeId}/`
+}
+
+/**
+ * @summary Change an attribute and its values (a renamed value is renamed everywhere)
+ */
+export const storesAttributesPartialUpdate = async (storeId: string,
+    attributeId: string,
+    patchedAttributeRequest?: PatchedAttributeRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<Attribute> => {
+
+  return orvalFetch<Attribute>(getStoresAttributesPartialUpdateUrl(storeId,attributeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedAttributeRequest)
+  }
+);}
+
+
+export const getStoresAttributesDestroyUrl = (storeId: string,
+    attributeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/attributes/${attributeId}/`
+}
+
+/**
+ * @summary Delete an attribute that no product or variant uses
+ */
+export const storesAttributesDestroy = async (storeId: string,
+    attributeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+  return orvalFetch<void>(getStoresAttributesDestroyUrl(storeId,attributeId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
   }
 );}
 

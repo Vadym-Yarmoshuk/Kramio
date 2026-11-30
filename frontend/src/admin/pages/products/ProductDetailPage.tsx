@@ -22,6 +22,7 @@ import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import VariantsPanel from './VariantsPanel';
 import ImagesPanel from './ImagesPanel';
 import DigitalFilesPanel from './DigitalFilesPanel';
+import AttributeFields, { useStoreAttributes } from './AttributeFields';
 
 function DetailsPanel({ product }: { product: Product }) {
   const { t } = useTranslation();
@@ -37,7 +38,9 @@ function DetailsPanel({ product }: { product: Product }) {
     status: product.status,
     vat_rate_percent: product.vat_rate_percent ?? '',
     category_ids: product.categories.map((category) => category.id),
+    attributes: product.attributes ?? {},
   });
+  const attributes = useStoreAttributes(product.store_id).data ?? [];
   const categoriesQuery = useQuery({
     queryKey: ['org', organization?.id, 'categories', product.store_id],
     queryFn: () => api<Category[]>(withQuery('/api/v1/categories/', { store_id: product.store_id })),
@@ -107,6 +110,13 @@ function DetailsPanel({ product }: { product: Product }) {
             helperText={t('products.vatRateHint')}
             slotProps={{ htmlInput: { min: 0, max: 99.99, step: '0.01' } }}
             sx={{ maxWidth: { sm: 320 } }}
+          />
+          <AttributeFields
+            attributes={attributes}
+            level="product"
+            disabled={!editable}
+            values={form.attributes}
+            onChange={(values) => setForm({ ...form, attributes: values })}
           />
           <TextField
             select

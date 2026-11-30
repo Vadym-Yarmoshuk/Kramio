@@ -7428,6 +7428,14 @@
                 "parameters": [
                     {
                         "in": "query",
+                        "name": "attr.<code>",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Attribute filter, for example attr.size=1 kg (repeat for more values; values of one attribute: any, different attributes: all)"
+                    },
+                    {
+                        "in": "query",
                         "name": "category",
                         "schema": {
                             "type": "string"
@@ -7794,6 +7802,323 @@
                             }
                         },
                         "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/stores/{store_id}/attributes/": {
+            "get": {
+                "operationId": "stores_attributes_list",
+                "summary": "The store's product attributes",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Attribute"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "stores_attributes_create",
+                "summary": "Add a product attribute",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AttributeRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AttributeRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AttributeRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Attribute"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/stores/{store_id}/attributes/{attribute_id}/": {
+            "patch": {
+                "operationId": "stores_attributes_partial_update",
+                "summary": "Change an attribute and its values (a renamed value is renamed everywhere)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "attribute_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAttributeRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAttributeRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAttributeRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Attribute"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "stores_attributes_destroy",
+                "summary": "Delete an attribute that no product or variant uses",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "attribute_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
                     },
                     "403": {
                         "content": {
@@ -9262,6 +9587,125 @@
                     "code",
                     "free_shipping",
                     "kind"
+                ]
+            },
+            "Attribute": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Fixed after creation; the key in `attributes`.",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "level": {
+                        "$ref": "#/components/schemas/LevelEnum"
+                    },
+                    "filterable": {
+                        "type": "boolean"
+                    },
+                    "position": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": 0
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttributeValue"
+                        }
+                    }
+                },
+                "required": [
+                    "code",
+                    "filterable",
+                    "id",
+                    "level",
+                    "name",
+                    "position",
+                    "values"
+                ]
+            },
+            "AttributeRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Fixed after creation; the key in `attributes`.",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "level": {
+                        "$ref": "#/components/schemas/LevelEnum"
+                    },
+                    "filterable": {
+                        "type": "boolean"
+                    },
+                    "position": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": 0
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttributeValueRequest"
+                        }
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "AttributeValue": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "value": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "id",
+                    "value"
+                ]
+            },
+            "AttributeValueRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "value"
                 ]
             },
             "BankTransferInstructions": {
@@ -11059,6 +11503,14 @@
                     "total_gross"
                 ]
             },
+            "LevelEnum": {
+                "enum": [
+                    "product",
+                    "variant"
+                ],
+                "type": "string",
+                "description": "* `product` - Product (for example brand)\n* `variant` - Variant (for example size, colour)"
+            },
             "Logout": {
                 "type": "object",
                 "properties": {
@@ -11831,6 +12283,40 @@
                     "results"
                 ]
             },
+            "PatchedAttributeRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Fixed after creation; the key in `attributes`.",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "level": {
+                        "$ref": "#/components/schemas/LevelEnum"
+                    },
+                    "filterable": {
+                        "type": "boolean"
+                    },
+                    "position": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": 0
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttributeValueRequest"
+                        }
+                    }
+                }
+            },
             "PatchedCartItemUpdateRequest": {
                 "type": "object",
                 "properties": {
@@ -12215,6 +12701,14 @@
                         "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
                         "nullable": true,
                         "description": "VAT rate in percent; empty: the store's rate."
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 255
+                        },
+                        "description": "Product-level attribute values by code, for example {\"brand\": \"Acme\"}."
                     },
                     "category_ids": {
                         "type": "array",
@@ -12648,6 +13142,14 @@
                         "nullable": true,
                         "description": "VAT rate in percent; empty: the store's rate."
                     },
+                    "attributes": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 255
+                        },
+                        "description": "Product-level attribute values by code, for example {\"brand\": \"Acme\"}."
+                    },
                     "categories": {
                         "type": "array",
                         "items": {
@@ -12667,6 +13169,7 @@
                     }
                 },
                 "required": [
+                    "attributes",
                     "categories",
                     "created_at",
                     "description",
@@ -12807,6 +13310,14 @@
                         "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
                         "nullable": true,
                         "description": "VAT rate in percent; empty: the store's rate."
+                    },
+                    "attributes": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 255
+                        },
+                        "description": "Product-level attribute values by code, for example {\"brand\": \"Acme\"}."
                     },
                     "category_ids": {
                         "type": "array",
@@ -14180,6 +14691,25 @@
                 "type": "string",
                 "description": "* `draft` - Draft\n* `active` - Active\n* `suspended` - Suspended"
             },
+            "StorefrontAttribute": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "value"
+                ]
+            },
             "StorefrontCategory": {
                 "type": "object",
                 "properties": {
@@ -14211,6 +14741,45 @@
                     "slug"
                 ]
             },
+            "StorefrontFacet": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "Filter with attr.<code>=<value> (repeat for more)."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StorefrontFacetValue"
+                        }
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "values"
+                ]
+            },
+            "StorefrontFacetValue": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "description": "Products with this value among the matches."
+                    }
+                },
+                "required": [
+                    "count",
+                    "value"
+                ]
+            },
             "StorefrontImage": {
                 "type": "object",
                 "properties": {
@@ -14237,6 +14806,29 @@
                     "id",
                     "url",
                     "width"
+                ]
+            },
+            "StorefrontOption": {
+                "type": "object",
+                "description": "A variant attribute to pick on the product page, with its values in order.",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "values"
                 ]
             },
             "StorefrontProduct": {
@@ -14276,15 +14868,31 @@
                         "items": {
                             "$ref": "#/components/schemas/StorefrontVariant"
                         }
+                    },
+                    "attributes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StorefrontAttribute"
+                        },
+                        "description": "Product-level attributes (for example the brand)."
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StorefrontOption"
+                        },
+                        "description": "Variant attributes to pick (empty in lists)."
                     }
                 },
                 "required": [
+                    "attributes",
                     "available",
                     "currency",
                     "description",
                     "id",
                     "images",
                     "name",
+                    "options",
                     "product_type",
                     "slug",
                     "variants"
@@ -14307,10 +14915,18 @@
                         "items": {
                             "$ref": "#/components/schemas/StorefrontProduct"
                         }
+                    },
+                    "facets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StorefrontFacet"
+                        },
+                        "description": "Filterable attributes of the products matching the search and category."
                     }
                 },
                 "required": [
                     "count",
+                    "facets",
                     "page",
                     "page_size",
                     "results"

@@ -18,6 +18,7 @@ import { useSession } from '../../../session/SessionProvider';
 import { useDialogs } from '../../../hooks/useDialogs/useDialogs';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { formatMoney } from '../../../utils/format';
+import AttributeFields, { splitAttributes, useStoreAttributes } from './AttributeFields';
 
 /** Attributes are edited as `key=value` lines, e.g. `size=M`. */
 function attributesToText(attributes: Record<string, string>) {
@@ -53,14 +54,22 @@ function VariantDialog({
   const { organization } = useSession();
   const queryClient = useQueryClient();
   const price = variant?.prices.find((item) => item.currency === currency);
-  const [form, setForm] = React.useState({ sku: '', attributes: '', amount: '' });
+  const attributes = useStoreAttributes(product.store_id).data;
+  const [form, setForm] = React.useState<{ sku: string; attributes: string; defined: Record<string, string>; amount: string }>({
+    sku: '',
+    attributes: '',
+    defined: {},
+    amount: '',
+  });
 
   React.useEffect(() => {
-    if (open) setForm({ sku: variant?.sku ?? '', attributes: attributesToText(variant?.attributes ?? {}), amount: price?.amount ?? '' });
-  }, [open, variant, price]);
+    if (!open || !attributes) return;
+    const { defined, other } = splitAttributes(variant?.attributes ?? {}, attributes, 'variant');
+    setForm({ sku: variant?.sku ?? '', attributes: attributesToText(other), defined, amount: price?.amount ?? '' });
+  }, [open, variant, price, attributes]);
 
   const submit = async () => {
-    const body = { sku: form.sku, attributes: textToAttributes(form.attributes) };
+    const body = { sku: form.sku, attributes: { ...textToAttributes(form.attributes), ...form.defined } };
     const saved = variant
       ? await api<Variant>(`/api/v1/products/variants/${variant.id}/`, { method: 'PATCH', body })
       : await api<Variant>(`/api/v1/products/${product.id}/variants/`, { method: 'POST', body });
@@ -81,6 +90,7 @@ function VariantDialog({
       submitDisabled={!form.sku.trim()}
     >
       <TextField label="SKU" required autoFocus value={form.sku} onChange={(event) => setForm({ ...form, sku: event.target.value })} />
+      <AttributeFields attributes={attributes ?? []} level="variant" values={form.defined} onChange={(defined) => setForm({ ...form, defined })} />
       <TextField
         label={t('variants.attributes')}
         multiline

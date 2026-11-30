@@ -29,7 +29,7 @@ function CatalogResults({ storeId, filters }: { storeId: string; filters: Catalo
   const [page, setPage] = React.useState(1);
   const [products, setProducts] = React.useState<CatalogProduct[]>([]);
   const catalogQuery = useCatalog(storeId, page, PAGE_SIZE, filters);
-  const filtered = !!filters.q || !!filters.category;
+  const filtered = !!filters.q || !!filters.category || Object.keys(filters.attributes ?? {}).length > 0;
 
   // "Load more" keeps earlier pages on screen.
   React.useEffect(() => {
@@ -77,6 +77,34 @@ export default function StorefrontHome() {
   const q = params.get('q') ?? '';
   const category = params.get('category') ?? '';
   const [search, setSearch] = React.useState(q);
+  // attr.<code>=<value> in the address: the chosen attribute values (repeat for more).
+  const attributes = React.useMemo(() => {
+    const chosen: Record<string, string[]> = {};
+    for (const [key, value] of params.entries()) {
+      if (key.startsWith('attr.') && value) (chosen[key.slice(5)] ??= []).push(value);
+    }
+    return chosen;
+  }, [params]);
+  const filters = React.useMemo(() => ({ q, category, attributes }), [q, category, attributes]);
+  // Page 1 is shared with the results below (same query); its facets do not depend on the chosen values.
+  const facets = useCatalog(storeId, 1, PAGE_SIZE, filters).data?.facets ?? [];
+  const toggleValue = (code: string, value: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        const values = next.getAll(`attr.${code}`);
+        next.delete(`attr.${code}`);
+        for (const item of values.includes(value) ? values.filter((v) => v !== value) : [...values, value]) next.append(`attr.${code}`, item);
+        return next;
+      },
+      { replace: true },
+    );
+  const clearValues = () =>
+    setParams(
+      (current) => new URLSearchParams([...current.entries()].filter(([key]) => !key.startsWith('attr.'))),
+      { replace: true },
+    );
+  const anyChosen = Object.keys(attributes).length > 0;
 
   const setFilter = React.useCallback(
     (key: 'q' | 'category', value: string) =>
@@ -144,8 +172,27 @@ export default function StorefrontHome() {
               ))}
             </Stack>
           )}
+          {facets.length > 0 && (
+            <Stack spacing={1} aria-label={t('attributes.filters')} sx={{ alignItems: 'center' }}>
+              {facets.map((facet) => (
+                <Stack key={facet.code} direction="row" sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'center', alignItems: 'center' }}>
+                  <Typography variant="hint">{facet.name}:</Typography>
+                  {facet.values.map((item) => (
+                    <Chip
+                      key={item.value}
+                      variant="outlined"
+                      label={`${item.value} (${item.count})`}
+                      color={attributes[facet.code]?.includes(item.value) ? 'primary' : 'default'}
+                      onClick={() => toggleValue(facet.code, item.value)}
+                    />
+                  ))}
+                </Stack>
+              ))}
+              {anyChosen && <Chip label={t('attributes.clear')} onDelete={clearValues} onClick={clearValues} />}
+            </Stack>
+          )}
         </Stack>
-        <CatalogResults key={`${q}|${category}`} storeId={storeId} filters={{ q, category }} />
+        <CatalogResults key={`${q}|${category}|${params.toString()}`} storeId={storeId} filters={filters} />
       </Container>
     </>
   );

@@ -38,6 +38,8 @@ class Product(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
     # VAT rate in percent for this product; empty: the store's rate (checkout settings).
     vat_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    # Product-level attribute values, keyed by Attribute.code (for example {"brand": "Acme"}).
+    attributes = models.JSONField(default=dict, blank=True)
     categories: models.ManyToManyField[Category, ProductCategory] = models.ManyToManyField(
         "Category",
         through="ProductCategory",
@@ -263,3 +265,53 @@ class ProductImage(models.Model):
 
 
 from backend.apps.catalog.inventory_models import StockItem, Warehouse  # noqa: E402,F401
+
+
+class Attribute(models.Model):
+    """A store's product attribute (size, colour, brand). Products and variants keep their
+    values in `attributes` under the attribute's code; the store's filters and the
+    product page's pickers use the defined attributes and values in their order."""
+
+    objects = TenantManager()
+
+    class Level(models.TextChoices):
+        PRODUCT = "product", "Product (for example brand)"
+        VARIANT = "variant", "Variant (for example size, colour)"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
+    store = models.ForeignKey(Store, on_delete=models.CASCADE, related_name="attributes")
+    code = models.SlugField(max_length=50)
+    name = models.CharField(max_length=100)
+    level = models.CharField(max_length=10, choices=Level.choices, default=Level.VARIANT)
+    filterable = models.BooleanField(default=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("position", "name")
+        constraints = [
+            models.UniqueConstraint(fields=("store", "code"), name="attribute_unique_code"),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class AttributeValue(models.Model):
+    """An allowed value of an attribute, in the order the store shows them."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name="values")
+    value = models.CharField(max_length=100)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ("position", "value")
+        constraints = [
+            models.UniqueConstraint(fields=("attribute", "value"), name="attribute_value_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return self.value

@@ -24,12 +24,29 @@ export function variantLabel(variant: CatalogVariant) {
   return Object.values(variant.attributes).filter(Boolean).join(' · ') || variant.sku;
 }
 
+/** Variants in the store's order of attribute values (S before M), then as listed. */
+export function orderedVariants(product: CatalogProduct) {
+  const rank = (variant: CatalogProduct['variants'][number]) =>
+    (product.options ?? []).map((option) => {
+      const index = option.values.indexOf(variant.attributes[option.code] ?? '');
+      return index < 0 ? option.values.length : index;
+    });
+  return product.variants.toSorted((a, b) => {
+    const [left, right] = [rank(a), rank(b)];
+    const differs = left.findIndex((value, index) => value !== right[index]);
+    return differs < 0 ? 0 : left[differs] - right[differs];
+  });
+}
+
 /** Variant picker + add-to-cart, shared by the product grid and the product page. */
 export function useVariantSelection(product: CatalogProduct, storeId: string, onAdded: () => void) {
   const { t } = useTranslation();
   const notifications = useNotifications();
   const { add } = useCartMutations(storeId);
-  const [variantId, setVariantId] = React.useState(() => (product.variants.find((item) => item.available) ?? product.variants[0])?.id ?? '');
+  const [variantId, setVariantId] = React.useState(() => {
+    const variants = orderedVariants(product);
+    return (variants.find((item) => item.available) ?? variants[0])?.id ?? '';
+  });
   const variant = product.variants.find((item) => item.id === variantId);
   const addToCart = () =>
     variant &&

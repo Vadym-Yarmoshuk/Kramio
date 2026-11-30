@@ -44,7 +44,7 @@ def product_variants(request, product_id):
 
     serializer = ProductVariantSerializer(
         data=request.data,
-        context={"organization": tenant.organization},
+        context={"organization": tenant.organization, "store": product.store},
     )
     serializer.is_valid(raise_exception=True)
     try:
@@ -97,7 +97,7 @@ def product_variant_detail(request, variant_id):
         variant,
         data=request.data,
         partial=True,
-        context={"organization": tenant.organization},
+        context={"organization": tenant.organization, "store": variant.product.store},
     )
     serializer.is_valid(raise_exception=True)
     try:

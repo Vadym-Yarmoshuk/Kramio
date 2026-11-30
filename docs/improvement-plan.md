@@ -391,7 +391,7 @@ Po zmianie strona podaje tylko rolę elementu:
 |---|---|---|---|
 | U3.8 | **SEO sklepu:** Django wstawia tytuł, opis, Open Graph i JSON-LD `Product` do HTML strony produktu; `sitemap.xml`, `robots.txt` — **ukończony 28.11.2026** | Core | M |
 | U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **ukończony 29.11.2026** (U3.9a: logowanie, historia, checkout; U3.9b: adresy, koszyk na koncie) | Core | L |
-| U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie | Core | M |
+| U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie — **ukończony 30.11.2026** | Core | M |
 | U3.11 | **Opinie o produktach** z moderacją | Core | M |
 | U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) | Pro | L |
 
@@ -436,6 +436,25 @@ niż pełny SSR i wystarczy dla większości sklepów.
   `state`, ścieżka powrotu, nowy klucz sesji) i test e2e (zamówienie gościa → logowanie
   w Keycloak → historia → zamówienie z kontem → wylogowanie).
 - **U3.9b:** zapisane adresy, koszyk na koncie — wynik powyżej.
+
+**Wynik U3.10 — atrybuty i filtry (30.11.2026):**
+
+- Decyzje właściciela: po U2.3/U2.6 funkcje katalogu (U3.10, potem U3.13); atrybuty
+  definiowane w sklepie; przyciski wyboru wariantu w tym samym kroku.
+- Model `Attribute` (kod, nazwa, poziom produkt/wariant, filtr, kolejność) i
+  `AttributeValue` (dozwolone wartości w kolejności). Wartości zostają w `attributes`
+  produktu i wariantu pod kodem, więc istniejące dane działają dalej; inne klucze to
+  wolny tekst bez filtrów.
+- API sprawdza wartości i ujednolica pisownię; poziomy są rozdzielone. Zmiana nazwy
+  wartości zmienia ją wszędzie (dwie fazy, także zamiana S↔M); używanej wartości ani
+  atrybutu nie można usunąć.
+- Panel: zakładka „Atrybuty” w ustawieniach sklepu, listy wyboru w formularzu produktu
+  i wariantu. Sklep: filtry z licznikami (`attr.<kod>=…`), przyciski wyboru wariantu
+  (wybierają najlepiej pasujący dostępny wariant), atrybuty produktu przy cenie.
+- Dane demo: rozmiar, stopień palenia, kolor.
+- Testy: 11 w backendzie (zabezpieczenia sprawdzone mutacjami: zmiana nazw w dwóch fazach,
+  rozdzielenie poziomów, pomijanie atrybutów niefiltrowalnych) i test e2e (definicja w
+  panelu → filtr w sklepie → wybór rozmiaru → koszyk).
 
 **Wynik U3.8 (28.11.2026):**
 

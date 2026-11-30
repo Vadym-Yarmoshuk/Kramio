@@ -23,7 +23,7 @@ const CORE_PATHS = new Set([
   'organization',
   'invite',
 ]);
-const CORE_TABS = new Set(['general', 'branding', 'checkout', 'shipping']);
+const CORE_TABS = new Set(['general', 'branding', 'attributes', 'checkout', 'shipping', 'discounts', 'invoices']);
 export const CORE_SECTIONS: readonly CoreSection[] = ['sales', 'catalog', 'settings'];
 
 const modules: FrontendModule[] = [];

@@ -25,6 +25,8 @@ from rest_framework.test import APIClient
 from backend.apps.accounts.models import User
 from backend.apps.catalog.inventory_models import StockItem, Warehouse
 from backend.apps.catalog.models import (
+    Attribute,
+    AttributeValue,
     Category,
     Price,
     Product,
@@ -66,6 +68,8 @@ ENDPOINTS = (
     Endpoint("store-checkout-settings", ("GET", "PATCH"), ("store_id",)),
     Endpoint("store-shipping-methods", ("GET", "POST"), ("store_id",)),
     Endpoint("store-shipping-method-detail", ("PATCH", "DELETE"), ("store_id", "method_id")),
+    Endpoint("store-attributes", ("GET", "POST"), ("store_id",)),
+    Endpoint("store-attribute-detail", ("PATCH", "DELETE"), ("store_id", "attribute_id")),
     Endpoint("store-discount-codes", ("GET", "POST"), ("store_id",)),
     Endpoint("store-discount-code-detail", ("PATCH", "DELETE"), ("store_id", "discount_id")),
     Endpoint("store-invoice-settings", ("GET", "PATCH"), ("store_id",)),
@@ -268,6 +272,10 @@ def build_graph(organization, owner, prefix):
         total_vat=Decimal("-0.19"),
         total_gross=Decimal("-1.00"),
     )
+    attribute = Attribute.objects.create(
+        organization=organization, store=store, code="size", name="Size"
+    )
+    AttributeValue.objects.create(attribute=attribute, value="M")
     shipment = Shipment.objects.create(
         organization=organization,
         order=order,
@@ -294,6 +302,7 @@ def build_graph(organization, owner, prefix):
         "delivery_id": delivery.id,
         "correction_id": correction.id,
         "shipment_id": shipment.id,
+        "attribute_id": attribute.id,
     }
 
 

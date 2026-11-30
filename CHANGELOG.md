@@ -67,6 +67,13 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Product attributes (plan U3.10): each store defines attributes (size, colour, brand)
+  on the product or the variant level, with allowed values in order; product and variant
+  forms use selects, and the API checks the values. Renamed values change everywhere (also
+  swaps); values and attributes in use cannot be removed. Storefront filters with counts
+  (`attr.<code>=<value>`, any value of one attribute, all attributes), and attribute
+  buttons on the product page that pick the best-fitting available variant. Demo data:
+  size, roast and colour. Guide: `docs/guides/attributes.md`.
 - Error reporting to Sentry or a compatible service such as GlitchTip (plan U2.3):
   on with `SENTRY_DSN`; Django and Celery errors and `ERROR` log lines with the request
   ID, environment and release. No personal data or secrets leave the server: no cookies,

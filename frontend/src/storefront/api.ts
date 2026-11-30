@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, withQuery } from '../api/client';
+import { api } from '../api/client';
 import type * as Api from '../api/generated/model';
 
 // Response types of the public storefront API, generated from the OpenAPI schema.
@@ -64,15 +64,24 @@ export function useStorefrontStore(storeId: string) {
 export interface CatalogFilters {
   q?: string;
   category?: string;
+  /** Chosen attribute values by code (`attr.<code>` in the API). */
+  attributes?: Record<string, string[]>;
+}
+
+function catalogUrl(storeId: string, page: number, pageSize: number, filters: CatalogFilters): string {
+  const query = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+  if (filters.q) query.set('q', filters.q);
+  if (filters.category) query.set('category', filters.category);
+  for (const [code, values] of Object.entries(filters.attributes ?? {})) {
+    for (const value of values) query.append(`attr.${code}`, value);
+  }
+  return `${storefrontBase(storeId)}/products/?${query.toString()}`;
 }
 
 export function useCatalog(storeId: string, page: number, pageSize = 12, filters: CatalogFilters = {}) {
   return useQuery({
-    queryKey: ['storefront', storeId, 'catalog', page, pageSize, filters.q ?? '', filters.category ?? ''],
-    queryFn: () =>
-      api<CatalogPage>(
-        withQuery(`${storefrontBase(storeId)}/products/`, { page, page_size: pageSize, q: filters.q, category: filters.category }),
-      ),
+    queryKey: ['storefront', storeId, 'catalog', page, pageSize, filters.q ?? '', filters.category ?? '', filters.attributes ?? {}],
+    queryFn: () => api<CatalogPage>(catalogUrl(storeId, page, pageSize, filters)),
   });
 }
 
