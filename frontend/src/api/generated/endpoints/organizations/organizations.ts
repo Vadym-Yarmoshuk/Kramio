@@ -14,7 +14,9 @@ import type {
   Member,
   Organization,
   OrganizationCreateRequest,
-  PatchedMembershipUpdateRequest
+  OrganizationSecurity,
+  PatchedMembershipUpdateRequest,
+  PatchedOrganizationSecurityRequest
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -200,6 +202,53 @@ export const organizationsInvitationsAcceptCreate = async (invitationAcceptReque
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(invitationAcceptRequest)
+  }
+);}
+
+
+export const getOrganizationsSecurityRetrieveUrl = () => {
+
+
+
+
+  return `/api/v1/organizations/security/`
+}
+
+/**
+ * @summary The organization's sign-in policy
+ */
+export const organizationsSecurityRetrieve = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationSecurity> => {
+
+  return orvalFetch<OrganizationSecurity>(getOrganizationsSecurityRetrieveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrganizationsSecurityPartialUpdateUrl = () => {
+
+
+
+
+  return `/api/v1/organizations/security/`
+}
+
+/**
+ * Owners and admins only. Turning the rule on needs a session that used two-step verification. Organization API keys are not affected.
+ * @summary Require (or stop requiring) two-step verification for members
+ */
+export const organizationsSecurityPartialUpdate = async (patchedOrganizationSecurityRequest?: PatchedOrganizationSecurityRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationSecurity> => {
+
+  return orvalFetch<OrganizationSecurity>(getOrganizationsSecurityPartialUpdateUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedOrganizationSecurityRequest)
   }
 );}
 

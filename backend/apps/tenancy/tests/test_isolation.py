@@ -65,6 +65,7 @@ ENDPOINTS = (
     Endpoint("organization-members", ("GET",), ("organization_id",), True),
     Endpoint("organization-member-update", ("PATCH",), ("organization_id", "membership_id"), True),
     Endpoint("organization-invitations", ("GET", "POST"), ("organization_id",), True),
+    Endpoint("organization-security", ("GET", "PATCH")),
     Endpoint("store-list-create", ("GET", "POST")),
     Endpoint("store-detail", ("GET", "PATCH"), ("store_id",)),
     Endpoint("store-logo", ("POST", "DELETE"), ("store_id",)),
@@ -548,6 +549,20 @@ class TenantIsolationTests(TestCase):
                 with self.subTest(endpoint=endpoint.name, method=method):
                     response = self.call(client, method, self.url(endpoint, self.a))
                     self.assertEqual(response.status_code, 400, response.content[:300])
+
+    def test_a_required_second_factor_guards_every_endpoint(self):
+        # Plan U2.14: the owner's session signed in with a password only.
+        Organization.objects.filter(pk=self.org_a.pk).update(require_two_factor=True)
+        client = self.client_for(self.owner, self.org_a)
+        own = {**self.a, "organization_id": self.org_a.id}
+        before = snapshot(self.org_a.id)
+        for endpoint in ENDPOINTS:
+            for method in endpoint.methods:
+                with self.subTest(endpoint=endpoint.name, method=method):
+                    response = self.call(client, method, self.url(endpoint, own), {"name": "x"})
+                    self.assertEqual(response.status_code, 403, response.content[:300])
+                    self.assertEqual(response.json()["code"], "two_factor_required")
+        self.assertEqual(snapshot(self.org_a.id), before)
 
     def test_a_suspended_member_loses_access_immediately(self):
         client = self.client_for(self.owner, self.org_a)

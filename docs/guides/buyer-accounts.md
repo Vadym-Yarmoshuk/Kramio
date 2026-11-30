@@ -77,5 +77,6 @@ has both. An existing realm keeps its settings; switch them on once:
 
 ```bash
 kcadm.sh update authentication/required-actions/delete_account -r kramio-buyers -s enabled=true
-kcadm.sh add-roles -r kramio-buyers --rname default-roles-kramio-buyers   --cclientid account --rolename delete-account
+kcadm.sh add-roles -r kramio-buyers --rname default-roles-kramio-buyers \
+  --cclientid account --rolename delete-account
 ```

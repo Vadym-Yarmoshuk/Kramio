@@ -150,6 +150,29 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U2.14 — weryfikacja dwuetapowa wymagana przez organizację (30.11.2026):**
+
+- Decyzje właściciela: aplikacja OTP oraz klucz bezpieczeństwa lub passkey (WebAuthn);
+  członek bez drugiego etapu widzi stronę konfiguracji zamiast panelu; zasadę zmienia
+  właściciel i admin.
+- Keycloak: przepływ logowania `kramio browser` (hasło, potem drugi etap, gdy użytkownik
+  go ma) z referencjami `amr` (`pwd`, `otp`, `hwk`) i mapper `amr` w kliencie panelu.
+  Import JSON i skrypt `enable-two-factor.sh` (dla istniejących realmów) dają ten sam
+  przepływ; sprawdzone na tymczasowych realmach, skrypt można uruchomić ponownie.
+- Django czyta `amr` ze zweryfikowanego ID tokenu w sesji. `current_tenant()` i endpointy
+  członków zwracają 403 `two_factor_required`, gdy organizacja wymaga drugiego etapu,
+  a sesja go nie użyła. Klucze API nie podlegają zasadzie.
+- Organizacja → Bezpieczeństwo: stan sesji, konfiguracja drugiego etapu, przełącznik
+  zasady (włączenie tylko z sesji z drugim etapem; wpis w dzienniku aktywności). Strona
+  blokady z przyciskami: aplikacja, klucz lub passkey, ponowne logowanie.
+- Testy: 19 w backendzie i niezmiennik w teście izolacji (każdy endpoint panelu zwraca
+  403 bez drugiego etapu); 7/7 zabezpieczeń sprawdzonych mutacjami. E2E z prawdziwym
+  Keycloak: właściciel konfiguruje OTP (kod TOTP liczony w teście), loguje się ponownie
+  i włącza zasadę; zaproszony członek widzi blokadę, rejestruje passkey (wirtualny
+  uwierzytelniacz Chromium) i po ponownym logowaniu wchodzi do panelu.
+- Ograniczenia: logowanie przez Google lub Microsoft nie spełnia zasady; brak kodów
+  odzyskiwania (administrator Keycloak usuwa utracony drugi etap).
+
 **Wynik U2.13b — dane z konta kupującego (30.11.2026):**
 
 - Strona konta w sklepie: „Pobierz moje dane” (konto, adresy i zamówienia w danym

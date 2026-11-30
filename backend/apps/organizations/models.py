@@ -20,6 +20,9 @@ class Organization(models.Model):
         choices=Status.choices,
         default=Status.PENDING,
     )
+    # Plan U2.14: members must sign in with a second factor (OTP app, security key or
+    # passkey) to use this organization. API keys are not affected.
+    require_two_factor = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

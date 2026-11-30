@@ -72,6 +72,7 @@ export type WebhookDelivery = Api.WebhookDelivery;
 export type WebhookEvent = Api.WebhookEvent;
 export type ActivityEntry = Api.ActivityEntry;
 export type PrivacySettings = Api.PrivacySettings;
+export type OrganizationSecurity = Api.OrganizationSecurity;
 export type Transfer = Api.Transfer;
 
 /** DRF page-number pagination (`count`, `next`, `previous`, `results`). */

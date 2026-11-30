@@ -857,5 +857,24 @@
     "downloads_one": "IP network and browser of digital downloads: {{count}} day",
     "downloads_other": "IP network and browser of digital downloads: {{count}} days",
     "invoices": "Invoices: kept, as tax law requires (ask your accountant for the period)."
+  },
+  "twoFactor": {
+    "tab": "Security",
+    "requiredTitle": "Two-step verification required",
+    "requiredText": "{{organization}} requires two-step verification. Your current sign-in used only a password.",
+    "howTo": "Set up an authenticator app (for example Google Authenticator or 1Password), or a security key or passkey. Then sign in again with it. If you already set one up, sign in again.",
+    "otherOrganizations": "Your other organizations do not need it: switch them in the header.",
+    "setupApp": "Set up an authenticator app",
+    "setupKey": "Set up a security key or passkey",
+    "signInAgain": "Sign in again",
+    "yourSignIn": "Your sign-in",
+    "sessionUsed": "This session used two-step verification.",
+    "sessionNotUsed": "This session used only a password. Set up a second step, or sign in again with the one you have.",
+    "ruleTitle": "Organization rule",
+    "ruleLabel": "Require two-step verification for all members",
+    "ruleHint": "Members who signed in with a password only see a setup page until they sign in with an authenticator app, a security key or a passkey. API keys are not affected.",
+    "ruleNeedsSession": "To turn this on, first sign in with two-step verification, so that the rule does not lock you out.",
+    "ruleOn": "Two-step verification is now required.",
+    "ruleOff": "Two-step verification is no longer required."
   }
 }

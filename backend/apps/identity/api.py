@@ -12,6 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from backend.apps.accounts.permissions import is_platform_operator
+from backend.apps.identity.two_factor import used_second_factor
 from backend.apps.openapi import errors
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.tenancy import context as tenancy
@@ -28,6 +29,9 @@ class CurrentUserSerializer(serializers.Serializer):
     is_superuser = serializers.BooleanField()
     is_platform_operator = serializers.BooleanField()
     groups = serializers.ListField(child=serializers.CharField())
+    two_factor = serializers.BooleanField(
+        help_text="This session's sign-in used two-step verification (plan U2.14)."
+    )
 
 
 class OrganizationChoiceSerializer(serializers.Serializer):
@@ -35,6 +39,9 @@ class OrganizationChoiceSerializer(serializers.Serializer):
     name = serializers.CharField()
     slug = serializers.SlugField()
     role = serializers.ChoiceField(choices=Membership.Role.choices)
+    requires_two_factor = serializers.BooleanField(
+        help_text="Members must sign in with two-step verification to use it."
+    )
 
 
 class OrganizationsResponseSerializer(serializers.Serializer):
@@ -63,6 +70,7 @@ def current_user(request):
             "is_superuser": user.is_superuser,
             "is_platform_operator": is_platform_operator(user),
             "groups": list(user.groups.values_list("name", flat=True)),
+            "two_factor": used_second_factor(request),
         }
     )
 
@@ -82,6 +90,7 @@ def available_organizations(request):
             "name": membership.organization.name,
             "slug": membership.organization.slug,
             "role": membership.role,
+            "requires_two_factor": membership.organization.require_two_factor,
         }
         for membership in memberships
     ]
@@ -130,6 +139,7 @@ def select_organization(request):
             "name": membership.organization.name,
             "slug": membership.organization.slug,
             "role": membership.role,
+            "requires_two_factor": membership.organization.require_two_factor,
         }
     )
 

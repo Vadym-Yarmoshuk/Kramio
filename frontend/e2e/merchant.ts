@@ -1,12 +1,11 @@
 /** Merchant helpers shared by the end-to-end tests. */
 import { type APIRequestContext, type Page, expect } from '@playwright/test';
-import { readTestUser } from './keycloak';
+import { readTestUser, type TestUser } from './keycloak';
 
 /** The public storefront app has its own host; buyers' browser contexts use it as baseURL. */
 export const STOREFRONT_URL = process.env.E2E_STOREFRONT_URL ?? 'http://shop.localhost:8080';
 
-export async function signIn(page: Page) {
-  const user = readTestUser();
+export async function signIn(page: Page, user: TestUser = readTestUser()) {
   await page.goto('/');
   await page.getByRole('link', { name: 'Continue with single sign-on' }).click();
   await page.locator('#username').fill(user.email);

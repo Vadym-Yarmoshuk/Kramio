@@ -13,4 +13,6 @@ export interface CurrentUser {
   is_superuser: boolean;
   is_platform_operator: boolean;
   groups: string[];
+  /** This session's sign-in used two-step verification (plan U2.14). */
+  two_factor: boolean;
 }

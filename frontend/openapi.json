@@ -4710,6 +4710,112 @@
                 }
             }
         },
+        "/api/v1/organizations/security/": {
+            "get": {
+                "operationId": "organizations_security_retrieve",
+                "summary": "The organization's sign-in policy",
+                "tags": [
+                    "organizations"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrganizationSecurity"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "organizations_security_partial_update",
+                "description": "Owners and admins only. Turning the rule on needs a session that used two-step verification. Organization API keys are not affected.",
+                "summary": "Require (or stop requiring) two-step verification for members",
+                "tags": [
+                    "organizations"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedOrganizationSecurityRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedOrganizationSecurityRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedOrganizationSecurityRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrganizationSecurity"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
         "/api/v1/payments/webhooks/{provider_code}/": {
             "post": {
                 "operationId": "payments_webhooks_create",
@@ -12756,6 +12862,10 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "two_factor": {
+                        "type": "boolean",
+                        "description": "This session's sign-in used two-step verification (plan U2.14)."
                     }
                 },
                 "required": [
@@ -12764,7 +12874,8 @@
                     "groups",
                     "id",
                     "is_platform_operator",
-                    "is_superuser"
+                    "is_superuser",
+                    "two_factor"
                 ]
             },
             "Customer": {
@@ -14564,11 +14675,16 @@
                     },
                     "role": {
                         "$ref": "#/components/schemas/MembershipRoleEnum"
+                    },
+                    "requires_two_factor": {
+                        "type": "boolean",
+                        "description": "Members must sign in with two-step verification to use it."
                     }
                 },
                 "required": [
                     "id",
                     "name",
+                    "requires_two_factor",
                     "role",
                     "slug"
                 ]
@@ -14597,6 +14713,24 @@
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "OrganizationSecurity": {
+                "type": "object",
+                "properties": {
+                    "require_two_factor": {
+                        "type": "boolean",
+                        "description": "Members must sign in with an authenticator app, a security key or a passkey."
+                    },
+                    "session_two_factor": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "description": "This session's sign-in used two-step verification."
+                    }
+                },
+                "required": [
+                    "require_two_factor",
+                    "session_two_factor"
                 ]
             },
             "OrganizationStatusEnum": {
@@ -15065,6 +15199,15 @@
                 "properties": {
                     "status": {
                         "$ref": "#/components/schemas/OrderStatusEnum"
+                    }
+                }
+            },
+            "PatchedOrganizationSecurityRequest": {
+                "type": "object",
+                "properties": {
+                    "require_two_factor": {
+                        "type": "boolean",
+                        "description": "Members must sign in with an authenticator app, a security key or a passkey."
                     }
                 }
             },

@@ -28,14 +28,22 @@ from backend.apps.organizations.serializers import (
 )
 from backend.apps.security.ratelimit import rate_limit
 from backend.apps.tenancy.capabilities import Capability
-from backend.apps.tenancy.context import TenantContext, select_organization, tenant_for_organization
+from backend.apps.tenancy.context import (
+    TenantContext,
+    enforce_two_factor,
+    select_organization,
+    tenant_for_organization,
+)
 from backend.apps.tenancy.limits import Resource, enforce_limit
 
 
 def member_manager(request, organization_id) -> TenantContext | None:
     """Tenant for the organization in the URL, if the user may manage its members."""
     tenant = tenant_for_organization(request.user, organization_id)
-    return tenant if tenant and tenant.can(Capability.MANAGE_MEMBERS) else None
+    if tenant is None or not tenant.can(Capability.MANAGE_MEMBERS):
+        return None
+    enforce_two_factor(request, tenant)
+    return tenant
 
 
 @extend_schema(

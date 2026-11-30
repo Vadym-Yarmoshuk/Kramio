@@ -7,10 +7,12 @@ from backend.apps.organizations.api import (
     organizations,
     update_organization_member,
 )
+from backend.apps.organizations.security_api import organization_security
 
 urlpatterns = [
     path("", organizations, name="organization-list-create"),
     path("invitations/accept/", accept_invitation, name="invitation-accept"),
+    path("security/", organization_security, name="organization-security"),
     path(
         "<uuid:organization_id>/members/",
         organization_members,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, api, errorMessage, withQuery } from './client';
+import { ApiError, TWO_FACTOR_REQUIRED_EVENT, api, errorMessage, withQuery } from './client';
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -82,5 +82,29 @@ describe('api', () => {
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 409, message: 'Sold out.', payload: { detail: 'Sold out.' } });
+  });
+
+  it('announces a missing second factor and keeps the code out of the message', async () => {
+    const detail = 'This organization requires two-step verification.';
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(403, { detail, code: 'two_factor_required' })));
+    const listener = vi.fn<() => void>();
+    window.addEventListener(TWO_FACTOR_REQUIRED_EVENT, listener);
+
+    const error = await api('/api/v1/stores/').catch((caught: unknown) => caught);
+
+    window.removeEventListener(TWO_FACTOR_REQUIRED_EVENT, listener);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(error).toMatchObject({ status: 403, message: detail });
+  });
+
+  it('does not announce other 403 errors', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(403, { detail: 'No.' })));
+    const listener = vi.fn<() => void>();
+    window.addEventListener(TWO_FACTOR_REQUIRED_EVENT, listener);
+
+    await api('/api/v1/stores/').catch(() => undefined);
+
+    window.removeEventListener(TWO_FACTOR_REQUIRED_EVENT, listener);
+    expect(listener).not.toHaveBeenCalled();
   });
 });

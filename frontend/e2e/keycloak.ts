@@ -29,10 +29,11 @@ async function adminToken(): Promise<string> {
   return ((await response.json()) as { access_token: string }).access_token;
 }
 
-export async function createTestUser(): Promise<TestUser> {
+/** A panel user with a verified email and a password only. */
+async function createPanelUser(prefix: string): Promise<TestUser> {
   const token = await adminToken();
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const email = `e2e-${suffix}@example.com`;
+  const email = `${prefix}-${suffix}@example.com`;
   const password = `E2e-${suffix}`;
   const response = await fetch(`${KEYCLOAK_URL}/admin/realms/${REALM}/users`, {
     method: 'POST',
@@ -51,11 +52,28 @@ export async function createTestUser(): Promise<TestUser> {
   if (response.status !== 201) throw new Error(`Creating the test user failed: HTTP ${response.status}`);
   const id = response.headers.get('Location')?.split('/').pop();
   if (!id) throw new Error('Keycloak did not return the new user ID.');
+  return { id, email, password };
+}
 
-  const user = { id, email, password };
+/** The shared test user (global setup); other tests read it with readTestUser(). */
+export async function createTestUser(): Promise<TestUser> {
+  const user = await createPanelUser('e2e');
   mkdirSync(STATE_DIR, { recursive: true });
   writeFileSync(STATE_FILE, JSON.stringify(user));
   return user;
+}
+
+/** An extra panel user for one test (for example one that sets up two-step verification). */
+export async function createMerchant(): Promise<TestUser> {
+  return createPanelUser('merchant');
+}
+
+export async function deleteMerchant(id: string): Promise<void> {
+  const token = await adminToken();
+  await fetch(`${KEYCLOAK_URL}/admin/realms/${REALM}/users/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export function readTestUser(): TestUser {
