@@ -807,5 +807,21 @@
       "succeeded": "Delivered",
       "failed": "Failed"
     }
+  },
+  "activity": {
+    "title": "Activity",
+    "intro": "Changes made in the panel and with API keys: who, when, what. Entries are kept for a year.",
+    "searchHint": "Person, key or object",
+    "when": "Date",
+    "who": "Who",
+    "action": "Action",
+    "type": "Type",
+    "object": "Object",
+    "changes": "Changes",
+    "actions": {
+      "created": "Created",
+      "updated": "Changed",
+      "deleted": "Deleted"
+    }
   }
 }

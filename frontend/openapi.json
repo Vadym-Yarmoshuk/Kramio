@@ -6,6 +6,167 @@
         "description": "Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie and the organization selected on the server; storefront endpoints are public."
     },
     "paths": {
+        "/api/v1/activity/": {
+            "get": {
+                "operationId": "activity_retrieve",
+                "summary": "The organization's activity log (owners and admins)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "action",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "created",
+                                "deleted",
+                                "updated"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day (inclusive)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day (inclusive)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "object_id",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "object_type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "For example catalog.product"
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page_size",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Up to 200"
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Actor, object name or ID"
+                    }
+                ],
+                "tags": [
+                    "activity"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedActivityEntryList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
+        "/api/v1/activity/object-types/": {
+            "get": {
+                "operationId": "activity_object_types_list",
+                "summary": "Object types that appear in the activity log",
+                "tags": [
+                    "activity"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
         "/api/v1/categories/": {
             "get": {
                 "operationId": "categories_list",
@@ -10886,6 +11047,87 @@
                 "type": "string",
                 "description": "* `active` - Active\n* `archived` - Archived"
             },
+            "ActivityEntry": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "actor_label": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "actor_type": {
+                        "$ref": "#/components/schemas/ActorTypeEnum"
+                    },
+                    "action": {
+                        "$ref": "#/components/schemas/ActivityEntryActionEnum"
+                    },
+                    "object_type": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "object_id": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "object_repr": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "changes": {},
+                    "request_id": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "method": {
+                        "type": "string",
+                        "maxLength": 10
+                    },
+                    "path": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "action",
+                    "actor_label",
+                    "actor_type",
+                    "changes",
+                    "created_at",
+                    "id",
+                    "method",
+                    "object_id",
+                    "object_repr",
+                    "object_type",
+                    "path",
+                    "request_id"
+                ]
+            },
+            "ActivityEntryActionEnum": {
+                "enum": [
+                    "created",
+                    "updated",
+                    "deleted"
+                ],
+                "type": "string",
+                "description": "* `created` - Created\n* `updated` - Updated\n* `deleted` - Deleted"
+            },
+            "ActorTypeEnum": {
+                "enum": [
+                    "user",
+                    "api_key"
+                ],
+                "type": "string",
+                "description": "* `user` - User\n* `api_key` - API key"
+            },
             "AddressRequest": {
                 "type": "object",
                 "properties": {
@@ -13925,6 +14167,36 @@
                 "required": [
                     "organizations",
                     "selected_organization_id"
+                ]
+            },
+            "PaginatedActivityEntryList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActivityEntry"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "next",
+                    "previous",
+                    "results"
                 ]
             },
             "PaginatedOrderList": {

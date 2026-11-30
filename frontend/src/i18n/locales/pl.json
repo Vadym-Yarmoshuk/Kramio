@@ -819,5 +819,21 @@
       "succeeded": "Dostarczono",
       "failed": "Nieudane"
     }
+  },
+  "activity": {
+    "title": "Aktywność",
+    "intro": "Zmiany z panelu i z kluczy API: kto, kiedy, co. Wpisy są przechowywane przez rok.",
+    "searchHint": "Osoba, klucz albo obiekt",
+    "when": "Data",
+    "who": "Kto",
+    "action": "Akcja",
+    "type": "Typ",
+    "object": "Obiekt",
+    "changes": "Zmiany",
+    "actions": {
+      "created": "Utworzono",
+      "updated": "Zmieniono",
+      "deleted": "Usunięto"
+    }
   }
 }

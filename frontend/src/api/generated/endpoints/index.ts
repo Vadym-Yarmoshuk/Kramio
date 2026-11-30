@@ -1,3 +1,4 @@
+export * from './activity/activity.ts';
 export * from './categories/categories.ts';
 export * from './exchange/exchange.ts';
 export * from './identity/identity.ts';
