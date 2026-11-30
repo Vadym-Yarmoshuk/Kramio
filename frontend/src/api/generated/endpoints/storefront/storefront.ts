@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  AccountDeletion,
   AccountOrder,
   AccountState,
   Cart,
@@ -29,6 +30,7 @@ import type {
   StorefrontProductPage,
   StorefrontProductsListParams,
   StorefrontStore,
+  StorefrontStoresAccountExportRetrieve200,
   StorefrontStoresAccountLogoutCreate200,
   StorefrontStoresImagesRetrieveParams,
   StorefrontStoresPickupPointsListParams
@@ -218,6 +220,55 @@ export const storefrontStoresAccountAddressesDestroy = async (storeId: string,
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountDeleteCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/delete/`
+}
+
+/**
+ * Deletes the account's data here at once (saved addresses in every store, carts;
+ * orders stay with the stores), signs the buyer out, and returns Keycloak's page that
+ * deletes the sign-in account after the buyer confirms.
+ * @summary Delete the buyer account, then confirm deleting the sign-in at Keycloak
+ */
+export const storefrontStoresAccountDeleteCreate = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<AccountDeletion> => {
+
+  return orvalFetch<AccountDeletion>(getStorefrontStoresAccountDeleteCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresAccountExportRetrieveUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/account/export/`
+}
+
+/**
+ * @summary Download the signed-in buyer's data (account, this store's addresses and orders)
+ */
+export const storefrontStoresAccountExportRetrieve = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StorefrontStoresAccountExportRetrieve200> => {
+
+  return orvalFetch<StorefrontStoresAccountExportRetrieve200>(getStorefrontStoresAccountExportRetrieveUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

@@ -50,8 +50,13 @@ def safe_next(value: str, store_id: str) -> str:
     return f"/store/{store_id}/account"
 
 
-def start(session, *, store_id: str, next_path: str, register: bool = False) -> str:
-    """Remember the flow in the session and return the Keycloak URL to send the buyer to."""
+def start(
+    session, *, store_id: str, next_path: str, register: bool = False, delete: bool = False
+) -> str:
+    """Remember the flow in the session and return the Keycloak URL to send the buyer to.
+
+    `delete` asks Keycloak to delete the buyer's sign-in account (application-initiated
+    action `delete_account`: Keycloak asks the buyer to confirm)."""
     state = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=")
@@ -59,19 +64,22 @@ def start(session, *, store_id: str, next_path: str, register: bool = False) -> 
         "state": state,
         "verifier": verifier,
         "next": safe_next(next_path, store_id),
+        "store_id": store_id,
+        "delete": delete,
     }
     endpoint = "registrations" if register else "auth"
-    query = urlencode(
-        {
-            "client_id": settings.BUYER_OIDC_CLIENT_ID,
-            "response_type": "code",
-            "scope": "openid email profile",
-            "redirect_uri": callback_url(),
-            "state": state,
-            "code_challenge": challenge.decode(),
-            "code_challenge_method": "S256",
-        }
-    )
+    params = {
+        "client_id": settings.BUYER_OIDC_CLIENT_ID,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "redirect_uri": callback_url(),
+        "state": state,
+        "code_challenge": challenge.decode(),
+        "code_challenge_method": "S256",
+    }
+    if delete:
+        params["kc_action"] = "delete_account"
+    query = urlencode(params)
     return f"{settings.BUYER_OIDC_ISSUER}/protocol/openid-connect/{endpoint}?{query}"
 
 
@@ -111,6 +119,9 @@ def finish(session, *, code: str, state: str) -> tuple[BuyerAccount, str]:
     Returns (account, the storefront path to go back to)."""
     flow = session.pop(SESSION_FLOW, None)
     if not flow or not state or not secrets.compare_digest(flow["state"], state):
+        raise SignInError("The sign-in expired. Try again.")
+    if flow.get("delete"):
+        # An account deletion never signs anybody in.
         raise SignInError("The sign-in expired. Try again.")
     if not code:
         raise SignInError("The sign-in was cancelled.")
@@ -159,3 +170,20 @@ def sign_out(session, *, store_id: str) -> str:
     if id_token:
         query["id_token_hint"] = id_token
     return f"{settings.BUYER_OIDC_ISSUER}/protocol/openid-connect/logout?{urlencode(query)}"
+
+
+def finish_deletion(session, *, state: str, status: str) -> tuple[str, bool]:
+    """The end of the account deletion at Keycloak: (store ID, whether Keycloak deleted
+    the sign-in account). Raises SignInError for an unknown flow."""
+    flow = session.get(SESSION_FLOW) or {}
+    if not flow.get("delete") or not state or not secrets.compare_digest(flow["state"], state):
+        raise SignInError("The account deletion expired.")
+    session.pop(SESSION_FLOW, None)
+    return flow["store_id"], status == "success"
+
+
+def forget(session) -> None:
+    """Sign the buyer out here only (the account is gone)."""
+    session.pop(SESSION_ID_TOKEN, None)
+    session.pop(SESSION_BUYER, None)
+    session.cycle_key()

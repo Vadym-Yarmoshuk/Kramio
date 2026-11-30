@@ -55,5 +55,27 @@ Production:
    `kramio-storefront`). The realm's public URL comes from `OIDC_ISSUER`.
 
 Buyer accounts are off in production until `BUYER_ACCOUNTS_ENABLED=1`; the storefront then
-shows no sign-in. Data requests (access, deletion) of buyers are handled by the platform:
-the account is in Keycloak and in `BuyerAccount`; orders stay with the stores.
+shows no sign-in.
+
+## The buyer's own data
+
+On the account page, under **Your data** (plan U2.13b):
+
+- **Download my data:** a JSON file with the account and, for the store being viewed,
+  the saved addresses and the orders.
+- **Delete my account:** Kramio deletes the account at once (saved addresses in every
+  store, the saved cart) and signs the buyer out. Orders stay with the stores: they are
+  the stores' records (invoices, returns), and each store can erase them in the panel
+  ([privacy.md](privacy.md)). Then Keycloak asks for the password again and for a
+  confirmation, and deletes the sign-in account (application-initiated action
+  `delete_account`; Kramio needs no Keycloak admin rights for it). If the buyer cancels at
+  Keycloak, the store shows that the sign-in was kept.
+
+This needs, in the buyer realm, the required action **Delete Account** switched on and
+the client role `account` → `delete-account` in the realm's default roles. The realm file
+has both. An existing realm keeps its settings; switch them on once:
+
+```bash
+kcadm.sh update authentication/required-actions/delete_account -r kramio-buyers -s enabled=true
+kcadm.sh add-roles -r kramio-buyers --rname default-roles-kramio-buyers   --cclientid account --rolename delete-account
+```

@@ -146,9 +146,24 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień — **ukończony 30.11.2026** | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
 | U2.11 | **Webhooki wychodzące:** podpisane, z ponawianiem i historią dostarczeń (z Roadmap v2) — **ukończony 30.11.2026** | Zewnętrzne systemy dostają zdarzenia zamówień | Core | M |
 | U2.12 | **Dziennik aktywności organizacji** (kto, co, kiedy zmienił) — **ukończony 30.11.2026** | Audyt i wsparcie | Core | M |
-| U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania — **U2.13a (panel) ukończony 30.11.2026**, U2.13b (konto kupującego) w toku | Obowiązki administratora danych | Core | M |
+| U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania — **ukończony 30.11.2026** (U2.13a panel, U2.13b konto kupującego) | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.13b — dane z konta kupującego (30.11.2026):**
+
+- Strona konta w sklepie: „Pobierz moje dane” (konto, adresy i zamówienia w danym
+  sklepie) i „Usuń moje konto”. Kramio od razu usuwa konto (adresy we wszystkich
+  sklepach, koszyk) i wylogowuje; zamówienia zostają w sklepach. Keycloak prosi o hasło
+  i potwierdzenie, potem usuwa dane logowania (akcja `delete_account` uruchamiana z
+  aplikacji, bez uprawnień administratora w aplikacji).
+- Realm kupujących: włączona akcja „Delete Account” i rola `delete-account` w rolach
+  domyślnych; import sprawdzony na tymczasowym realmie; dla istniejących realmów dwa
+  polecenia `kcadm` w przewodniku. Pro: ten sam plik realmu we wdrożeniu (osobny PR).
+- Testy: 7 w backendzie (zabezpieczenia sprawdzone mutacjami: `state` przepływu
+  usuwania, zakres eksportu do sklepu, wylogowanie po usunięciu, przepływ usuwania nigdy
+  nie loguje), test e2e z prawdziwym Keycloak (logowanie → pobranie danych → usunięcie
+  → ponowne hasło → użytkownik usunięty w realmie).
 
 **Wynik U2.13a — RODO w panelu (30.11.2026):**
 

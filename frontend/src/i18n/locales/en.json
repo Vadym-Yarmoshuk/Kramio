@@ -660,7 +660,16 @@
     "addAddress": "Add an address",
     "savedAddress": "Saved address",
     "newAddress": "A new address",
-    "saveAddress": "Save this address in my account"
+    "saveAddress": "Save this address in my account",
+    "privacy": {
+      "title": "Your data",
+      "download": "Download my data",
+      "delete": "Delete my account",
+      "deleteConfirm": "Delete the account",
+      "deleteWarning": "Your account, saved addresses (in every store) and saved cart are deleted now. Orders stay with the stores, because they need them for invoices and returns. Then the sign-in page asks for your password and to confirm deleting your sign-in too. After that you can come back to the store.",
+      "deleted": "Your account and your sign-in are deleted.",
+      "signInKept": "Your account data is deleted. Your sign-in was not deleted; you can sign in again or delete it later."
+    }
   },
   "attributes": {
     "hint": "Attributes such as size, colour or brand. Shoppers filter by them and pick variants with them.",

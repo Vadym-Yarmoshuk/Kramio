@@ -108,3 +108,12 @@ export async function deleteBuyer(id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+/** Whether the buyer realm still has this user (false after the buyer deleted the account). */
+export async function buyerExists(id: string): Promise<boolean> {
+  const token = await adminToken();
+  const response = await fetch(`${KEYCLOAK_URL}/admin/realms/${BUYER_REALM}/users/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.ok;
+}
