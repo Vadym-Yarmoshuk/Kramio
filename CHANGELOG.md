@@ -67,6 +67,12 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Organization activity log (plan U2.12): every create, change and delete of the
+  organization's data made in the panel or with an API key is recorded automatically,
+  with the author, the changed fields (old → new; secrets masked) and the request ID.
+  Organization → Activity (owners and admins) with filters; `GET /api/v1/activity/`.
+  Entries are written in the same transaction as the change and kept 365 days
+  (`ACTIVITY_RETENTION_DAYS`). Guide: `docs/guides/activity-log.md`.
 - Outgoing webhooks (plan U2.11): owners and admins add endpoints (Organization →
   Webhooks) for order, payment, shipment and invoice events. Each request carries the
   object's current state and an HMAC-SHA256 signature (`Kramio-Signature`, secret shown

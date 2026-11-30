@@ -24,6 +24,7 @@ RESERVED_PREFIXES = frozenset(
         "shipping",
         "exchange",
         "integrations",
+        "activity",
     }
 )
 

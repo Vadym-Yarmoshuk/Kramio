@@ -109,6 +109,8 @@ ENDPOINTS = (
     Endpoint("exchange-history", ("GET",)),
     Endpoint("integration-api-keys", ("GET", "POST")),
     Endpoint("integration-api-key-detail", ("DELETE",), ("key_id",)),
+    Endpoint("activity-list", ("GET",)),
+    Endpoint("activity-object-types", ("GET",)),
     Endpoint("integration-webhook-events", ("GET",)),
     Endpoint("integration-webhooks", ("GET", "POST")),
     Endpoint("integration-webhook-detail", ("PATCH", "DELETE"), ("endpoint_id",)),

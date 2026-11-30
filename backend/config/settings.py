@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "backend.apps.seo.apps.SeoConfig",
     "backend.apps.exchange.apps.ExchangeConfig",
     "backend.apps.integrations.apps.IntegrationsConfig",
+    "backend.apps.activity.apps.ActivityConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -75,6 +76,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Marks panel write requests for the activity log (backend/apps/activity/capture.py).
+    "backend.apps.activity.capture.ActivityMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -359,6 +362,7 @@ CELERY_BEAT_SCHEDULE = {
     "refresh-shipments": {"task": "shipping.refresh_shipments", "schedule": 15 * 60},
     # Outgoing webhooks: attempts that are due, and old deliveries.
     "retry-webhooks": {"task": "integrations.retry_webhooks", "schedule": 60.0},
+    "purge-activity": {"task": "activity.purge", "schedule": 24 * 60 * 60},
     "purge-webhook-deliveries": {
         "task": "integrations.purge_webhook_deliveries",
         "schedule": 24 * 60 * 60,
@@ -412,6 +416,9 @@ WEBHOOKS_ALLOW_HTTP = os.getenv("WEBHOOKS_ALLOW_HTTP", "1" if DEBUG else "0") ==
 WEBHOOKS_ALLOW_PRIVATE = os.getenv("WEBHOOKS_ALLOW_PRIVATE", "1" if DEBUG else "0") == "1"
 WEBHOOK_DISABLE_AFTER_DAYS = 3
 WEBHOOK_DELIVERY_RETENTION_DAYS = 30
+
+# Activity log entries older than this are deleted every night (they hold personal data).
+ACTIVITY_RETENTION_DAYS = int(os.getenv("ACTIVITY_RETENTION_DAYS", "365"))
 # Invitations expire after 7 days, so their tokens are never needed after that.
 OUTBOX_SENSITIVE_RETENTION_DAYS = 8
 

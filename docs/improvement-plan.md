@@ -145,10 +145,30 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.9 | **Lepsze wyszukiwanie:** `pg_trgm` (literówki) i ranking wyników | Klient znajduje produkt mimo błędu w nazwie | Core | S |
 | U2.10 | **API dla integracji:** klucze API organizacji z zakresami uprawnień — **ukończony 30.11.2026** | Sprzedawca łączy sklep z ERP lub hurtownią | Core | M |
 | U2.11 | **Webhooki wychodzące:** podpisane, z ponawianiem i historią dostarczeń (z Roadmap v2) — **ukończony 30.11.2026** | Zewnętrzne systemy dostają zdarzenia zamówień | Core | M |
-| U2.12 | **Dziennik aktywności organizacji** (kto, co, kiedy zmienił) | Audyt i wsparcie | Core | M |
+| U2.12 | **Dziennik aktywności organizacji** (kto, co, kiedy zmienił) — **ukończony 30.11.2026** | Audyt i wsparcie | Core | M |
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.12 — dziennik aktywności (30.11.2026):**
+
+- Decyzje właściciela: po integracjach zaufanie i zgodność (U2.12, potem U2.13); wpisy
+  automatycznie ze zmian w panelu; retencja 365 dni (ustawiana); dostęp dla właściciela
+  i admina.
+- Aplikacja `backend/apps/activity`: `ActivityMiddleware` oznacza żądania zapisu do API
+  panelu, a sygnały modeli zapisują `ActivityEntry` dla każdej zmiany danych organizacji
+  (autor albo klucz API, akcja, obiekt, zmienione pola stara → nowa wartość, ID żądania).
+  Wpis powstaje w tej samej transakcji co zmiana, więc wycofana zmiana nie zostawia wpisu.
+- Sekrety, tokeny, skróty i hasła są maskowane; sklep, webhooki dostawców i zadania w tle
+  nie są zmianami panelu. `QuerySet.update()` nie jest widoczne (opisane w przewodniku).
+- Panel: zakładka „Aktywność” w organizacji z filtrami typu, akcji i wyszukiwaniem.
+  Nocne zadanie usuwa wpisy starsze niż `ACTIVITY_RETENTION_DAYS`.
+- Testy: 11 w backendzie (zabezpieczenia sprawdzone mutacjami: maskowanie, filtr
+  organizacji, dostęp tylko właściciel/admin, tylko zmienione pola, nazwa klucza jako
+  autor, tylko żądania zapisu do panelu), test izolacji z nowymi endpointami, test e2e
+  (zmiana nazwy produktu → wpis w zakładce → filtr typu).
+- Do U2.13: wpisy mogą zawierać dane osobowe klienta; usunięcie danych klienta (RODO)
+  musi objąć też dziennik.
 
 **Wynik U2.11 — webhooki wychodzące (30.11.2026):**
 

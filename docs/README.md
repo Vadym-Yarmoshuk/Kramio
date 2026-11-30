@@ -12,6 +12,7 @@
 | [Theming](guides/theming.md) | White and Black themes, colour roles, styling pages without colours |
 | [Checkout defaults](guides/checkout-defaults.md) | VAT, shipping, payment and consumer-law settings |
 | [Invoices](guides/invoices.md) | Seller settings, automatic and manual invoices, numbering, PDF |
+| [Activity log](guides/activity-log.md) | Who changed what and when: automatic entries, masking, retention |
 | [Webhooks](guides/webhooks.md) | Signed outgoing events: payload, signature check, retries, switching off |
 | [API keys](guides/api-keys.md) | Organization keys for integrations: roles, revoking, what a key cannot reach |
 | [CSV import and export](guides/csv-import-export.md) | Products, stock and orders as CSV; check before import; export history |
