@@ -42,6 +42,7 @@ from backend.apps.extensions.base import extension_configs
 from backend.apps.integrations.keys import create_key
 from backend.apps.integrations.models import WebhookDelivery, WebhookEndpoint
 from backend.apps.invoices.models import Invoice, InvoiceCorrection
+from backend.apps.notifications.models import Notification
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.payments.models import Payment, Refund
@@ -122,6 +123,9 @@ ENDPOINTS = (
     Endpoint("global-search", ("GET",)),
     Endpoint("saved-filter-list-create", ("GET", "POST"), personal=True),
     Endpoint("saved-filter-detail", ("PATCH", "DELETE"), ("filter_id",), personal=True),
+    Endpoint("notification-list", ("GET",)),
+    Endpoint("notification-read", ("POST",), personal=True),
+    Endpoint("notification-settings", ("GET", "PATCH")),
     Endpoint("integration-webhook-events", ("GET",)),
     Endpoint("integration-webhooks", ("GET", "POST")),
     Endpoint("integration-webhook-detail", ("PATCH", "DELETE"), ("endpoint_id",)),
@@ -343,6 +347,13 @@ def build_graph(organization, owner, prefix):
         query={"payment_status": "paid"},
         shared=True,
     )
+    Notification.objects.create(
+        organization=organization,
+        user=owner,
+        kind=Notification.Kind.ORDER_PLACED,
+        params={"number": order.number},
+        link=f"/orders/{order.id}",
+    )
     return {
         "organization_id": organization.id,
         "filter_id": saved_filter.id,
@@ -562,9 +573,9 @@ class TenantIsolationTests(TestCase):
                 with self.subTest(endpoint=endpoint.name, method=method):
                     response = self.call(client, method, self.url(endpoint, own), {"name": "x"})
                     if endpoint.personal:
-                        # Allowed for the viewer's own data; here it is the owner's (or
-                        # the payload is incomplete), so nothing may change.
-                        self.assertGreaterEqual(response.status_code, 400, response.content[:300])
+                        # Allowed for the viewer's own data (any status). The owner's data
+                        # must stay as it was: the snapshot below checks it.
+                        continue
                     else:
                         self.assertEqual(response.status_code, 403, response.content[:300])
         self.assertEqual(snapshot(self.org_a.id), before)

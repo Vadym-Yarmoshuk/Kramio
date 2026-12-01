@@ -43,6 +43,7 @@ EXCLUDED_MODELS = {
     "exchange.transfer",
     "catalog.stockmovement",
     "carts.cart",
+    "notifications.notification",  # reading a notification is not an organization change
 }
 EXCLUDED_PREFIXES = ("/api/v1/storefront/",)
 MAX_TEXT = 200

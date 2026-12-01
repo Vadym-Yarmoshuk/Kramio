@@ -14,6 +14,7 @@ import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
+import NotificationBell from './NotificationBell';
 import { useSession } from '../../session/SessionProvider';
 import useNotifications from '../../hooks/useNotifications/useNotifications';
 
@@ -26,6 +27,7 @@ export default function HeaderControls({ onSearch }: { onSearch?: () => void }) 
 
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      {onSearch && <NotificationBell />}
       {onSearch && (
         <Tooltip title={t('commandPalette.open')}>
           <IconButton onClick={onSearch} aria-label={t('commandPalette.open')}>

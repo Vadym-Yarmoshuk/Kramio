@@ -940,5 +940,25 @@
     "team": "Team",
     "saved": "Filters saved.",
     "delete": "Delete {{name}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "open_one": "Notifications ({{count}} unread)",
+    "open_other": "Notifications ({{count}} unread)",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet.",
+    "tab": "Notifications",
+    "intro": "Members get notifications in the panel (the bell in the header) for the matters of their role: new orders, failed or doubtful payments and refunds for order and payment roles; low stock for warehouse roles; a switched-off webhook endpoint for owners and admins. Notifications are deleted after 90 days.",
+    "threshold": "Low stock threshold",
+    "thresholdHint": "Notify when the available quantity of a variant in a warehouse falls to this number or below. 0 turns it off.",
+    "saved": "Settings saved.",
+    "kinds": {
+      "order.placed": "New order {{number}}: {{total}} {{currency}}",
+      "payment.failed": "Payment failed for order {{number}}",
+      "payment.needs_review": "Order {{number}}: a payment needs your decision",
+      "payment.refunded": "Refund of {{amount}} {{currency}} for order {{number}}",
+      "stock.low": "Low stock: {{product}} ({{sku}}) in {{warehouse}}, {{available}} left",
+      "webhook.disabled": "Webhook endpoint switched off: {{url}}"
+    }
   }
 }

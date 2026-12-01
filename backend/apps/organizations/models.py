@@ -23,6 +23,9 @@ class Organization(models.Model):
     # Plan U2.14: members must sign in with a second factor (OTP app, security key or
     # passkey) to use this organization. API keys are not affected.
     require_two_factor = models.BooleanField(default=False)
+    # Plan U3.16: notify when a variant's available stock in a warehouse falls to this
+    # number or below; 0 turns the notification off.
+    low_stock_threshold = models.PositiveIntegerField(default=5)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

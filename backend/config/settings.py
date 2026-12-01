@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "backend.apps.privacy.apps.PrivacyConfig",
     "backend.apps.emails.apps.EmailsConfig",
     "backend.apps.savedfilters.apps.SavedFiltersConfig",
+    "backend.apps.notifications.apps.NotificationsConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -380,7 +381,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "integrations.purge_webhook_deliveries",
         "schedule": 24 * 60 * 60,
     },
+    "purge-notifications": {"task": "notifications.purge", "schedule": 24 * 60 * 60},
 }
+# Plan U3.16: panel notifications are deleted after this many days.
+NOTIFICATION_RETENTION_DAYS = int(os.getenv("NOTIFICATION_RETENTION_DAYS", "90"))
 
 # Simulated online payment gateway for local development only. Never enable in production.
 CHECKOUT_FAKE_PAYMENTS = os.getenv("CHECKOUT_FAKE_PAYMENTS", "1" if DEBUG else "0") == "1"

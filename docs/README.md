@@ -15,6 +15,7 @@
 | [Privacy (GDPR)](guides/privacy.md) | Export and erase a customer's data; retention periods |
 | [Activity log](guides/activity-log.md) | Who changed what and when: automatic entries, masking, retention |
 | [Webhooks](guides/webhooks.md) | Signed outgoing events: payload, signature check, retries, switching off |
+| [Notifications](guides/notifications.md) | The panel's notification centre: events, recipients by role, low stock |
 | [Lists](guides/lists.md) | Saved filters; bulk actions on products and orders |
 | [Catalog cache](guides/catalog-cache.md) | Public catalog answers in Valkey, versions per organization, ETags |
 | [Search and sorting](guides/search.md) | Typo-tolerant product search, ranking, storefront sorting, the panel's Ctrl+K window |
