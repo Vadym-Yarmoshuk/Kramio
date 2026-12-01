@@ -908,5 +908,28 @@
       "customers": "Customers"
     },
     "noResults": "Nothing found."
+  },
+  "bulk": {
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear",
+    "setStatus": "Set status",
+    "changePrices": "Change prices",
+    "apply": "Apply",
+    "pricesHint_one": "Every active variant of {{count}} product, in the store currency ({{currency}}).",
+    "pricesHint_other": "Every active variant of {{count}} products, in the store currency ({{currency}}).",
+    "priceMode": "Change",
+    "byPercent": "By a percentage",
+    "toAmount": "To one amount",
+    "percent": "Percentage",
+    "percentHint": "10 raises prices by 10%, -10 lowers them by 10%. Prices are rounded to 0.01.",
+    "amount": "New price ({{currency}})",
+    "resultTitle": "Bulk change",
+    "changed_one": "{{count}} changed",
+    "changed_other": "{{count}} changed",
+    "skipped_one": "{{count}} left unchanged",
+    "skipped_other": "{{count}} left unchanged",
+    "notFound_one": "{{count}} not found",
+    "notFound_other": "{{count}} not found"
   }
 }

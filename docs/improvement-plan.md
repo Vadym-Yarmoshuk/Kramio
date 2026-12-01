@@ -150,6 +150,27 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.14a — akcje masowe (01.12.2026):**
+
+- Decyzje właściciela: produkty (status, ceny) i zamówienia (status); każdy element
+  osobno z raportem pominiętych; zapisane filtry w bazie dla użytkownika (U3.14b,
+  osobny PR).
+- Endpointy `POST /api/v1/products/bulk/status/`, `/products/bulk/prices/` (procent od
+  -90 do 1000 z zaokrągleniem do 0,01 albo jedna kwota; wszystkie aktywne warianty
+  w walucie sklepu) i `/orders/bulk/status/` (`change_status` z blokadą wiersza, osobna
+  transakcja na zamówienie). Do 200 ID; przywrócenie z archiwum sprawdza limit planu.
+  Odpowiedź: liczba zmienionych, pominięte z powodem, liczba nieznalezionych (bez ID,
+  aby nic nie wyciekło do innej organizacji, co wykrył test izolacji).
+- Panel: pola wyboru na listach produktów i zamówień, pasek „Zaznaczono N” z akcjami,
+  okno zmiany cen i okno wyniku z powodami.
+- Testy: 11 w backendzie (status, limit planu, inne organizacje, limity i role, procent
+  z zaokrągleniem, ustawienie kwoty, brak ceny lub wariantów, zakresy, zamówienia
+  z niedozwolonym przejściem, zaokrąglanie połówek w górę, zamówienia innej organizacji);
+  test izolacji z ID organizacji B; 5/6 mutacji wykrytych (`set_rollback` po błędzie
+  reguły to zabezpieczenie jak w endpoincie jednego zamówienia: reguły sprawdzają
+  wszystko przed zapisem, więc mutacji nie da się zaobserwować); E2E: aktywacja dwóch
+  produktów i podwyżka cen o 10%.
+
 **Wynik U3.15 — wyszukiwarka globalna Ctrl+K (01.12.2026):**
 
 - Decyzje właściciela: dane (zamówienia, produkty, klienci) i skróty do stron menu; jeden

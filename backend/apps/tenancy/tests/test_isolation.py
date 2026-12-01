@@ -129,6 +129,9 @@ ENDPOINTS = (
     Endpoint("customer-address-list-create", ("GET", "POST"), ("customer_id",)),
     Endpoint("customer-address-detail", ("GET", "PATCH", "DELETE"), ("customer_id", "address_id")),
     Endpoint("order-stats", ("GET",)),
+    Endpoint("order-bulk-status", ("POST",)),
+    Endpoint("product-bulk-status", ("POST",)),
+    Endpoint("product-bulk-prices", ("POST",)),
     Endpoint("order-list-create", ("GET", "POST")),
     Endpoint("order-detail", ("GET", "PATCH"), ("order_id",)),
     Endpoint("order-mark-paid", ("POST",), ("order_id",)),
@@ -438,6 +441,11 @@ class TenantIsolationTests(TestCase):
             "lines": [{"variant_id": str(b["variant_id"]), "quantity": 1}],
             "action": "renew",
             "download_limit": 1,
+            # Bulk actions (plan U3.14) on B's products and orders.
+            "product_ids": [str(b["product_id"])],
+            "order_ids": [str(b["order_id"])],
+            "mode": "set",
+            "value": "1.00",
         }
 
     def foreign_query(self):

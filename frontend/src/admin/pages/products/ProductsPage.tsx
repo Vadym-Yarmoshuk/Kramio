@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import FileUploadIcon from '@mui/icons-material/FileUploadOutlined';
@@ -11,7 +12,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, withQuery } from '../../../api/client';
-import type { Paginated, Product, ProductType } from '../../../api/types';
+import type { BulkResult, Paginated, Product, ProductType } from '../../../api/types';
 import PageContainer from '../../../layout/dashboard/PageContainer';
 import StatusChip from '../../../components/StatusChip';
 import QueryError from '../../../components/QueryError';
@@ -19,6 +20,8 @@ import FormDialog from '../../../components/FormDialog';
 import CsvExportDialog from '../../components/CsvExportDialog';
 import CsvImportDialog from '../../components/CsvImportDialog';
 import { useSession } from '../../../session/SessionProvider';
+import useNotifications from '../../../hooks/useNotifications/useNotifications';
+import { BulkBar, BulkMenu, BulkResultDialog, useBulkSelection } from '../../components/BulkActions';
 import { formatDate } from '../../../utils/format';
 
 function CreateProductDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -76,6 +79,9 @@ export default function ProductsPage() {
   const [creating, setCreating] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
   const [importing, setImporting] = React.useState(false);
+  const [pricing, setPricing] = React.useState(false);
+  const [priceForm, setPriceForm] = React.useState({ mode: 'percent', value: '' });
+  const [bulkResult, setBulkResult] = React.useState<BulkResult | null>(null);
   const queryClient = useQueryClient();
 
   React.useEffect(() => {
@@ -100,6 +106,18 @@ export default function ProductsPage() {
     enabled: !!store,
     placeholderData: keepPreviousData,
   });
+
+  const visibleIds = React.useMemo(() => (productsQuery.data?.results ?? []).map((product) => product.id), [productsQuery.data]);
+  const selection = useBulkSelection(visibleIds);
+  const manage = can('manageCatalog');
+  const notifications = useNotifications();
+  const failed = (error: Error) => notifications.show(error.message, { severity: 'error', autoHideDuration: 6000 });
+  const runBulk = async (url: string, body: object) => {
+    const result = await api<BulkResult>(url, { method: 'POST', body: { product_ids: selection.ids, ...body } });
+    selection.clear();
+    setBulkResult(result);
+    await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'products'] });
+  };
 
   const columns = React.useMemo<GridColDef<Product>[]>(
     () => [
@@ -160,6 +178,16 @@ export default function ProductsPage() {
           sx={{ maxWidth: 320 }}
         />
         <QueryError error={productsQuery.error} onRetry={() => void productsQuery.refetch()} />
+        <BulkBar count={selection.ids.length} onClear={selection.clear}>
+          <BulkMenu
+            label={t('bulk.setStatus')}
+            options={(['active', 'draft', 'archived'] as const).map((value) => ({ value, label: t(`status.product.${value}`) }))}
+            onChoose={(value) => void runBulk('/api/v1/products/bulk/status/', { status: value }).catch(failed)}
+          />
+          <Button size="small" variant="outlined" onClick={() => setPricing(true)}>
+            {t('bulk.changePrices')}
+          </Button>
+        </BulkBar>
         <DataGrid
           rows={productsQuery.data?.results ?? []}
           rowCount={productsQuery.data?.count ?? 0}
@@ -172,11 +200,41 @@ export default function ProductsPage() {
           disableColumnFilter
           disableColumnSorting
           disableRowSelectionOnClick
+          checkboxSelection={manage}
+          keepNonExistentRowsSelected
+          rowSelectionModel={selection.model}
+          onRowSelectionModelChange={selection.setModel}
           onRowClick={({ row }) => void navigate(`/products/${row.id}`)}
           sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
         />
       </Stack>
       <CreateProductDialog open={creating} onClose={() => setCreating(false)} />
+      <FormDialog
+        open={pricing}
+        onClose={() => setPricing(false)}
+        title={t('bulk.changePrices')}
+        submitLabel={t('bulk.apply')}
+        submitDisabled={priceForm.value.trim() === ''}
+        onSubmit={async () => {
+          await runBulk('/api/v1/products/bulk/prices/', { mode: priceForm.mode, value: priceForm.value.trim().replace(',', '.') });
+          setPriceForm({ mode: 'percent', value: '' });
+        }}
+      >
+        <Typography variant="hint">{t('bulk.pricesHint', { count: selection.ids.length, currency: store?.default_currency ?? '' })}</Typography>
+        <TextField select label={t('bulk.priceMode')} value={priceForm.mode} onChange={(event) => setPriceForm({ ...priceForm, mode: event.target.value })}>
+          <MenuItem value="percent">{t('bulk.byPercent')}</MenuItem>
+          <MenuItem value="set">{t('bulk.toAmount')}</MenuItem>
+        </TextField>
+        <TextField
+          label={priceForm.mode === 'percent' ? t('bulk.percent') : t('bulk.amount', { currency: store?.default_currency ?? '' })}
+          value={priceForm.value}
+          onChange={(event) => setPriceForm({ ...priceForm, value: event.target.value })}
+          slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+          helperText={priceForm.mode === 'percent' ? t('bulk.percentHint') : undefined}
+          autoFocus
+        />
+      </FormDialog>
+      <BulkResultDialog result={bulkResult} onClose={() => setBulkResult(null)} />
       <CsvExportDialog
         open={exporting}
         onClose={() => setExporting(false)}

@@ -928,5 +928,38 @@
       "customers": "Klienci"
     },
     "noResults": "Nic nie znaleziono."
+  },
+  "bulk": {
+    "selected_one": "Zaznaczono {{count}}",
+    "selected_few": "Zaznaczono {{count}}",
+    "selected_many": "Zaznaczono {{count}}",
+    "selected_other": "Zaznaczono {{count}}",
+    "clear": "Wyczyść",
+    "setStatus": "Ustaw status",
+    "changePrices": "Zmień ceny",
+    "apply": "Zastosuj",
+    "pricesHint_one": "Wszystkie aktywne warianty {{count}} produktu, w walucie sklepu ({{currency}}).",
+    "pricesHint_few": "Wszystkie aktywne warianty {{count}} produktów, w walucie sklepu ({{currency}}).",
+    "pricesHint_many": "Wszystkie aktywne warianty {{count}} produktów, w walucie sklepu ({{currency}}).",
+    "pricesHint_other": "Wszystkie aktywne warianty {{count}} produktu, w walucie sklepu ({{currency}}).",
+    "priceMode": "Zmiana",
+    "byPercent": "O procent",
+    "toAmount": "Na jedną kwotę",
+    "percent": "Procent",
+    "percentHint": "10 podnosi ceny o 10%, -10 obniża je o 10%. Ceny są zaokrąglane do 0,01.",
+    "amount": "Nowa cena ({{currency}})",
+    "resultTitle": "Zmiana masowa",
+    "changed_one": "Zmieniono {{count}}",
+    "changed_few": "Zmieniono {{count}}",
+    "changed_many": "Zmieniono {{count}}",
+    "changed_other": "Zmieniono {{count}}",
+    "skipped_one": "Bez zmian: {{count}}",
+    "skipped_few": "Bez zmian: {{count}}",
+    "skipped_many": "Bez zmian: {{count}}",
+    "skipped_other": "Bez zmian: {{count}}",
+    "notFound_one": "Nie znaleziono: {{count}}",
+    "notFound_few": "Nie znaleziono: {{count}}",
+    "notFound_many": "Nie znaleziono: {{count}}",
+    "notFound_other": "Nie znaleziono: {{count}}"
   }
 }

@@ -6,6 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  BulkProductPricesRequest,
+  BulkProductStatusRequest,
+  BulkResult,
   DigitalAsset,
   DigitalAssetFileRequest,
   DigitalAssetRemoved,
@@ -329,6 +332,54 @@ export const productsVariantsCreate = async (productId: string,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(productVariantRequest)
+  }
+);}
+
+
+export const getProductsBulkPricesCreateUrl = () => {
+
+
+
+
+  return `/api/v1/products/bulk/prices/`
+}
+
+/**
+ * Every active variant of each product: by a percentage (rounded to 0.01; a variant without a price in the store currency is left out) or to one amount (a missing price is created).
+ * @summary Change the prices of up to 200 products in their store's currency
+ */
+export const productsBulkPricesCreate = async (bulkProductPricesRequest: BulkProductPricesRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<BulkResult> => {
+
+  return orvalFetch<BulkResult>(getProductsBulkPricesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkProductPricesRequest)
+  }
+);}
+
+
+export const getProductsBulkStatusCreateUrl = () => {
+
+
+
+
+  return `/api/v1/products/bulk/status/`
+}
+
+/**
+ * Each product on its own; the answer lists the products left unchanged.
+ * @summary Change the status of up to 200 products
+ */
+export const productsBulkStatusCreate = async (bulkProductStatusRequest: BulkProductStatusRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<BulkResult> => {
+
+  return orvalFetch<BulkResult>(getProductsBulkStatusCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkProductStatusRequest)
   }
 );}
 

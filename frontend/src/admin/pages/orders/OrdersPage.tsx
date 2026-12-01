@@ -6,15 +6,17 @@ import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, withQuery } from '../../../api/client';
-import type { Order, OrderStatus, Paginated, PaymentStatus } from '../../../api/types';
+import type { BulkResult, Order, OrderStatus, Paginated, PaymentStatus } from '../../../api/types';
 import PageContainer from '../../../layout/dashboard/PageContainer';
 import StatusChip from '../../../components/StatusChip';
 import QueryError from '../../../components/QueryError';
 import { useSession } from '../../../session/SessionProvider';
+import useNotifications from '../../../hooks/useNotifications/useNotifications';
+import { BulkBar, BulkMenu, BulkResultDialog, useBulkSelection } from '../../components/BulkActions';
 import { formatDateTime, formatMoney } from '../../../utils/format';
 import CsvExportDialog from '../../components/CsvExportDialog';
 import CreateOrderDialog from './CreateOrderDialog';
@@ -31,6 +33,8 @@ export default function OrdersPage() {
   const [exporting, setExporting] = React.useState(false);
   const [range, setRange] = React.useState({ created_from: '', created_to: '' });
   const [search, setSearch] = React.useState(params.get('search') ?? '');
+  const [bulkResult, setBulkResult] = React.useState<BulkResult | null>(null);
+  const queryClient = useQueryClient();
 
   const pagination: GridPaginationModel = {
     page: Number(params.get('page') ?? 0),
@@ -74,6 +78,16 @@ export default function OrdersPage() {
     enabled: !!store,
     placeholderData: keepPreviousData,
   });
+  const visibleIds = React.useMemo(() => (ordersQuery.data?.results ?? []).map((order) => order.id), [ordersQuery.data]);
+  const selection = useBulkSelection(visibleIds);
+  const notifications = useNotifications();
+  const failed = (error: Error) => notifications.show(error.message, { severity: 'error', autoHideDuration: 6000 });
+  const changeStatus = async (status: string) => {
+    const result = await api<BulkResult>('/api/v1/orders/bulk/status/', { method: 'POST', body: { order_ids: selection.ids, status } });
+    selection.clear();
+    setBulkResult(result);
+    await queryClient.invalidateQueries({ queryKey: ['org', organization?.id, 'orders'] });
+  };
 
   const columns = React.useMemo<GridColDef<Order>[]>(
     () => [
@@ -186,6 +200,13 @@ export default function OrdersPage() {
           </TextField>
         </Stack>
         <QueryError error={ordersQuery.error} onRetry={() => void ordersQuery.refetch()} />
+        <BulkBar count={selection.ids.length} onClear={selection.clear}>
+          <BulkMenu
+            label={t('bulk.setStatus')}
+            options={ORDER_STATUSES.filter((value) => value !== 'draft').map((value) => ({ value, label: t(`status.order.${value}`) }))}
+            onChoose={(value) => void changeStatus(value).catch(failed)}
+          />
+        </BulkBar>
         <DataGrid
           rows={ordersQuery.data?.results ?? []}
           rowCount={ordersQuery.data?.count ?? 0}
@@ -197,11 +218,16 @@ export default function OrdersPage() {
           pageSizeOptions={[10, 25, 50, 100]}
           disableColumnFilter
           disableRowSelectionOnClick
+          checkboxSelection={can('manageOrders')}
+          keepNonExistentRowsSelected
+          rowSelectionModel={selection.model}
+          onRowSelectionModelChange={selection.setModel}
           onRowClick={({ row }) => void navigate(`/orders/${row.id}`)}
           sx={{ [`& .${gridClasses.row}:hover`]: { cursor: 'pointer' } }}
         />
       </Stack>
       <CreateOrderDialog open={creating} onClose={() => setCreating(false)} />
+      <BulkResultDialog result={bulkResult} onClose={() => setBulkResult(null)} />
       <CsvExportDialog
         open={exporting}
         onClose={() => setExporting(false)}

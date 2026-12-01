@@ -67,6 +67,11 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Bulk actions (plan U3.14a): select rows on the product and order lists, then set the
+  product status, change prices (by a percentage or to one amount, in the store
+  currency) or set the order status (normal transition rules). Each item changes on its
+  own; the result lists the unchanged ones with the reason. At most 200 items
+  (`docs/guides/lists.md`).
 - Panel search window (plan U3.15): Ctrl+K (⌘K) or the header button finds pages of the
   menu and up to 5 orders, products and customers of the organization
   (`GET /api/v1/search/`); products use the typo-tolerant search, customer names ignore
