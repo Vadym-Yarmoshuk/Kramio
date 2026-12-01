@@ -9,6 +9,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from backend.apps.catalog.models import Product
+from backend.apps.catalog.search import search_products
 from backend.apps.catalog.serializers import ProductSerializer
 from backend.apps.openapi import errors, paginated
 from backend.apps.stores.models import Store
@@ -30,7 +31,12 @@ class ProductPagination(PageNumberPagination):
     methods=["GET"],
     parameters=[
         OpenApiParameter("store_id", str, description="Limit to one store (UUID)"),
-        OpenApiParameter("search", str, description="Case-insensitive text search"),
+        OpenApiParameter(
+            "search",
+            str,
+            description="Name and description (typos and Polish letters tolerated), slug, "
+            "exact SKU; best matches first",
+        ),
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description="Up to 100"),
     ],
@@ -70,12 +76,11 @@ def products(request):
             queryset = queryset.filter(store_id=store_id)
         search = request.query_params.get("search", "").strip()
         if search:
-            queryset = queryset.filter(
-                Q(name__icontains=search)
-                | Q(slug__icontains=search)
-                | Q(description__icontains=search)
-            )
-        queryset = queryset.order_by("-created_at", "name")
+            queryset = search_products(
+                queryset, search, extra_text=Q(slug__icontains=search)
+            ).order_by("-search_rank", "-created_at", "name")
+        else:
+            queryset = queryset.order_by("-created_at", "name")
         paginator = ProductPagination()
         page = paginator.paginate_queryset(queryset, request)
         serializer = ProductSerializer(page, many=True, context=context)

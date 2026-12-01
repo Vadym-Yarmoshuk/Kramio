@@ -229,6 +229,7 @@ export * from './storefrontOption.ts';
 export * from './storefrontProduct.ts';
 export * from './storefrontProductPage.ts';
 export * from './storefrontProductsListParams.ts';
+export * from './storefrontProductsListSort.ts';
 export * from './storefrontStore.ts';
 export * from './storefrontStoresAccountExportRetrieve200.ts';
 export * from './storefrontStoresAccountLogoutCreate200.ts';

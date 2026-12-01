@@ -65,7 +65,7 @@ class StorefrontSearchTests(TestCase):
         self.assertEqual(self.names(q="blue"), ["Blue mug"])  # not archived, not other store
         self.assertEqual(self.names(q="HERBS"), ["Flower pot"])
         self.assertEqual(self.names(q="pot-1"), ["Flower pot"])
-        self.assertEqual(self.names(q="MUG-B"), [])  # SKU must match exactly
+        self.assertEqual(self.names(q="T-1"), [])  # a part of an SKU is not an SKU match
         self.assertEqual(self.names(q="nothing"), [])
 
     def test_category_filter_includes_subcategories(self):

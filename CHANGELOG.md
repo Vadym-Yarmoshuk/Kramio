@@ -67,6 +67,12 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Product search (plan U2.9): the storefront and the panel product list tolerate typos
+  (`pg_trgm` word similarity) and ignore Polish letters and case (`unaccent`); an exact
+  SKU comes first, then names equal to, starting with and containing the query, then the
+  most similar names. The storefront gets a "Sort by" list: best match, name, price up
+  or down, newest (`sort` in the API). Migration `catalog.0009` creates the two trusted
+  extensions (`docs/guides/search.md`).
 - HTML emails (plan U2.15): every email has an HTML and a plain-text part. Buyer emails
   carry the store's logo, colour and name (also as the sender's name), are written in the
   store's language (Polish for `pl-*`, English otherwise) and end with the seller from the

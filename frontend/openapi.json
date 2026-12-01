@@ -5185,7 +5185,7 @@
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Case-insensitive text search"
+                        "description": "Name and description (typos and Polish letters tolerated), slug, exact SKU; best matches first"
                     },
                     {
                         "in": "query",
@@ -9530,7 +9530,22 @@
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Search in name, description and exact SKU"
+                        "description": "Search in the name and description (typos and Polish letters tolerated) and the exact SKU"
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "newest",
+                                "price_asc",
+                                "price_desc",
+                                "relevance"
+                            ]
+                        },
+                        "description": "relevance (default with q), name (default), price_asc, price_desc, newest"
                     },
                     {
                         "in": "path",
