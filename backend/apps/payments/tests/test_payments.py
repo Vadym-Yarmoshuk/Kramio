@@ -317,7 +317,7 @@ class RefundTests(PaymentTestCase):
 
         events.dispatch_pending(enqueue=deliver_inline)
 
-        self.assertIn(f"Refund for order {order.number}", [m.subject for m in mail.outbox])
+        self.assertIn(f"Zwrot za zamówienie {order.number}", [m.subject for m in mail.outbox])
 
 
 class ExpiryTests(PaymentTestCase):
@@ -357,7 +357,8 @@ class ExpiryTests(PaymentTestCase):
 
         events.dispatch_pending(enqueue=deliver_inline)
 
-        self.assertIn(f"Order {order.number} was cancelled", [m.subject for m in mail.outbox])
+        subjects = [m.subject for m in mail.outbox]
+        self.assertIn(f"Zamówienie {order.number} zostało anulowane", subjects)
 
 
 class ShippingEmailTests(PaymentTestCase):
@@ -372,7 +373,8 @@ class ShippingEmailTests(PaymentTestCase):
 
         events.dispatch_pending(enqueue=deliver_inline)
 
-        self.assertIn(f"Order {order.number} has shipped", [m.subject for m in mail.outbox])
+        subjects = [m.subject for m in mail.outbox]
+        self.assertIn(f"Zamówienie {order.number} zostało wysłane", subjects)
 
 
 class HostedPageProvider(PaymentProvider):

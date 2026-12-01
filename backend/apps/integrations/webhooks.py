@@ -29,11 +29,12 @@ from urllib.parse import urlsplit
 import certifi
 import urllib3
 from django.conf import settings
-from django.core.mail import send_mail
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.utils import timezone
 
+from backend.apps.emails import message as email
+from backend.apps.emails.texts import text
 from backend.apps.integrations.models import WebhookDelivery, WebhookEndpoint
 from backend.apps.organizations.models import Membership
 
@@ -442,17 +443,24 @@ def notify_disabled(endpoint_id) -> None:
     )
     if not recipients:
         return
-    days = settings.WEBHOOK_DISABLE_AFTER_DAYS
-    send_mail(
-        subject="A webhook endpoint was switched off",
-        message=(
-            f"Requests to {endpoint.url} failed for {days} days, so Kramio stopped sending "
-            "webhooks to it. Fix the receiver, then switch the endpoint on again in the panel: "
-            "Organization → Webhooks. Events from the stop are not sent again automatically; "
-            "you can resend failed deliveries from the list."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=recipients,
+    brand = email.platform_brand()
+    lang = brand.language
+    body = text(
+        lang,
+        "webhook_off.body",
+        url=endpoint.url,
+        days=settings.WEBHOOK_DISABLE_AFTER_DAYS,
+        app=brand.name,
+    )
+    email.send(
+        brand,
+        to=recipients,
+        subject=text(lang, "webhook_off.subject"),
+        blocks=[
+            email.Paragraph(body),
+            email.Paragraph(text(lang, "webhook_off.fix")),
+            email.Button(text(lang, "webhook_off.open"), f"{settings.APP_BASE_URL}/organization"),
+        ],
     )
 
 

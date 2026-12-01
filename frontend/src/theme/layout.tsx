@@ -117,3 +117,19 @@ export const FloatingToolbar = styled(Toolbar)(({ theme }) => ({
   boxShadow: tokens(theme).shadows[1],
   padding: '8px 12px',
 }));
+
+/**
+ * A sandboxed frame for an email preview. `scheme` sets the frame's colour scheme, so the
+ * email's own `prefers-color-scheme` styles show its light or dark version.
+ */
+export const EmailFrame = styled('iframe', {
+  shouldForwardProp: (prop) => prop !== 'scheme',
+})<{ scheme: 'light' | 'dark' }>(({ theme, scheme }) => ({
+  display: 'block',
+  width: '100%',
+  height: 720,
+  colorScheme: scheme,
+  border: '1px solid',
+  borderColor: tokens(theme).palette.divider,
+  borderRadius: Number(theme.shape.borderRadius) * 2,
+}));

@@ -1,8 +1,10 @@
 """Invoices react to order events. Every handler is safe to run more than once."""
 
 from django.conf import settings
-from django.core.mail import EmailMessage
 
+from backend.apps.emails import message as email
+from backend.apps.emails.message import Paragraph
+from backend.apps.emails.texts import text
 from backend.apps.events.registry import NOTIFICATIONS_QUEUE, subscribe
 from backend.apps.invoices import pdf
 from backend.apps.invoices.models import Invoice, InvoiceCorrection
@@ -38,18 +40,18 @@ def send_invoice(event):
     )
     if invoice is None:
         return
-    store_name = " ".join(invoice.store.name.split())
-    message = EmailMessage(
-        subject=f"Invoice {invoice.number} – {store_name}",
-        body=(
-            f"Your invoice {invoice.number} for order {invoice.order.number} at {store_name} "
-            "is attached."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[invoice.order.customer.email],
+    brand = email.store_brand(invoice.store)
+    lang, store = brand.language, brand.name
+    body = text(
+        lang, "invoice.body", number=invoice.number, order=invoice.order.number, store=store
     )
-    message.attach(pdf.filename(invoice), pdf.render(invoice), "application/pdf")
-    message.send()
+    email.send(
+        brand,
+        to=[invoice.order.customer.email],
+        subject=text(lang, "invoice.subject", number=invoice.number, store=store),
+        blocks=[Paragraph(body)],
+        attachments=[(pdf.filename(invoice), pdf.render(invoice), "application/pdf")],
+    )
 
 
 @subscribe(
@@ -63,17 +65,23 @@ def send_correction(event):
     )
     if correction is None:
         return
-    store_name = " ".join(correction.store.name.split())
+    brand = email.store_brand(correction.store)
+    lang, store = brand.language, brand.name
     order = correction.invoice.order
-    message = EmailMessage(
-        subject=f"Correction invoice {correction.number} – {store_name}",
-        body=(
-            f"Your refund for order {order.number} at {store_name} corrects invoice "
-            f"{correction.invoice.number}. The correction invoice {correction.number} is "
-            "attached."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[order.customer.email],
+    body = text(
+        lang,
+        "correction.body",
+        order=order.number,
+        store=store,
+        invoice=correction.invoice.number,
+        number=correction.number,
     )
-    message.attach(pdf.filename(correction), pdf.render_correction(correction), "application/pdf")
-    message.send()
+    email.send(
+        brand,
+        to=[order.customer.email],
+        subject=text(lang, "correction.subject", number=correction.number, store=store),
+        blocks=[Paragraph(body)],
+        attachments=[
+            (pdf.filename(correction), pdf.render_correction(correction), "application/pdf")
+        ],
+    )

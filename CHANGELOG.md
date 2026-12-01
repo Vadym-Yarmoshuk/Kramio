@@ -67,6 +67,13 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- HTML emails (plan U2.15): every email has an HTML and a plain-text part. Buyer emails
+  carry the store's logo, colour and name (also as the sender's name), are written in the
+  store's language (Polish for `pl-*`, English otherwise) and end with the seller from the
+  invoice settings. The order confirmation links to the order page. Stores → Settings →
+  Emails previews the order confirmation with a sample order (light and dark). Emails to
+  merchants use `APP_NAME` and `PANEL_EMAIL_LANGUAGE`. Texts live in
+  `backend/apps/emails/texts.py` (`docs/guides/emails.md`).
 - Two-step verification required by the organization (plan U2.14): Organization →
   Security turns the rule on (owners and admins, from a session that used a second step).
   Members who signed in with a password only see a setup page: an authenticator app, a

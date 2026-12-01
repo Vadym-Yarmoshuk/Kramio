@@ -434,7 +434,8 @@
       "shipping": "Metody dostawy",
       "discounts": "Kody rabatowe",
       "invoices": "Faktury",
-      "attributes": "Atrybuty"
+      "attributes": "Atrybuty",
+      "emails": "E-maile"
     }
   },
   "branding": {
@@ -896,5 +897,12 @@
     "ruleNeedsSession": "Aby to włączyć, najpierw zaloguj się z weryfikacją dwuetapową. Wtedy zasada nie zablokuje Ciebie.",
     "ruleOn": "Weryfikacja dwuetapowa jest teraz wymagana.",
     "ruleOff": "Weryfikacja dwuetapowa nie jest już wymagana."
+  },
+  "emailPreview": {
+    "title": "E-mail z potwierdzeniem zamówienia",
+    "intro": "Wiadomość, którą kupujący dostaje po złożeniu zamówienia, z przykładowym zamówieniem. Używa nazwy, koloru, logo i języka sklepu (polski dla ustawień regionalnych pl-*, w innym przypadku angielski), ustawień zamówień i danych sprzedawcy z ustawień faktur. Nic nie zostaje wysłane.",
+    "subject": "Temat",
+    "light": "Jasny",
+    "dark": "Ciemny"
   }
 }
