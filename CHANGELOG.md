@@ -67,6 +67,11 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Catalog cache (plan U2.8): the public product list, product pages, categories and
+  store facts are kept in Valkey (`CATALOG_CACHE_SECONDS`, 300 by default). Any saved or
+  deleted catalog row (also stock and the store) raises the
+  organization's catalog version at once and after the commit, so changes show at once.
+  Answers carry an ETag; `If-None-Match` gets `304` (`docs/guides/catalog-cache.md`).
 - Product search (plan U2.9): the storefront and the panel product list tolerate typos
   (`pg_trgm` word similarity) and ignore Polish letters and case (`unaccent`); an exact
   SKU comes first, then names equal to, starting with and containing the query, then the

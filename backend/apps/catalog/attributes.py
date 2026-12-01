@@ -12,6 +12,7 @@ from collections import defaultdict
 from django.db import transaction
 from django.db.models import QuerySet
 
+from backend.apps.catalog import cache as catalog_cache
 from backend.apps.catalog.models import Attribute, AttributeValue, Product, ProductVariant
 
 MAX_VALUES = 100
@@ -118,6 +119,8 @@ def save_values(attribute: Attribute, values: list[dict]) -> None:
                 AttributeValue.objects.filter(pk=value_id).update(value=text, position=position)
             else:
                 AttributeValue.objects.create(attribute=attribute, value=text, position=position)
+        # Renames and new positions above use `update()`, which sends no signals.
+        catalog_cache.invalidate(attribute.organization_id)
 
 
 def filter_products(store, products: QuerySet, selected: dict[str, list[str]]) -> QuerySet:

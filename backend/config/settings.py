@@ -225,6 +225,10 @@ if REDIS_URL:
 else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
+# Plan U2.8: public catalog answers (products, categories, store) stay in the cache this
+# long at most; any catalog change makes them stale at once (version per organization).
+CATALOG_CACHE_SECONDS = int(os.getenv("CATALOG_CACHE_SECONDS", "300"))
+
 # Reverse proxies in front of Django (Nginx = 1). Rate limits read the client IP from
 # X-Forwarded-For through this many proxies. Use 0 if Django is reachable directly.
 TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
