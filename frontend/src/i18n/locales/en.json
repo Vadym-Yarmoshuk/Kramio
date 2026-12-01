@@ -364,7 +364,15 @@
     "search": "Search products",
     "searchPlaceholder": "Search products",
     "allCategories": "All",
-    "noResults": "No products match your search."
+    "noResults": "No products match your search.",
+    "sort": {
+      "label": "Sort by",
+      "relevance": "Best match",
+      "name": "Name A–Z",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low",
+      "newest": "Newest"
+    }
   },
   "checkout": {
     "steps": {

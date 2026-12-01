@@ -150,6 +150,26 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U2.9 — lepsze wyszukiwanie (01.12.2026):**
+
+- Decyzje właściciela: to samo wyszukiwanie w sklepie i na liście produktów w panelu;
+  w sklepie trafność przy wyszukiwaniu i wybór sortowania.
+- `backend/apps/catalog/search.py`: `unaccent` i `lower` po obu stronach (polskie znaki
+  i wielkość liter bez znaczenia), podobieństwo słów z `pg_trgm` (próg 0,45, od 4 znaków)
+  dla literówek, ranking: dokładne SKU, nazwa równa zapytaniu, zaczynająca się od niego,
+  zawierająca je, potem najbardziej podobne nazwy, na końcu trafienie tylko w opisie.
+  Panel szuka też po fragmencie sluga.
+- Sklep: lista „Sortuj” (najtrafniejsze, nazwa, cena rosnąco i malejąco, najnowsze),
+  parametr `sort` w API (inna wartość: 400); cena to najniższa cena aktywnych wariantów
+  w walucie sklepu, produkty bez ceny na końcu.
+- Migracja `catalog.0009` tworzy rozszerzenia `pg_trgm` i `unaccent` (zaufane od
+  PostgreSQL 13, wystarczą uprawnienia właściciela bazy). Bez indeksu trigramowego:
+  wyszukiwanie działa w obrębie jednego sklepu lub organizacji.
+- Testy: 9 nowych w backendzie (literówki, polskie znaki, ranking, SKU, krótkie
+  zapytania, sortowanie, panel; 5/5 mutacji wykrytych), poprawiony 1 istniejący (fragment
+  SKU); E2E: literówka,
+  „zolta” i sortowanie po cenie w sklepie.
+
 **Wynik U2.15 — e-maile HTML z brandingiem sklepu (01.12.2026):**
 
 - Decyzje właściciela: HTML dla e-maili do kupujących (branding i język sklepu) oraz do

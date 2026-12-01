@@ -7,6 +7,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
 import InputAdornment from '@mui/material/InputAdornment';
+import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -15,7 +16,7 @@ import { useOutletContext, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import QueryError from '../components/QueryError';
 import { HeroBackdrop } from '../theme/layout';
-import { type CatalogFilters, type CatalogProduct, useCatalog, useCategories, useStorefrontStore } from './api';
+import { type CatalogFilters, type CatalogProduct, PRODUCT_SORTS, type ProductSort, useCatalog, useCategories, useStorefrontStore } from './api';
 import { useStoreTitle } from './useStoreTitle';
 import ProductCard from './ProductCard';
 import type { StorefrontOutletContext } from './StorefrontLayout';
@@ -76,6 +77,10 @@ export default function StorefrontHome() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const category = params.get('category') ?? '';
+  const requestedSort = params.get('sort') ?? '';
+  const sort: ProductSort | '' = (PRODUCT_SORTS as readonly string[]).includes(requestedSort) ? (requestedSort as ProductSort) : '';
+  // Shown in the list: relevance only makes sense with a search.
+  const shownSort: ProductSort = sort && !(sort === 'relevance' && !q) ? sort : q ? 'relevance' : 'name';
   const [search, setSearch] = React.useState(q);
   // attr.<code>=<value> in the address: the chosen attribute values (repeat for more).
   const attributes = React.useMemo(() => {
@@ -85,7 +90,7 @@ export default function StorefrontHome() {
     }
     return chosen;
   }, [params]);
-  const filters = React.useMemo(() => ({ q, category, attributes }), [q, category, attributes]);
+  const filters = React.useMemo(() => ({ q, category, sort, attributes }), [q, category, sort, attributes]);
   // Page 1 is shared with the results below (same query); its facets do not depend on the chosen values.
   const facets = useCatalog(storeId, 1, PAGE_SIZE, filters).data?.facets ?? [];
   const toggleValue = (code: string, value: string) =>
@@ -107,7 +112,7 @@ export default function StorefrontHome() {
   const anyChosen = Object.keys(attributes).length > 0;
 
   const setFilter = React.useCallback(
-    (key: 'q' | 'category', value: string) =>
+    (key: 'q' | 'category' | 'sort', value: string) =>
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -142,23 +147,39 @@ export default function StorefrontHome() {
       </HeroBackdrop>
       <Container maxWidth="lg" sx={{ pb: 8 }}>
         <Stack spacing={2} sx={{ mb: 4 }}>
-          <TextField
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('storefront.searchPlaceholder')}
-            size="small"
-            sx={{ maxWidth: 480, width: '100%', alignSelf: 'center' }}
-            slotProps={{
-              htmlInput: { 'aria-label': t('storefront.search'), maxLength: 100 },
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+            <TextField
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t('storefront.searchPlaceholder')}
+              size="small"
+              sx={{ flex: 1 }}
+              slotProps={{
+                htmlInput: { 'aria-label': t('storefront.search'), maxLength: 100 },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchRoundedIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+            <TextField
+              select
+              size="small"
+              label={t('storefront.sort.label')}
+              value={shownSort}
+              onChange={(event) => setFilter('sort', event.target.value === (q ? 'relevance' : 'name') ? '' : event.target.value)}
+              sx={{ minWidth: 200 }}
+            >
+              {PRODUCT_SORTS.filter((option) => option !== 'relevance' || q).map((option) => (
+                <MenuItem key={option} value={option}>
+                  {t(`storefront.sort.${option}`)}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
           {categories.length > 0 && (
             <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
               <Chip label={t('storefront.allCategories')} color={category ? 'default' : 'primary'} onClick={() => setFilter('category', '')} />

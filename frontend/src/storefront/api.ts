@@ -61,9 +61,14 @@ export function useStorefrontStore(storeId: string) {
   });
 }
 
+/** `sort` of the product list (plan U2.9); empty: relevance with a search, else the name. */
+export const PRODUCT_SORTS = ['relevance', 'name', 'price_asc', 'price_desc', 'newest'] as const;
+export type ProductSort = (typeof PRODUCT_SORTS)[number];
+
 export interface CatalogFilters {
   q?: string;
   category?: string;
+  sort?: ProductSort | '';
   /** Chosen attribute values by code (`attr.<code>` in the API). */
   attributes?: Record<string, string[]>;
 }
@@ -72,6 +77,7 @@ function catalogUrl(storeId: string, page: number, pageSize: number, filters: Ca
   const query = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
   if (filters.q) query.set('q', filters.q);
   if (filters.category) query.set('category', filters.category);
+  if (filters.sort) query.set('sort', filters.sort);
   for (const [code, values] of Object.entries(filters.attributes ?? {})) {
     for (const value of values) query.append(`attr.${code}`, value);
   }
@@ -80,7 +86,7 @@ function catalogUrl(storeId: string, page: number, pageSize: number, filters: Ca
 
 export function useCatalog(storeId: string, page: number, pageSize = 12, filters: CatalogFilters = {}) {
   return useQuery({
-    queryKey: ['storefront', storeId, 'catalog', page, pageSize, filters.q ?? '', filters.category ?? '', filters.attributes ?? {}],
+    queryKey: ['storefront', storeId, 'catalog', page, pageSize, filters.q ?? '', filters.category ?? '', filters.sort ?? '', filters.attributes ?? {}],
     queryFn: () => api<CatalogPage>(catalogUrl(storeId, page, pageSize, filters)),
   });
 }

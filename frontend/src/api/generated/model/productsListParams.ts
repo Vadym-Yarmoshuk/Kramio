@@ -10,7 +10,7 @@ export type ProductsListParams = {
   page?: number;
   /** Up to 100 */
   page_size?: number;
-  /** Case-insensitive text search */
+  /** Name and description (typos and Polish letters tolerated), slug, exact SKU; best matches first */
   search?: string;
   /** Limit to one store (UUID) */
   store_id?: string;

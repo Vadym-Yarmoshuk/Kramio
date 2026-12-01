@@ -15,6 +15,7 @@
 | [Privacy (GDPR)](guides/privacy.md) | Export and erase a customer's data; retention periods |
 | [Activity log](guides/activity-log.md) | Who changed what and when: automatic entries, masking, retention |
 | [Webhooks](guides/webhooks.md) | Signed outgoing events: payload, signature check, retries, switching off |
+| [Search and sorting](guides/search.md) | Typo-tolerant product search, ranking, storefront sorting |
 | [Emails](guides/emails.md) | HTML emails with the store's brand and language; preview; texts and layout |
 | [Two-step verification](guides/two-factor.md) | Require an authenticator app, a security key or a passkey from all members |
 | [API keys](guides/api-keys.md) | Organization keys for integrations: roles, revoking, what a key cannot reach |

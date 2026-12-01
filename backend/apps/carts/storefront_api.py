@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.db.models import Prefetch, Q
+from django.db.models import F, Min, OuterRef, Prefetch, Subquery
 from django.http import HttpResponseNotModified, JsonResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
@@ -27,6 +27,7 @@ from backend.apps.catalog.media import (
 )
 from backend.apps.catalog.models import Category, Price, Product, ProductImage, ProductVariant
 from backend.apps.catalog.renditions import pick
+from backend.apps.catalog.search import search_products
 from backend.apps.openapi import errors
 from backend.apps.security.storefront import storefront_api
 from backend.apps.stores.models import Store
@@ -145,13 +146,52 @@ def _category_tree(store):
 
 
 MAX_QUERY_LENGTH = 100
+# `sort` of the product list; without it: relevance when searching, otherwise the name.
+SORTS = ("relevance", "name", "price_asc", "price_desc", "newest")
+
+
+def _ordered(products, store, sort):
+    if sort == "relevance":
+        return products.order_by("-search_rank", "name", "id")
+    if sort == "newest":
+        return products.order_by("-created_at", "id")
+    if sort in ("price_asc", "price_desc"):
+        # The lowest price of the product's active variants in the store currency.
+        lowest = (
+            Price.objects.filter(
+                organization=store.organization,
+                currency=store.default_currency,
+                variant__product=OuterRef("pk"),
+                variant__status=ProductVariant.Status.ACTIVE,
+            )
+            .order_by()
+            .values("variant__product")
+            .annotate(lowest=Min("amount"))
+            .values("lowest")
+        )
+        products = products.annotate(lowest_price=Subquery(lowest))
+        price = F("lowest_price")
+        order = price.asc(nulls_last=True) if sort == "price_asc" else price.desc(nulls_last=True)
+        return products.order_by(order, "name", "id")
+    return products.order_by("name", "id")
 
 
 @extend_schema(
     parameters=[
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description="1–100, default 20"),
-        OpenApiParameter("q", str, description="Search in name, description and exact SKU"),
+        OpenApiParameter(
+            "q",
+            str,
+            description="Search in the name and description (typos and Polish letters "
+            "tolerated) and the exact SKU",
+        ),
+        OpenApiParameter(
+            "sort",
+            str,
+            enum=list(SORTS),
+            description="relevance (default with q), name (default), price_asc, price_desc, newest",
+        ),
         OpenApiParameter("category", str, description="Category slug; subcategories included"),
         OpenApiParameter(
             "attr.<code>",
@@ -177,16 +217,14 @@ def storefront_products(request, store_id):
         return JsonResponse({"detail": "Page and page_size must be integers."}, status=400)
     if page < 1 or not 1 <= page_size <= 100:
         return JsonResponse({"detail": "Invalid page or page_size."}, status=400)
+    sort = request.GET.get("sort", "")
+    if sort and sort not in SORTS:
+        return JsonResponse({"detail": f"sort must be one of: {', '.join(SORTS)}."}, status=400)
 
     products = _storefront_products(store)
     query = request.GET.get("q", "").strip()[:MAX_QUERY_LENGTH]
     if query:
-        matching = Product.objects.filter(
-            Q(name__icontains=query)
-            | Q(description__icontains=query)
-            | Q(variants__sku__iexact=query, variants__status=ProductVariant.Status.ACTIVE)
-        ).values("id")
-        products = products.filter(id__in=matching)
+        products = search_products(products, query)
     category_slug = request.GET.get("category", "").strip()
     if category_slug:
         categories, subtrees = _category_tree(store)
@@ -201,7 +239,9 @@ def storefront_products(request, store_id):
     # attribute filters, so every value shows how many products it would add.
     facets = attribute_facets(store, products)
     products = filter_products(store, products, selected_from_query(request.GET))
-    products = products.order_by("name", "id")
+    if not sort or (sort == "relevance" and not query):
+        sort = "relevance" if query else "name"
+    products = _ordered(products, store, sort)
     count = products.count()
     start = (page - 1) * page_size
     page_products = list(products[start : start + page_size])

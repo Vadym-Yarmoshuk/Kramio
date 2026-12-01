@@ -370,7 +370,15 @@
     "search": "Szukaj produktów",
     "searchPlaceholder": "Szukaj produktów",
     "allCategories": "Wszystkie",
-    "noResults": "Żaden produkt nie pasuje do wyszukiwania."
+    "noResults": "Żaden produkt nie pasuje do wyszukiwania.",
+    "sort": {
+      "label": "Sortuj",
+      "relevance": "Najtrafniejsze",
+      "name": "Nazwa A–Z",
+      "price_asc": "Cena: od najniższej",
+      "price_desc": "Cena: od najwyższej",
+      "newest": "Najnowsze"
+    }
   },
   "checkout": {
     "steps": {

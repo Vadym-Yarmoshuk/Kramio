@@ -5,6 +5,7 @@
  * Multi-tenant SaaS commerce API. Merchant-panel endpoints use the session cookie and the organization selected on the server; storefront endpoints are public.
  * OpenAPI spec version: 1.0.0
  */
+import type { StorefrontProductsListSort } from './storefrontProductsListSort.ts';
 
 export type StorefrontProductsListParams = {
   /** Attribute filter, for example attr.size=1 kg (repeat for more values; values of one attribute: any, different attributes: all) */
@@ -14,6 +15,8 @@ export type StorefrontProductsListParams = {
   page?: number;
   /** 1–100, default 20 */
   page_size?: number;
-  /** Search in name, description and exact SKU */
+  /** Search in the name and description (typos and Polish letters tolerated) and the exact SKU */
   q?: string;
+  /** relevance (default with q), name (default), price_asc, price_desc, newest */
+  sort?: StorefrontProductsListSort;
 };
