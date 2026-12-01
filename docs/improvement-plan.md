@@ -150,6 +150,22 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.15 — wyszukiwarka globalna Ctrl+K (01.12.2026):**
+
+- Decyzje właściciela: dane (zamówienia, produkty, klienci) i skróty do stron menu; jeden
+  nowy endpoint zamiast trzech list.
+- `GET /api/v1/search/?q=` (`backend/apps/search`): po 5 lekkich wyników na typ, zawsze
+  w wybranej organizacji; produkty z wyszukiwaniem U2.9 (bez zarchiwizowanych), zamówienia
+  po początku numeru, e-mailu i nazwisku klienta (wspólna funkcja `order_search`
+  z listą zamówień), klienci po e-mailu, telefonie i imieniu lub nazwisku bez polskich
+  znaków. Kwoty jako tekst.
+- Panel: okno otwierane Ctrl+K / ⌘K lub przyciskiem w nagłówku; strony menu filtrowane
+  w przeglądarce, wyniki z opóźnieniem 200 ms; strzałki, Enter, Esc; `Autocomplete` z MUI
+  (dostępny combobox i lista) z listą wyników w oknie zamiast nad stroną.
+- Testy: 6 w backendzie i wpis w teście izolacji; 5/5 mutacji wykrytych (po dopisaniu
+  sprawdzenia zarchiwizowanych produktów); Vitest dla normalizacji tekstu; E2E: Ctrl+K,
+  produkt z literówką, strona „Magazyn” z klawiatury.
+
 **Wynik U2.8 — cache katalogu (01.12.2026):**
 
 - Decyzje właściciela: unieważnianie sygnałami modeli i `on_commit` zamiast zdarzeń

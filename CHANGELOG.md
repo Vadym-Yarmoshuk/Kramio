@@ -67,6 +67,10 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Panel search window (plan U3.15): Ctrl+K (⌘K) or the header button finds pages of the
+  menu and up to 5 orders, products and customers of the organization
+  (`GET /api/v1/search/`); products use the typo-tolerant search, customer names ignore
+  Polish letters. Keyboard: arrows, Enter, Esc.
 - Catalog cache (plan U2.8): the public product list, product pages, categories and
   store facts are kept in Valkey (`CATALOG_CACHE_SECONDS`, 300 by default). Any saved or
   deleted catalog row (also stock and the store) raises the

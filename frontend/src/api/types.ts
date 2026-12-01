@@ -21,6 +21,7 @@ export type StoreStatus = Api.StoreStatusEnum;
 export type Store = Api.Store;
 export type CheckoutSettings = Api.CheckoutSettings;
 export type EmailPreview = Api.EmailPreview;
+export type SearchResults = Api.SearchResults;
 export type ShippingMethod = Api.ShippingMethod;
 export type DiscountCode = Api.DiscountCode;
 export type DiscountKind = Api.DiscountKindEnum;

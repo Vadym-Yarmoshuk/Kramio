@@ -18,6 +18,7 @@ import { buildNavigation } from '../modules/navigation';
 import { moduleNavigation } from '../modules/registry';
 import type { Permission } from '../session/permissions';
 import { SessionProvider, useSession } from '../session/SessionProvider';
+import CommandPalette from './components/CommandPalette';
 import HeaderControls from './components/HeaderControls';
 import OnboardingPage from './pages/OnboardingPage';
 import TwoFactorRequiredPage from './pages/TwoFactorRequiredPage';
@@ -69,6 +70,20 @@ function AdminShell() {
   const session = useSession();
   const location = useLocation();
   const navigation = useNavigation(session.can, session.user?.is_platform_operator ?? false);
+  const [searching, setSearching] = React.useState(false);
+  const searchable = !!session.organization && !session.twoFactorBlocked;
+
+  // Ctrl+K (⌘K on a Mac) opens the search window from anywhere in the panel.
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (searchable && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearching(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [searchable]);
 
   if (session.loading) {
     return (
@@ -93,11 +108,12 @@ function AdminShell() {
       <DashboardLayout
         navigation={navigation}
         logo={<BrandLogo />}
-        headerActions={<HeaderControls />}
+        headerActions={<HeaderControls onSearch={searchable ? () => setSearching(true) : undefined} />}
       >
         {needsOnboarding ? <OnboardingPage /> : needsTwoFactor ? <TwoFactorRequiredPage /> : undefined}
       </DashboardLayout>
       <DemoNotice />
+      {searchable && <CommandPalette open={searching} onClose={() => setSearching(false)} pages={navigation} />}
     </Box>
   );
 }

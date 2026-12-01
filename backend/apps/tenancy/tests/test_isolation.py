@@ -116,6 +116,7 @@ ENDPOINTS = (
     Endpoint("privacy-customer-export", ("GET",), ("customer_id",)),
     Endpoint("privacy-customer-anonymize", ("POST",), ("customer_id",)),
     Endpoint("activity-object-types", ("GET",)),
+    Endpoint("global-search", ("GET",)),
     Endpoint("integration-webhook-events", ("GET",)),
     Endpoint("integration-webhooks", ("GET", "POST")),
     Endpoint("integration-webhook-detail", ("PATCH", "DELETE"), ("endpoint_id",)),

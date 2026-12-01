@@ -6913,6 +6913,55 @@
                 }
             }
         },
+        "/api/v1/search/": {
+            "get": {
+                "operationId": "search_retrieve",
+                "summary": "Search orders, products and customers of the organization (5 of each)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Text to look for (2–100 characters)"
+                    }
+                ],
+                "tags": [
+                    "search"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchResults"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    }
+                }
+            }
+        },
         "/api/v1/shipping/carriers/": {
             "get": {
                 "operationId": "shipping_carriers_list",
@@ -13160,6 +13209,27 @@
                     "postal_code"
                 ]
             },
+            "CustomerHit": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    }
+                },
+                "required": [
+                    "email",
+                    "id",
+                    "name"
+                ]
+            },
             "CustomerRequest": {
                 "type": "object",
                 "properties": {
@@ -14522,6 +14592,40 @@
                     "customer",
                     "items",
                     "store_id"
+                ]
+            },
+            "OrderHit": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "customer": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/OrderStatusEnum"
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$"
+                    },
+                    "currency": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "currency",
+                    "customer",
+                    "id",
+                    "number",
+                    "status",
+                    "total"
                 ]
             },
             "OrderInvoice": {
@@ -15937,6 +16041,30 @@
                     "vat_rate_percent"
                 ]
             },
+            "ProductHit": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ProductStatusEnum"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "store"
+                ]
+            },
             "ProductImage": {
                 "type": "object",
                 "properties": {
@@ -16726,6 +16854,34 @@
                     "last_name",
                     "line1",
                     "postal_code"
+                ]
+            },
+            "SearchResults": {
+                "type": "object",
+                "properties": {
+                    "orders": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderHit"
+                        }
+                    },
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductHit"
+                        }
+                    },
+                    "customers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CustomerHit"
+                        }
+                    }
+                },
+                "required": [
+                    "customers",
+                    "orders",
+                    "products"
                 ]
             },
             "SelectOrganizationRequest": {

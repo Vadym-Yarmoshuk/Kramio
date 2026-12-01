@@ -33,6 +33,21 @@ from backend.apps.tenancy.permissions import TenantMember, allows
 ORDER_NUMBER = re.compile(r"[0-9a-fA-F]{4,10}")
 
 
+def order_search(search: str) -> Q:
+    """Orders by customer email or name, or by the start of the order number."""
+    condition = (
+        Q(customer__email__icontains=search)
+        | Q(customer__first_name__icontains=search)
+        | Q(customer__last_name__icontains=search)
+    )
+    if ORDER_NUMBER.fullmatch(search):
+        # The order number is the first 10 hex digits of the UUID.
+        digits = search.lower()
+        prefix = digits if len(digits) <= 8 else f"{digits[:8]}-{digits[8:]}"
+        condition |= Q(id__startswith=prefix)
+    return condition
+
+
 class OrderPagination(PageNumberPagination):
     page_size = 25
     page_size_query_param = "page_size"
@@ -247,17 +262,7 @@ def orders(request):
                 queryset = queryset.filter(**{field: value})
         search = params.get("search", "").strip()
         if search:
-            condition = (
-                Q(customer__email__icontains=search)
-                | Q(customer__first_name__icontains=search)
-                | Q(customer__last_name__icontains=search)
-            )
-            if ORDER_NUMBER.fullmatch(search):
-                # The order number is the first 10 hex digits of the UUID.
-                digits = search.lower()
-                prefix = digits if len(digits) <= 8 else f"{digits[:8]}-{digits[8:]}"
-                condition |= Q(id__startswith=prefix)
-            queryset = queryset.filter(condition)
+            queryset = queryset.filter(order_search(search))
         ordering = params.get("ordering", "-created_at")
         if ordering not in {"created_at", "-created_at"}:
             return Response({"ordering": "Use created_at or -created_at."}, status=400)
