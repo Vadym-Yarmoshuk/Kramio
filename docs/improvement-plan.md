@@ -150,6 +150,22 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.14b — zapisane filtry list (01.12.2026):**
+
+- Model `SavedFilter` (organizacja, autor, lista, nazwa, filtry, udostępnienie); nazwa
+  unikalna dla autora i listy (409). Zapisywane są tylko klucze filtrów danej listy
+  (zamówienia: status, status płatności, wyszukiwanie; produkty i klienci:
+  wyszukiwanie), z kontrolą wartości statusów.
+- Każdy członek, także przeglądający, zapisuje własne filtry; właściciel i admin mogą
+  udostępnić filtr zespołowi. Zmienia go tylko autor; właściciel i admin mogą usunąć
+  cudzy udostępniony. Prywatne filtry innych są niewidoczne (404).
+- Test izolacji: nowa flaga `personal` dla danych członka (przeglądający może zapisywać
+  własne filtry, ale nigdy cudzych); filtr w danych obu organizacji.
+- Panel: przycisk „Zapisane filtry” na listach zamówień, produktów i klientów (zastosuj,
+  zapisz bieżące, usuń, oznaczenie „Zespół”).
+- Testy: 8 w backendzie, 6/6 mutacji wykrytych; E2E: zapis filtra statusu zamówień z udostępnieniem,
+  zastosowanie i usunięcie. U3.14 jest ukończony.
+
 **Wynik U3.14a — akcje masowe (01.12.2026):**
 
 - Decyzje właściciela: produkty (status, ceny) i zamówienia (status); każdy element

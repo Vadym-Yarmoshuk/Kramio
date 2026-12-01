@@ -1,9 +1,27 @@
-# Lists: bulk actions
+# Lists: bulk actions and saved filters
+
+## Saved filters
+
+The order, product and customer lists have a **Saved filters** button:
+
+- **Save current filters…** keeps the list's filters under a name: on orders the status,
+  the payment status and the search; on products and customers the search. Paging and
+  other keys are not saved.
+- Click a saved filter to apply it again.
+- Every member, also a viewer, saves their own filters. Others do not see them.
+- Owners and admins can tick **Share with the team**. Every member then sees the filter
+  (marked "Team"). Only its author changes it; owners and admins can also delete it.
+
+API: `GET /api/v1/saved-filters/?list=orders`, `POST` with
+`{"list", "name", "query", "shared"}`, `PATCH` and `DELETE /api/v1/saved-filters/<id>/`.
+A name is unique per member and list (`409` otherwise).
+
+## Bulk actions
 
 The product and order lists of the panel have checkboxes. Select rows (or all rows on
 the page with the header checkbox), then choose an action in the bar above the list.
 
-## Actions
+### Actions
 
 | List | Action | Who |
 |---|---|---|
@@ -18,7 +36,7 @@ the page with the header checkbox), then choose an action in the bar above the l
 - Order status changes follow the normal rules: allowed transitions, payment before
   processing or shipping, stock reservation and deduction.
 
-## Result
+### Result
 
 Each item changes on its own. Items that cannot take the change stay as they are, and
 the result window lists them with the reason (for example "Cannot move an order from
@@ -27,7 +45,7 @@ Every change appears in the activity log.
 
 At most 200 items per action.
 
-## API
+### API
 
 | Endpoint | Body |
 |---|---|

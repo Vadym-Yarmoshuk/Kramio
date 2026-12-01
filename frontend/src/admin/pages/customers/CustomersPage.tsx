@@ -14,6 +14,7 @@ import FormDialog from '../../../components/FormDialog';
 import QueryError from '../../../components/QueryError';
 import { useSession } from '../../../session/SessionProvider';
 import { formatDate } from '../../../utils/format';
+import SavedFilters from '../../components/SavedFilters';
 
 export const emptyCustomer = { email: '', first_name: '', last_name: '', phone: '' };
 
@@ -82,7 +83,10 @@ export default function CustomersPage() {
       }
     >
       <Stack spacing={2} sx={{ flex: 1 }}>
-        <TextField size="small" label={t('common.search')} value={search} onChange={(event) => setSearch(event.target.value)} sx={{ maxWidth: 320 }} />
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+          <TextField size="small" label={t('common.search')} value={search} onChange={(event) => setSearch(event.target.value)} sx={{ maxWidth: 320 }} />
+          <SavedFilters list="customers" current={{ search: debounced }} onApply={(query) => setSearch(query.search ?? '')} />
+        </Stack>
         <QueryError error={customersQuery.error} />
         <DataGrid
           rows={customersQuery.data ?? []}

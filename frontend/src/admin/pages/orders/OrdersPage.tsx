@@ -17,6 +17,7 @@ import QueryError from '../../../components/QueryError';
 import { useSession } from '../../../session/SessionProvider';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { BulkBar, BulkMenu, BulkResultDialog, useBulkSelection } from '../../components/BulkActions';
+import SavedFilters from '../../components/SavedFilters';
 import { formatDateTime, formatMoney } from '../../../utils/format';
 import CsvExportDialog from '../../components/CsvExportDialog';
 import CreateOrderDialog from './CreateOrderDialog';
@@ -198,6 +199,14 @@ export default function OrdersPage() {
               </MenuItem>
             ))}
           </TextField>
+          <SavedFilters
+            list="orders"
+            current={filters}
+            onApply={(query) => {
+              setSearch(query.search ?? '');
+              updateParams({ status: query.status ?? '', payment_status: query.payment_status ?? '', search: query.search ?? '', page: 0 });
+            }}
+          />
         </Stack>
         <QueryError error={ordersQuery.error} onRetry={() => void ordersQuery.refetch()} />
         <BulkBar count={selection.ids.length} onClear={selection.clear}>

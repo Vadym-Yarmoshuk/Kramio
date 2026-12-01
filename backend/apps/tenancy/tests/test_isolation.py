@@ -45,6 +45,7 @@ from backend.apps.invoices.models import Invoice, InvoiceCorrection
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.payments.models import Payment, Refund
+from backend.apps.savedfilters.models import SavedFilter
 from backend.apps.shipping.models import Shipment
 from backend.apps.stores.models import Store
 from backend.apps.tenancy.querysets import TenantQuerySet
@@ -59,6 +60,8 @@ class Endpoint:
     kwargs: tuple[str, ...] = ()
     # The organization comes from the URL instead of the session.
     organization_in_url: bool = False
+    # A member's own data (saved filters): every role writes its own, never others'.
+    personal: bool = False
 
 
 ENDPOINTS = (
@@ -117,6 +120,8 @@ ENDPOINTS = (
     Endpoint("privacy-customer-anonymize", ("POST",), ("customer_id",)),
     Endpoint("activity-object-types", ("GET",)),
     Endpoint("global-search", ("GET",)),
+    Endpoint("saved-filter-list-create", ("GET", "POST"), personal=True),
+    Endpoint("saved-filter-detail", ("PATCH", "DELETE"), ("filter_id",), personal=True),
     Endpoint("integration-webhook-events", ("GET",)),
     Endpoint("integration-webhooks", ("GET", "POST")),
     Endpoint("integration-webhook-detail", ("PATCH", "DELETE"), ("endpoint_id",)),
@@ -330,8 +335,17 @@ def build_graph(organization, owner, prefix):
         payload={},
         status=WebhookDelivery.Status.FAILED,
     )
+    saved_filter = SavedFilter.objects.create(
+        organization=organization,
+        owner=owner,
+        list_name=SavedFilter.List.ORDERS,
+        name=f"{prefix} paid",
+        query={"payment_status": "paid"},
+        shared=True,
+    )
     return {
         "organization_id": organization.id,
+        "filter_id": saved_filter.id,
         "key_id": api_key.id,
         "endpoint_id": webhook.id,
         "webhook_delivery_id": webhook_delivery.id,
@@ -547,7 +561,12 @@ class TenantIsolationTests(TestCase):
                     continue
                 with self.subTest(endpoint=endpoint.name, method=method):
                     response = self.call(client, method, self.url(endpoint, own), {"name": "x"})
-                    self.assertEqual(response.status_code, 403, response.content[:300])
+                    if endpoint.personal:
+                        # Allowed for the viewer's own data; here it is the owner's (or
+                        # the payload is incomplete), so nothing may change.
+                        self.assertGreaterEqual(response.status_code, 400, response.content[:300])
+                    else:
+                        self.assertEqual(response.status_code, 403, response.content[:300])
         self.assertEqual(snapshot(self.org_a.id), before)
 
     def test_without_a_selected_organization_every_session_endpoint_answers_400(self):
