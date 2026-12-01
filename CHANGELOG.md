@@ -67,6 +67,12 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Notification centre (plan U3.16): a bell in the panel header with the member's
+  notifications (new storefront order, failed or doubtful payment, refund, low stock,
+  switched-off webhook endpoint), sent by role, each with its own read state. The new
+  event `stock.low` fires once when available stock falls to the organization's
+  threshold (default 5, Organization → Notifications). Deleted after 90 days
+  (`docs/guides/notifications.md`).
 - Saved list filters (plan U3.14b): every member saves the filters of the order, product
   and customer lists under a name and applies them again; owners and admins can share a
   filter with the team. Only the list's filter keys are kept (`/api/v1/saved-filters/`).

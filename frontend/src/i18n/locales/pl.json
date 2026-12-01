@@ -970,5 +970,27 @@
     "team": "Zespół",
     "saved": "Filtry zapisane.",
     "delete": "Usuń {{name}}"
+  },
+  "notifications": {
+    "title": "Powiadomienia",
+    "open_one": "Powiadomienia (nieprzeczytane: {{count}})",
+    "open_few": "Powiadomienia (nieprzeczytane: {{count}})",
+    "open_many": "Powiadomienia (nieprzeczytane: {{count}})",
+    "open_other": "Powiadomienia (nieprzeczytane: {{count}})",
+    "markAll": "Oznacz wszystkie jako przeczytane",
+    "empty": "Brak powiadomień.",
+    "tab": "Powiadomienia",
+    "intro": "Członkowie dostają powiadomienia w panelu (dzwonek w nagłówku) o sprawach ich roli: nowe zamówienia, nieudane lub wątpliwe płatności i zwroty dla ról obsługi zamówień i płatności; niski stan dla ról magazynowych; wyłączony endpoint webhooków dla właściciela i admina. Powiadomienia są usuwane po 90 dniach.",
+    "threshold": "Próg niskiego stanu",
+    "thresholdHint": "Powiadom, gdy dostępna ilość wariantu w magazynie spadnie do tej liczby lub niżej. 0 wyłącza.",
+    "saved": "Ustawienia zapisane.",
+    "kinds": {
+      "order.placed": "Nowe zamówienie {{number}}: {{total}} {{currency}}",
+      "payment.failed": "Nieudana płatność za zamówienie {{number}}",
+      "payment.needs_review": "Zamówienie {{number}}: płatność wymaga decyzji",
+      "payment.refunded": "Zwrot {{amount}} {{currency}} za zamówienie {{number}}",
+      "stock.low": "Niski stan: {{product}} ({{sku}}) w magazynie {{warehouse}}, zostało {{available}}",
+      "webhook.disabled": "Endpoint webhooków wyłączony: {{url}}"
+    }
   }
 }

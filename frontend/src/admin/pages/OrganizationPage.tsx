@@ -26,6 +26,7 @@ import ActivityPanel from './ActivityPanel';
 import ApiKeysPanel from './ApiKeysPanel';
 import PrivacyPanel from './PrivacyPanel';
 import SecurityPanel from './SecurityPanel';
+import NotificationSettingsPanel from './NotificationSettingsPanel';
 import WebhooksPanel from './WebhooksPanel';
 import TransferHistory from './TransferHistory';
 
@@ -173,6 +174,7 @@ export default function OrganizationPage() {
               <Tab label={t('activity.title')} />
               <Tab label={t('privacy.title')} />
               <Tab label={t('twoFactor.tab')} />
+              <Tab label={t('notifications.tab')} />
             </Tabs>
             <QueryError error={membersQuery.error ?? invitationsQuery.error} />
             {tab === 0 && <DataGrid autoHeight rows={membersQuery.data ?? []} columns={memberColumns} loading={membersQuery.isFetching} disableRowSelectionOnClick />}
@@ -183,6 +185,7 @@ export default function OrganizationPage() {
             {tab === 5 && <ActivityPanel />}
             {tab === 6 && <PrivacyPanel />}
             {tab === 7 && <SecurityPanel />}
+            {tab === 8 && <NotificationSettingsPanel />}
           </>
         )}
       </Stack>

@@ -150,6 +150,23 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.16 — centrum powiadomień (01.12.2026):**
+
+- Decyzje właściciela: zestaw podstawowy (nowe zamówienie ze sklepu, nieudana płatność,
+  płatność do decyzji, zwrot, niski stan, wyłączony endpoint webhooków); odbiorcy według
+  roli; próg niskiego stanu w organizacji, domyślnie 5 (0 wyłącza).
+- Aplikacja `backend/apps/notifications`: wiersz na odbiorcę z własnym stanem
+  „przeczytane”, bez kluczy API i zawieszonych członków; powtórzone zdarzenie nic nie
+  dodaje (unikalne `event_id` i użytkownik). Nowe zdarzenie `stock.low` z sygnałów
+  modelu stanu: raz przy spadku do progu, ponownie dopiero po wzroście ponad próg.
+  Usuwanie po 90 dniach (`notifications.purge`); poza dziennikiem aktywności.
+- Panel: dzwonek z licznikiem w nagłówku (odświeżanie co minutę), lista z linkami do
+  zamówienia, magazynu lub organizacji, „Oznacz wszystkie jako przeczytane”;
+  Organizacja → Powiadomienia: próg niskiego stanu.
+- Testy: 9 w backendzie (6/6 mutacji wykrytych) i wpisy w teście izolacji (oznaczanie jako przeczytane to dane
+  członka); E2E: korekta stanu do 3 sztuk → powiadomienie od workera → przejście do
+  magazynu i licznik 0.
+
 **Wynik U3.14b — zapisane filtry list (01.12.2026):**
 
 - Model `SavedFilter` (organizacja, autor, lista, nazwa, filtry, udostępnienie); nazwa

@@ -443,6 +443,17 @@ def notify_disabled(endpoint_id) -> None:
     )
     if not recipients:
         return
+    from backend.apps.notifications.models import Notification
+    from backend.apps.notifications.services import notify
+    from backend.apps.tenancy.capabilities import Capability
+
+    notify(
+        endpoint.organization_id,
+        Notification.Kind.WEBHOOK_DISABLED,
+        capabilities=(Capability.MANAGE_MEMBERS,),
+        params={"url": endpoint.url},
+        link="/organization",
+    )
     brand = email.platform_brand()
     lang = brand.language
     body = text(

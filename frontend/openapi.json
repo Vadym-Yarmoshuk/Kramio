@@ -2089,6 +2089,198 @@
                 }
             }
         },
+        "/api/v1/notifications/": {
+            "get": {
+                "operationId": "notifications_retrieve",
+                "summary": "My latest 20 notifications in this organization and the unread count",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "unread",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "Only unread notifications"
+                    }
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/notifications/read/": {
+            "post": {
+                "operationId": "notifications_read_create",
+                "summary": "Mark my notifications as read (some or all)",
+                "tags": [
+                    "notifications"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MarkReadRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MarkReadRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MarkReadRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MarkReadResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    }
+                }
+            }
+        },
+        "/api/v1/notifications/settings/": {
+            "get": {
+                "operationId": "notifications_settings_retrieve",
+                "summary": "The organization's notification settings",
+                "tags": [
+                    "notifications"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "notifications_settings_partial_update",
+                "summary": "Change the low stock threshold (owners and admins)",
+                "tags": [
+                    "notifications"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedNotificationSettingsRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedNotificationSettingsRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedNotificationSettingsRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/": {
             "get": {
                 "operationId": "orders_list",
@@ -14821,6 +15013,31 @@
                     }
                 }
             },
+            "MarkReadRequest": {
+                "type": "object",
+                "properties": {
+                    "ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Notifications to mark as read; without it, all of them.",
+                        "maxItems": 200
+                    }
+                }
+            },
+            "MarkReadResult": {
+                "type": "object",
+                "properties": {
+                    "unread": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "unread"
+                ]
+            },
             "Member": {
                 "type": "object",
                 "properties": {
@@ -14894,6 +15111,85 @@
                 ],
                 "type": "string",
                 "description": "* `percent` - Change by a percentage\n* `set` - Set an amount"
+            },
+            "Notification": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/NotificationKindEnum"
+                    },
+                    "params": {},
+                    "link": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "read": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "kind",
+                    "link",
+                    "params",
+                    "read"
+                ]
+            },
+            "NotificationKindEnum": {
+                "enum": [
+                    "order.placed",
+                    "payment.failed",
+                    "payment.needs_review",
+                    "payment.refunded",
+                    "stock.low",
+                    "webhook.disabled"
+                ],
+                "type": "string",
+                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `webhook.disabled` - Webhook endpoint switched off"
+            },
+            "NotificationPage": {
+                "type": "object",
+                "properties": {
+                    "unread": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Notification"
+                        }
+                    }
+                },
+                "required": [
+                    "results",
+                    "unread"
+                ]
+            },
+            "NotificationSettings": {
+                "type": "object",
+                "properties": {
+                    "low_stock_threshold": {
+                        "type": "integer",
+                        "maximum": 100000,
+                        "minimum": 0,
+                        "description": "Notify when available stock falls to this number or below; 0: never."
+                    }
+                },
+                "required": [
+                    "low_stock_threshold"
+                ]
             },
             "NullEnum": {
                 "enum": [
@@ -15987,6 +16283,17 @@
                     },
                     "status": {
                         "$ref": "#/components/schemas/ManageableMemberStatusEnum"
+                    }
+                }
+            },
+            "PatchedNotificationSettingsRequest": {
+                "type": "object",
+                "properties": {
+                    "low_stock_threshold": {
+                        "type": "integer",
+                        "maximum": 100000,
+                        "minimum": 0,
+                        "description": "Notify when available stock falls to this number or below; 0: never."
                     }
                 }
             },
