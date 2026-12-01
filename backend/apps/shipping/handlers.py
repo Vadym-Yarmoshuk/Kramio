@@ -1,8 +1,8 @@
 """Shipping emails. Every handler is safe to run more than once."""
 
-from django.conf import settings
-from django.core.mail import send_mail
-
+from backend.apps.emails import message as email
+from backend.apps.emails.message import Paragraph
+from backend.apps.emails.texts import text
 from backend.apps.events.registry import NOTIFICATIONS_QUEUE, subscribe
 from backend.apps.orders.models import Order
 from backend.apps.shipping.models import Shipment
@@ -23,14 +23,17 @@ def send_parcel_ready(event):
     order = shipment.order
     point = shipment.pickup_point or order.pickup_point
     where = ", ".join([point.get("name", ""), *point.get("address", [])]) if point else ""
-    store_name = " ".join(order.store.name.split())
-    send_mail(
-        subject=f"Order {order.number} is ready for pickup",
-        message=(
-            f"Your parcel from {store_name} (order {order.number}) is waiting for you"
-            + (f" at {where}" if where else "")
-            + ". The carrier sends the pickup code to your phone or email."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[order.customer.email],
+    brand = email.store_brand(order.store)
+    lang = brand.language
+    values = {"store": brand.name, "number": order.number}
+    body = (
+        text(lang, "pickup_ready.body_at", place=where, **values)
+        if where
+        else text(lang, "pickup_ready.body", **values)
+    )
+    email.send(
+        brand,
+        to=[order.customer.email],
+        subject=text(lang, "pickup_ready.subject", number=order.number),
+        blocks=[Paragraph(body), Paragraph(text(lang, "pickup_ready.code"))],
     )

@@ -247,7 +247,7 @@ class CheckoutDiscountTests(DiscountTestCase):
         self.assertEqual(event.payload["discount_total"], "10.00")
 
         events.dispatch_pending(enqueue=deliver_inline)
-        self.assertIn("- Discount (TEN): -10.00 PLN", mail.outbox[0].body)
+        self.assertIn("- Rabat (TEN): -10,00 PLN", mail.outbox[0].body)
 
     def test_order_with_a_bad_code_is_refused_without_side_effects(self):
         self.add()

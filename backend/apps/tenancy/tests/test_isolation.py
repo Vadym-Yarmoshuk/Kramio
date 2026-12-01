@@ -68,6 +68,7 @@ ENDPOINTS = (
     Endpoint("organization-security", ("GET", "PATCH")),
     Endpoint("store-list-create", ("GET", "POST")),
     Endpoint("store-detail", ("GET", "PATCH"), ("store_id",)),
+    Endpoint("store-email-preview", ("GET",), ("store_id",)),
     Endpoint("store-logo", ("POST", "DELETE"), ("store_id",)),
     Endpoint("store-checkout-settings", ("GET", "PATCH"), ("store_id",)),
     Endpoint("store-shipping-methods", ("GET", "POST"), ("store_id",)),

@@ -182,11 +182,11 @@ class GrantTests(DigitalTestCase):
         self.assertIsNone(audio.download_limit)
         self.assertIsNone(audio.expires_at)
 
-        ready = [m for m in mail.outbox if m.subject.startswith("Your downloads")]
+        ready = [m for m in mail.outbox if m.subject.startswith("Pliki do pobrania")]
         self.assertEqual(len(ready), 1)
         self.assertIn(f"/order/{order.id}#token={token}", ready[0].body)
-        paid = next(m for m in mail.outbox if m.subject.startswith("Payment received"))
-        self.assertNotIn("ships", paid.body)  # nothing to ship in a digital-only order
+        paid = next(m for m in mail.outbox if m.subject.startswith("Otrzymaliśmy płatność"))
+        self.assertNotIn("paczk", paid.body)  # nothing to ship in a digital-only order
 
     def test_granting_again_creates_nothing_and_sends_no_second_email(self):
         order, _ = self.paid_order()

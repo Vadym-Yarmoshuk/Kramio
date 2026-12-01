@@ -150,6 +150,28 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U2.15 — e-maile HTML z brandingiem sklepu (01.12.2026):**
+
+- Decyzje właściciela: HTML dla e-maili do kupujących (branding i język sklepu) oraz do
+  sprzedawców (branding produktu, `PANEL_EMAIL_LANGUAGE`, domyślnie angielski); teksty
+  PL/EN w słowniku w Pythonie, jak etykiety faktur; stopka z danymi sprzedawcy
+  z ustawień faktur i podgląd w panelu.
+- Aplikacja `backend/apps/emails`: bloki treści (akapit, uwaga, pozycje, dane, przycisk),
+  z których powstaje część HTML (tabele i style inline, tryb ciemny przez
+  `prefers-color-scheme`) i część tekstowa. Nadawca ma nazwę sklepu, przycisk ma kolor
+  sklepu i tekst o większym kontraście (czarny lub biały). Kwoty i daty w formacie języka.
+- 11 e-maili przeniesionych do nowego układu (9 do kupujących, 2 do sprzedawców);
+  potwierdzenie zamówienia ma teraz przycisk do strony zamówienia.
+- Ustawienia sklepu → E-maile: podgląd potwierdzenia z przykładowym zamówieniem (waluta,
+  stawka VAT, dane przelewu, okres zwrotu i sprzedawca sklepu), w wersji jasnej
+  i ciemnej, w ramce `sandbox`.
+- Bezpieczeństwo: szablon zawsze escapuje wartości, przyciski tylko do `http(s)`, kolor
+  tylko `#RRGGBB`.
+- Testy: 15 nowych w backendzie (te same klucze i parametry w obu językach, escapowanie,
+  nadawca, kontrast, linki, załączniki, podgląd); istniejące testy e-maili sprawdzają
+  teraz polskie teksty (sklepy testowe mają `pl-PL`). Teksty o prawie odstąpienia
+  i produktach cyfrowych wymagają sprawdzenia przez prawnika.
+
 **Wynik U2.14 — weryfikacja dwuetapowa wymagana przez organizację (30.11.2026):**
 
 - Decyzje właściciela: aplikacja OTP oraz klucz bezpieczeństwa lub passkey (WebAuthn);

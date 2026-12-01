@@ -1,11 +1,13 @@
 """Digital delivery reacts to order events. Every handler is safe to run more than once."""
 
 from django.conf import settings
-from django.core.mail import send_mail
 
 from backend.apps.checkout.services import order_page_url
 from backend.apps.digital.models import DigitalDelivery
 from backend.apps.digital.services import grant_for_order, revoke_for_order
+from backend.apps.emails import message as email
+from backend.apps.emails.message import Button, Lines, Note, Paragraph
+from backend.apps.emails.texts import day, text
 from backend.apps.events.registry import NOTIFICATIONS_QUEUE, subscribe
 from backend.apps.orders.models import Order
 
@@ -54,31 +56,26 @@ def send_downloads_ready(event):
         .select_related("asset")
         .order_by("created_at")
     )
-    lines = []
+    brand = email.store_brand(order.store)
+    lang = brand.language
+    rows = []
     for delivery in deliveries:
         limits = []
         if delivery.download_limit is not None:
-            limits.append(f"{delivery.download_limit} downloads")
+            limits.append(text(lang, "downloads.limit", count=delivery.download_limit))
         if delivery.expires_at is not None:
-            limits.append(f"until {delivery.expires_at:%Y-%m-%d}")
-        suffix = f" ({', '.join(limits)})" if limits else ""
-        lines.append(f"- {delivery.asset.name}{suffix}")
-    if not lines:
+            limits.append(text(lang, "downloads.until", date=day(delivery.expires_at, lang)))
+        rows.append((delivery.asset.name, ", ".join(limits)))
+    if not rows:
         return
-    send_mail(
-        subject=f"Your downloads for order {order.number}",
-        message="\n".join(
-            [
-                f"Your files from {' '.join(order.store.name.split())} are ready:",
-                "",
-                *lines,
-                "",
-                "Download them from your order page:",
-                order_page_url(order),
-                "",
-                "Keep this link private: anyone with it can see the order and its downloads.",
-            ]
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[order.customer.email],
+    email.send(
+        brand,
+        to=[order.customer.email],
+        subject=text(lang, "downloads.subject", number=order.number),
+        blocks=[
+            Paragraph(text(lang, "downloads.intro", store=brand.name)),
+            Lines(rows),
+            Button(text(lang, "downloads.open"), order_page_url(order)),
+            Note(text(lang, "downloads.private")),
+        ],
     )

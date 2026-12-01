@@ -10730,6 +10730,67 @@
                 }
             }
         },
+        "/api/v1/stores/{store_id}/email-preview/": {
+            "get": {
+                "operationId": "stores_email_preview_retrieve",
+                "description": "Uses the store's name, colour, logo, language, checkout settings and the seller from the invoice settings. Nothing is sent.",
+                "summary": "Preview the order confirmation email with a sample order",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmailPreview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/stores/{store_id}/invoice-settings/": {
             "get": {
                 "operationId": "stores_invoice_settings_retrieve",
@@ -13718,6 +13779,27 @@
                 ],
                 "type": "string",
                 "description": "* `expired` - expired\n* `limit_reached` - limit_reached\n* `not_paid` - not_paid\n* `revoked` - revoked"
+            },
+            "EmailPreview": {
+                "type": "object",
+                "properties": {
+                    "subject": {
+                        "type": "string"
+                    },
+                    "html": {
+                        "type": "string",
+                        "description": "The HTML part; show it in a sandboxed frame."
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "The plain-text part."
+                    }
+                },
+                "required": [
+                    "html",
+                    "subject",
+                    "text"
+                ]
             },
             "Error": {
                 "type": "object",

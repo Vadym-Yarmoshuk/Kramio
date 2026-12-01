@@ -11,6 +11,7 @@ import type {
   CheckoutSettings,
   DiscountCode,
   DiscountCodeRequest,
+  EmailPreview,
   InvoiceSettings,
   PatchedAttributeRequest,
   PatchedCheckoutSettingsRequest,
@@ -377,6 +378,30 @@ export const storesDiscountCodesDestroy = async (storeId: string,
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getStoresEmailPreviewRetrieveUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/email-preview/`
+}
+
+/**
+ * Uses the store's name, colour, logo, language, checkout settings and the seller from the invoice settings. Nothing is sent.
+ * @summary Preview the order confirmation email with a sample order
+ */
+export const storesEmailPreviewRetrieve = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<EmailPreview> => {
+
+  return orvalFetch<EmailPreview>(getStoresEmailPreviewRetrieveUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

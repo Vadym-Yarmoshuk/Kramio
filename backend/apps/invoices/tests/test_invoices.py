@@ -124,7 +124,7 @@ class AutomaticInvoiceTests(InvoiceTestCase):
         self.assertEqual(invoice.buyer["name"], "Nowak i Syn")
         self.assertEqual(invoice.buyer["tax_id"], "1234563218")
         self.assertEqual(invoice.seller["tax_id"], "5260250274")
-        message = next(m for m in mail.outbox if m.subject.startswith("Invoice"))
+        message = next(m for m in mail.outbox if m.subject.startswith("Faktura FV"))
         self.assertEqual(message.to, ["anna@example.com"])
         name, content, mimetype = message.attachments[0]
         self.assertEqual(
@@ -368,7 +368,7 @@ class CorrectionTests(InvoiceTestCase):
             vat_included(Decimal("77.19"), Decimal("23")) - Decimal("21.88"),
         )
         self.assertEqual(correction.total_net + correction.total_vat, correction.total_gross)
-        message = next(m for m in mail.outbox if m.subject.startswith("Correction invoice"))
+        message = next(m for m in mail.outbox if m.subject.startswith("Faktura korygująca"))
         self.assertEqual(message.to, ["anna@example.com"])
         name, content, _ = message.attachments[0]
         self.assertEqual(name, correction.number.replace("/", "-") + ".pdf")

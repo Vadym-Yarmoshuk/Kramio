@@ -172,11 +172,11 @@ class ShipmentTests(ShippingTestCase):
 
         self.deliver()
         subjects = [message.subject for message in mail.outbox]
-        self.assertIn(f"Order {order.number} has shipped", subjects)
-        self.assertIn(f"Order {order.number} is ready for pickup", subjects)
-        shipped = next(m for m in mail.outbox if m.subject.endswith("has shipped"))
+        self.assertIn(f"Zamówienie {order.number} zostało wysłane", subjects)
+        self.assertIn(f"Zamówienie {order.number} czeka na odbiór", subjects)
+        shipped = next(m for m in mail.outbox if m.subject.endswith("zostało wysłane"))
         self.assertIn(response.data["tracking_number"], shipped.body)
-        ready = next(m for m in mail.outbox if m.subject.endswith("ready for pickup"))
+        ready = next(m for m in mail.outbox if m.subject.endswith("czeka na odbiór"))
         self.assertIn("ul. Marszałkowska 10", ready.body)
 
     def test_only_processing_or_shipped_orders_get_shipments(self):

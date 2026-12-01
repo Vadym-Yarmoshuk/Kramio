@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "backend.apps.integrations.apps.IntegrationsConfig",
     "backend.apps.activity.apps.ActivityConfig",
     "backend.apps.privacy.apps.PrivacyConfig",
+    "backend.apps.emails.apps.EmailsConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -336,6 +337,10 @@ MAILERS = {
     }
 }
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Kramio <no-reply@localhost>")
+# Plan U2.15: the product name in emails to merchants (invitations, alerts) and their
+# language ("en" or "pl"). Buyer emails use the store's name, colour, logo and locale.
+APP_NAME = os.getenv("APP_NAME", "Kramio")
+PANEL_EMAIL_LANGUAGE = os.getenv("PANEL_EMAIL_LANGUAGE", "en")
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "amqp://guest:guest@localhost:5672//")
 # Wait for RabbitMQ to confirm each published message, so a lost publish is detected.

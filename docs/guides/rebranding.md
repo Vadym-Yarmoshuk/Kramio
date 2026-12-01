@@ -7,14 +7,14 @@ identifiers**, which only matter inside your deployment.
 
 | What | Where |
 |---|---|
-| Name in the panel, sign-in page and emails | `VITE_APP_NAME` and `DEFAULT_FROM_EMAIL` in `.env` (production: `.env.prod`) |
+| Name in the panel, sign-in page and emails | `VITE_APP_NAME` and `DEFAULT_FROM_EMAIL` in `.env` (production: `.env.prod`); Compose passes `VITE_APP_NAME` to the worker as `APP_NAME` for emails to merchants |
 | Browser tab title | `frontend/index.html` |
 | Logo | `BrandMark` in `frontend/src/brand.tsx` (an inline SVG; replace it with yours) |
 | Colours | `frontend/src/theme/tokens.ts` (scales) and `colorSchemes.ts` (White and Black themes); see [theming](theming.md) |
 | Fonts | `typography` in `frontend/src/theme/primitives.ts` (Inter is bundled from `@fontsource/inter` in `src/main.tsx`) |
 | Texts | `frontend/src/i18n/locales/en.json`, `pl.json` (add languages there and in `src/i18n/index.ts`) |
 | Login page title | `displayName` in the Keycloak realm file (first import), or Realm settings in the Keycloak admin console |
-| Email texts | `backend/apps/*/handlers.py` |
+| Email texts and layout | `backend/apps/emails/texts.py` (English and Polish) and `templates/emails/message.html`; see [emails](emails.md) |
 
 Each **store** has its own name, logo, colour and tagline, set by merchants in the panel
 (Stores → Settings → Branding). Those do not need code changes.

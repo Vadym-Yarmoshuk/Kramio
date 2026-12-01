@@ -428,7 +428,8 @@
       "shipping": "Delivery methods",
       "discounts": "Discount codes",
       "invoices": "Invoices",
-      "attributes": "Attributes"
+      "attributes": "Attributes",
+      "emails": "Emails"
     }
   },
   "branding": {
@@ -876,5 +877,12 @@
     "ruleNeedsSession": "To turn this on, first sign in with two-step verification, so that the rule does not lock you out.",
     "ruleOn": "Two-step verification is now required.",
     "ruleOff": "Two-step verification is no longer required."
+  },
+  "emailPreview": {
+    "title": "Order confirmation email",
+    "intro": "The email a buyer gets after an order, shown with a sample order. It uses the store's name, colour, logo and language (Polish for a pl-* locale, English otherwise), the checkout settings and the seller from the invoice settings. Nothing is sent.",
+    "subject": "Subject",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

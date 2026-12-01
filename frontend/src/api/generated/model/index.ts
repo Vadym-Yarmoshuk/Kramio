@@ -73,6 +73,7 @@ export * from './discountKindEnum.ts';
 export * from './downloadLink.ts';
 export * from './downloadRecord.ts';
 export * from './downloadUnavailableReasonEnum.ts';
+export * from './emailPreview.ts';
 export * from './error.ts';
 export * from './exchangeOrdersExportRetrieveDelimiter.ts';
 export * from './exchangeOrdersExportRetrieveParams.ts';

@@ -167,7 +167,7 @@ class CheckoutTests(TestCase):
 
         events.dispatch_pending(enqueue=deliver_inline)
         self.assertIn(
-            "Total: 133.99 PLN (includes VAT: 21.30 PLN (23%: 20.01 PLN, 5%: 1.29 PLN))",
+            "Razem: 133,99 PLN (w tym VAT: 21,30 PLN (23%: 20,01 PLN, 5%: 1,29 PLN))",
             mail.outbox[0].body,
         )
 
@@ -215,7 +215,7 @@ class CheckoutTests(TestCase):
         self.assertEqual(message.to, ["anna@example.com"])
         self.assertIn(order.number, message.subject)
         self.assertIn("PL00 0000", message.body)
-        self.assertIn("116.99 PLN", message.body)
+        self.assertIn("116,99 PLN", message.body)
 
     def test_repeated_request_with_same_key_returns_the_same_order(self):
         self.add(self.variant)
@@ -457,7 +457,7 @@ class CheckoutTests(TestCase):
         self.assertTrue(OutboxEvent.objects.filter(event_type="order.paid").exists())
         events.dispatch_pending(enqueue=deliver_inline)
         subjects = [message.subject for message in mail.outbox]
-        self.assertTrue(any(subject.startswith("Payment received") for subject in subjects))
+        self.assertTrue(any(subject.startswith("Otrzymaliśmy płatność") for subject in subjects))
         self.assertEqual(self.simulate(body, "succeeded").status_code, 409)
 
     def test_simulated_payment_failure_and_disabled_simulator(self):

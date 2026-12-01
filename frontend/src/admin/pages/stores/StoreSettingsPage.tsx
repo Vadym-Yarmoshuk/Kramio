@@ -30,11 +30,12 @@ import { BRAND_COLOR_EXAMPLE, isHexColor } from '../../../theme/branding';
 import { ColorSwatchInput, FramedArea } from '../../../theme/layout';
 import { moduleStoreSettingsTabs } from '../../../modules/registry';
 import DiscountCodesPanel from './DiscountCodesPanel';
+import EmailPreviewPanel from './EmailPreviewPanel';
 import InvoiceSettingsPanel from './InvoiceSettingsPanel';
 import ShippingMethodsPanel from './ShippingMethodsPanel';
 import AttributesPanel from './AttributesPanel';
 
-const CORE_TABS = ['general', 'branding', 'attributes', 'checkout', 'shipping', 'discounts', 'invoices'] as const;
+const CORE_TABS = ['general', 'branding', 'attributes', 'checkout', 'shipping', 'discounts', 'invoices', 'emails'] as const;
 
 type StoreChange = { kind: 'patch'; body: Partial<Store> } | { kind: 'logo'; file: File } | { kind: 'removeLogo' };
 
@@ -339,6 +340,7 @@ export default function StoreSettingsPage() {
           {tab === 'shipping' && <ShippingMethodsPanel store={store} editable={editable} />}
           {tab === 'discounts' && <DiscountCodesPanel store={store} editable={editable} />}
           {tab === 'invoices' && <InvoiceSettingsPanel store={store} editable={editable} />}
+          {tab === 'emails' && <EmailPreviewPanel store={store} />}
           {extraTab && <extraTab.component store={store} editable={editable} />}
         </Stack>
       )}

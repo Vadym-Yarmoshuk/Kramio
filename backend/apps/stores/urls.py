@@ -1,6 +1,7 @@
 from django.urls import path
 
 from backend.apps.catalog.attribute_api import store_attribute_detail, store_attributes
+from backend.apps.checkout.email_preview_api import store_email_preview
 from backend.apps.checkout.settings_api import (
     store_checkout_settings,
     store_shipping_method_detail,
@@ -48,6 +49,11 @@ urlpatterns = [
         "<uuid:store_id>/discount-codes/<uuid:discount_id>/",
         store_discount_code_detail,
         name="store-discount-code-detail",
+    ),
+    path(
+        "<uuid:store_id>/email-preview/",
+        store_email_preview,
+        name="store-email-preview",
     ),
     path(
         "<uuid:store_id>/invoice-settings/",
