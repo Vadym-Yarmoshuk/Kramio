@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  BulkOrderStatusRequest,
+  BulkResult,
   Customer,
   CustomerAddress,
   CustomerAddressRequest,
@@ -437,6 +439,30 @@ export const ordersShipmentsOptionsRetrieve = async (orderId: string, options?: 
     method: 'GET'
 
 
+  }
+);}
+
+
+export const getOrdersBulkStatusCreateUrl = () => {
+
+
+
+
+  return `/api/v1/orders/bulk/status/`
+}
+
+/**
+ * Each order in its own transaction, with the same rules as one order (allowed transitions, payment, stock). The answer lists the orders left unchanged.
+ * @summary Change the status of up to 200 orders
+ */
+export const ordersBulkStatusCreate = async (bulkOrderStatusRequest: BulkOrderStatusRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<BulkResult> => {
+
+  return orvalFetch<BulkResult>(getOrdersBulkStatusCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkOrderStatusRequest)
   }
 );}
 

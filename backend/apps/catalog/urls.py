@@ -1,6 +1,7 @@
 from django.urls import path
 
 from backend.apps.catalog.api import product_detail, products
+from backend.apps.catalog.bulk_api import bulk_product_prices, bulk_product_status
 from backend.apps.catalog.image_api import (
     product_image_content,
     product_image_detail,
@@ -15,6 +16,8 @@ from backend.apps.catalog.variant_api import (
 
 urlpatterns = [
     path("", products, name="product-list-create"),
+    path("bulk/status/", bulk_product_status, name="product-bulk-status"),
+    path("bulk/prices/", bulk_product_prices, name="product-bulk-prices"),
     path("<uuid:product_id>/", product_detail, name="product-detail"),
     path("<uuid:product_id>/variants/", product_variants, name="product-variants"),
     path("variants/<uuid:variant_id>/", product_variant_detail, name="product-variant-detail"),

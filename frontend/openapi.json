@@ -3284,6 +3284,76 @@
                 }
             }
         },
+        "/api/v1/orders/bulk/status/": {
+            "post": {
+                "operationId": "orders_bulk_status_create",
+                "description": "Each order in its own transaction, with the same rules as one order (allowed transitions, payment, stock). The answer lists the orders left unchanged.",
+                "summary": "Change the status of up to 200 orders",
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkOrderStatusRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkOrderStatusRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkOrderStatusRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/customers/": {
             "get": {
                 "operationId": "orders_customers_list",
@@ -5985,6 +6055,146 @@
                             }
                         },
                         "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/products/bulk/prices/": {
+            "post": {
+                "operationId": "products_bulk_prices_create",
+                "description": "Every active variant of each product: by a percentage (rounded to 0.01; a variant without a price in the store currency is left out) or to one amount (a missing price is created).",
+                "summary": "Change the prices of up to 200 products in their store's currency",
+                "tags": [
+                    "products"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkProductPricesRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkProductPricesRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkProductPricesRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
+        "/api/v1/products/bulk/status/": {
+            "post": {
+                "operationId": "products_bulk_status_create",
+                "description": "Each product on its own; the answer lists the products left unchanged.",
+                "summary": "Change the status of up to 200 products",
+                "tags": [
+                    "products"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkProductStatusRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkProductStatusRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BulkProductStatusRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
                     }
                 }
             }
@@ -12332,6 +12542,99 @@
                 "type": "string",
                 "description": "* `bank_transfer` - bank_transfer"
             },
+            "BulkOrderStatusRequest": {
+                "type": "object",
+                "properties": {
+                    "order_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 200,
+                        "minItems": 1
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/OrderStatusEnum"
+                    }
+                },
+                "required": [
+                    "order_ids",
+                    "status"
+                ]
+            },
+            "BulkProductPricesRequest": {
+                "type": "object",
+                "properties": {
+                    "product_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 200,
+                        "minItems": 1
+                    },
+                    "mode": {
+                        "$ref": "#/components/schemas/ModeEnum"
+                    },
+                    "value": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,10}(?:\\.\\d{0,2})?$",
+                        "description": "percent: -90 to 1000 (10 raises prices by 10%); set: the new price"
+                    }
+                },
+                "required": [
+                    "mode",
+                    "product_ids",
+                    "value"
+                ]
+            },
+            "BulkProductStatusRequest": {
+                "type": "object",
+                "properties": {
+                    "product_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "maxItems": 200,
+                        "minItems": 1
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ProductStatusEnum"
+                    }
+                },
+                "required": [
+                    "product_ids",
+                    "status"
+                ]
+            },
+            "BulkResult": {
+                "type": "object",
+                "properties": {
+                    "changed": {
+                        "type": "integer"
+                    },
+                    "skipped": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Skipped"
+                        }
+                    },
+                    "not_found": {
+                        "type": "integer",
+                        "description": "IDs that are not in this organization (not listed, so nothing leaks)"
+                    }
+                },
+                "required": [
+                    "changed",
+                    "not_found",
+                    "skipped"
+                ]
+            },
             "Buyer": {
                 "type": "object",
                 "properties": {
@@ -14311,6 +14614,14 @@
                 ],
                 "type": "string",
                 "description": "* `invited` - Invited\n* `active` - Active\n* `suspended` - Suspended"
+            },
+            "ModeEnum": {
+                "enum": [
+                    "percent",
+                    "set"
+                ],
+                "type": "string",
+                "description": "* `percent` - Change by a percentage\n* `set` - Set an amount"
             },
             "NullEnum": {
                 "enum": [
@@ -17324,6 +17635,27 @@
                 },
                 "required": [
                     "changed"
+                ]
+            },
+            "Skipped": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Product name or order number"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "reason",
+                    "title"
                 ]
             },
             "StatusChange": {
