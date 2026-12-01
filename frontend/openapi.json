@@ -7123,6 +7123,269 @@
                 }
             }
         },
+        "/api/v1/saved-filters/": {
+            "get": {
+                "operationId": "saved_filters_list",
+                "summary": "My saved filters and the team's shared ones",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "list",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "customers",
+                                "orders",
+                                "products"
+                            ]
+                        }
+                    }
+                ],
+                "tags": [
+                    "saved-filters"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SavedFilter"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "saved_filters_create",
+                "summary": "Save the current filters of a list",
+                "tags": [
+                    "saved-filters"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavedFilterRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavedFilterRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavedFilterRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedFilter"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
+        },
+        "/api/v1/saved-filters/{filter_id}/": {
+            "patch": {
+                "operationId": "saved_filters_partial_update",
+                "summary": "Rename, change or share a saved filter (its author only)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "filter_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "saved-filters"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedSavedFilterRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedSavedFilterRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedSavedFilterRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedFilter"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "saved_filters_destroy",
+                "summary": "Delete a saved filter (its author; owners and admins for shared ones)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "filter_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "saved-filters"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/search/": {
             "get": {
                 "operationId": "search_retrieve",
@@ -14510,6 +14773,15 @@
                 "type": "string",
                 "description": "* `product` - Product (for example brand)\n* `variant` - Variant (for example size, colour)"
             },
+            "ListEnum": {
+                "enum": [
+                    "orders",
+                    "products",
+                    "customers"
+                ],
+                "type": "string",
+                "description": "* `orders` - Orders\n* `products` - Products\n* `customers` - Customers"
+            },
             "Logout": {
                 "type": "object",
                 "properties": {
@@ -15916,6 +16188,28 @@
                     }
                 }
             },
+            "PatchedSavedFilterRequest": {
+                "type": "object",
+                "properties": {
+                    "list": {
+                        "$ref": "#/components/schemas/ListEnum"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                    },
+                    "query": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "shared": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "PatchedShippingMethodRequest": {
                 "type": "object",
                 "properties": {
@@ -17165,6 +17459,82 @@
                     "last_name",
                     "line1",
                     "postal_code"
+                ]
+            },
+            "SavedFilter": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "list": {
+                        "$ref": "#/components/schemas/ListEnum"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "query": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "shared": {
+                        "type": "boolean"
+                    },
+                    "mine": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "owner_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "list",
+                    "mine",
+                    "name",
+                    "owner_name",
+                    "query",
+                    "shared"
+                ]
+            },
+            "SavedFilterRequest": {
+                "type": "object",
+                "properties": {
+                    "list": {
+                        "$ref": "#/components/schemas/ListEnum"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                    },
+                    "query": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "shared": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "list",
+                    "name",
+                    "query"
                 ]
             },
             "SearchResults": {

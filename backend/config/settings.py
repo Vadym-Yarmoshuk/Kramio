@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "backend.apps.activity.apps.ActivityConfig",
     "backend.apps.privacy.apps.PrivacyConfig",
     "backend.apps.emails.apps.EmailsConfig",
+    "backend.apps.savedfilters.apps.SavedFiltersConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.

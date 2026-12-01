@@ -67,6 +67,9 @@ All notable changes to the Kramio Core. The format follows
   before, the change (net, VAT, gross) and the gross after. Refunds made before the
   invoice are corrected when the invoice is issued. The buyer gets the PDF by email and on
   the order page; the panel lists the corrections with their PDFs.
+- Saved list filters (plan U3.14b): every member saves the filters of the order, product
+  and customer lists under a name and applies them again; owners and admins can share a
+  filter with the team. Only the list's filter keys are kept (`/api/v1/saved-filters/`).
 - Bulk actions (plan U3.14a): select rows on the product and order lists, then set the
   product status, change prices (by a percentage or to one amount, in the store
   currency) or set the order status (normal transition rules). Each item changes on its

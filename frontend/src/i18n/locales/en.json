@@ -931,5 +931,14 @@
     "skipped_other": "{{count}} left unchanged",
     "notFound_one": "{{count}} not found",
     "notFound_other": "{{count}} not found"
+  },
+  "savedFilters": {
+    "button": "Saved filters",
+    "none": "No saved filters yet.",
+    "save": "Save current filters…",
+    "share": "Share with the team",
+    "team": "Team",
+    "saved": "Filters saved.",
+    "delete": "Delete {{name}}"
   }
 }

@@ -961,5 +961,14 @@
     "notFound_few": "Nie znaleziono: {{count}}",
     "notFound_many": "Nie znaleziono: {{count}}",
     "notFound_other": "Nie znaleziono: {{count}}"
+  },
+  "savedFilters": {
+    "button": "Zapisane filtry",
+    "none": "Brak zapisanych filtrów.",
+    "save": "Zapisz bieżące filtry…",
+    "share": "Udostępnij zespołowi",
+    "team": "Zespół",
+    "saved": "Filtry zapisane.",
+    "delete": "Usuń {{name}}"
   }
 }

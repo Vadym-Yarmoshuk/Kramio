@@ -34,6 +34,7 @@ urlpatterns = [
     path("api/v1/activity/", include("backend.apps.activity.urls")),
     path("api/v1/privacy/", include("backend.apps.privacy.urls")),
     path("api/v1/search/", include("backend.apps.search.urls")),
+    path("api/v1/saved-filters/", include("backend.apps.savedfilters.urls")),
     path("api/v1/orders/", include("backend.apps.orders.urls")),
     path("api/v1/orders/", include(checkout_urls.staff_urlpatterns)),
     path("api/v1/orders/", include(payment_urls.staff_urlpatterns)),

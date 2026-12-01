@@ -22,6 +22,7 @@ import CsvImportDialog from '../../components/CsvImportDialog';
 import { useSession } from '../../../session/SessionProvider';
 import useNotifications from '../../../hooks/useNotifications/useNotifications';
 import { BulkBar, BulkMenu, BulkResultDialog, useBulkSelection } from '../../components/BulkActions';
+import SavedFilters from '../../components/SavedFilters';
 import { formatDate } from '../../../utils/format';
 
 function CreateProductDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -170,13 +171,10 @@ export default function ProductsPage() {
       }
     >
       <Stack spacing={2} sx={{ flex: 1 }}>
-        <TextField
-          size="small"
-          label={t('common.search')}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          sx={{ maxWidth: 320 }}
-        />
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+          <TextField size="small" label={t('common.search')} value={search} onChange={(event) => setSearch(event.target.value)} sx={{ maxWidth: 320 }} />
+          <SavedFilters list="products" current={{ search: debouncedSearch }} onApply={(query) => setSearch(query.search ?? '')} />
+        </Stack>
         <QueryError error={productsQuery.error} onRetry={() => void productsQuery.refetch()} />
         <BulkBar count={selection.ids.length} onClear={selection.clear}>
           <BulkMenu
