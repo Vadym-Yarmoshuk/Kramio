@@ -7388,6 +7388,9 @@
                         },
                         "description": ""
                     },
+                    "304": {
+                        "description": "No response body"
+                    },
                     "404": {
                         "content": {
                             "application/json": {
@@ -8438,6 +8441,9 @@
                             }
                         },
                         "description": ""
+                    },
+                    "304": {
+                        "description": "No response body"
                     },
                     "404": {
                         "content": {
@@ -9571,6 +9577,9 @@
                         },
                         "description": ""
                     },
+                    "304": {
+                        "description": "No response body"
+                    },
                     "400": {
                         "content": {
                             "application/json": {
@@ -9630,6 +9639,9 @@
                             }
                         },
                         "description": ""
+                    },
+                    "304": {
+                        "description": "No response body"
                     },
                     "404": {
                         "content": {

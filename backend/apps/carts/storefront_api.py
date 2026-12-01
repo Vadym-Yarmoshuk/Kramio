@@ -19,6 +19,7 @@ from backend.apps.catalog.attributes import (
 )
 from backend.apps.catalog.attributes import facets as attribute_facets
 from backend.apps.catalog.availability import is_available, variants_in_stock
+from backend.apps.catalog.cache import cached_json
 from backend.apps.catalog.media import (
     STORAGE_ERRORS,
     image_response,
@@ -200,7 +201,7 @@ def _ordered(products, store, sort):
             "values of one attribute: any, different attributes: all)",
         ),
     ],
-    responses={200: StorefrontProductPageSerializer, **errors(400, 404)},
+    responses={200: StorefrontProductPageSerializer, 304: None, **errors(400, 404)},
     summary="Public products of an active store",
     operation_id="storefront_products_list",
     tags=["storefront"],
@@ -220,7 +221,15 @@ def storefront_products(request, store_id):
     sort = request.GET.get("sort", "")
     if sort and sort not in SORTS:
         return JsonResponse({"detail": f"sort must be one of: {', '.join(SORTS)}."}, status=400)
+    return cached_json(
+        request,
+        organization_id=store.organization_id,
+        scope=f"products:{store.id}",
+        build=lambda: (200, _products_page(request, store, page, page_size, sort)),
+    )
 
+
+def _products_page(request, store, page, page_size, sort):
     products = _storefront_products(store)
     query = request.GET.get("q", "").strip()[:MAX_QUERY_LENGTH]
     if query:
@@ -251,19 +260,17 @@ def storefront_products(request, store_id):
         _product_data(product, store, in_stock_ids, attributes=attributes)
         for product in page_products
     ]
-    return JsonResponse(
-        {
-            "count": count,
-            "page": page,
-            "page_size": page_size,
-            "results": results,
-            "facets": facets,
-        }
-    )
+    return {
+        "count": count,
+        "page": page,
+        "page_size": page_size,
+        "results": results,
+        "facets": facets,
+    }
 
 
 @extend_schema(
-    responses={200: StorefrontProductSerializer, **errors(404)},
+    responses={200: StorefrontProductSerializer, 304: None, **errors(404)},
     summary="Public product by slug",
     tags=["storefront"],
 )
@@ -272,17 +279,21 @@ def storefront_product_detail(request, store_id, product_slug):
     store = _active_store(store_id)
     if store is None:
         return JsonResponse({"detail": "Store not found."}, status=404)
-    product = _storefront_products(store).filter(slug=product_slug).first()
-    if product is None:
-        return JsonResponse({"detail": "Product not found."}, status=404)
-    return JsonResponse(
-        _product_data(
-            product,
-            store,
-            _stock_for(store, [product]),
-            attributes=defined(store),
-            with_options=True,
+
+    def build():
+        product = _storefront_products(store).filter(slug=product_slug).first()
+        if product is None:
+            return 404, {"detail": "Product not found."}
+        stock = _stock_for(store, [product])
+        return 200, _product_data(
+            product, store, stock, attributes=defined(store), with_options=True
         )
+
+    return cached_json(
+        request,
+        organization_id=store.organization_id,
+        scope=f"product:{store.id}:{product_slug}",
+        build=build,
     )
 
 
@@ -341,7 +352,7 @@ def storefront_image(request, store_id, image_id):
 
 
 @extend_schema(
-    responses={200: StorefrontCategorySerializer(many=True), **errors(404)},
+    responses={200: StorefrontCategorySerializer(many=True), 304: None, **errors(404)},
     summary="Active categories of an active store, with product counts",
     tags=["storefront"],
 )
@@ -350,6 +361,15 @@ def storefront_categories(request, store_id):
     store = _active_store(store_id)
     if store is None:
         return JsonResponse({"detail": "Store not found."}, status=404)
+    return cached_json(
+        request,
+        organization_id=store.organization_id,
+        scope=f"categories:{store.id}",
+        build=lambda: (200, _categories(store)),
+    )
+
+
+def _categories(store):
     categories, subtrees = _category_tree(store)
     links = Product.categories.through.objects.filter(
         product__store=store, product__status=Product.Status.ACTIVE
@@ -369,11 +389,11 @@ def storefront_categories(request, store_id):
                 "product_count": len(products),
             }
         )
-    return JsonResponse(results, safe=False)
+    return results
 
 
 @extend_schema(
-    responses={200: StorefrontStoreSerializer, **errors(404)},
+    responses={200: StorefrontStoreSerializer, 304: None, **errors(404)},
     summary="Public facts about an active store",
     tags=["storefront"],
 )
@@ -383,16 +403,21 @@ def storefront_store(request, store_id):
     store = _active_store(store_id)
     if store is None:
         return JsonResponse({"detail": "Store not found."}, status=404)
-    return JsonResponse(
-        {
-            "id": str(store.id),
-            "name": store.name,
-            "currency": store.default_currency,
-            "locale": store.default_locale,
-            "tagline": store.tagline,
-            "primary_color": store.primary_color or None,
-            "logo_url": store_logo_url(store),
-        }
+    data = {
+        "id": str(store.id),
+        "name": store.name,
+        "currency": store.default_currency,
+        "locale": store.default_locale,
+        "tagline": store.tagline,
+        "primary_color": store.primary_color or None,
+        "logo_url": store_logo_url(store),
+    }
+    # Already loaded: the cache adds only the ETag (and 304) here.
+    return cached_json(
+        request,
+        organization_id=store.organization_id,
+        scope=f"store:{store.id}",
+        build=lambda: (200, data),
     )
 
 

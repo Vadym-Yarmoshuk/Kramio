@@ -150,6 +150,27 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U2.8 — cache katalogu (01.12.2026):**
+
+- Decyzje właściciela: unieważnianie sygnałami modeli i `on_commit` zamiast zdarzeń
+  outboxa (zmiany katalogu nie zapisują zdarzeń, a przychodzą z wielu miejsc); TTL
+  5 minut; zmiana stanu magazynowego unieważnia od razu.
+- `backend/apps/catalog/cache.py`: wersja katalogu organizacji w Valkey, podnoszona od
+  razu i po zatwierdzeniu transakcji przy każdym zapisie lub usunięciu produktu,
+  wariantu, ceny, zdjęcia, kategorii, atrybutu i jego wartości, magazynu, stanu
+  i sklepu. Sklep i organizacja są sprawdzane przy każdym żądaniu poza cache, więc
+  nieaktywny sklep lub zawieszona organizacja znika od razu. Utracony klucz wersji startuje od zegara, więc wersja nigdy się nie
+  cofa. Zmiana nazw wartości atrybutów (`update()`) unieważnia jawnie.
+- Lista produktów (każde zapytanie osobno), strona produktu, kategorie i dane sklepu:
+  odpowiedź z cache po jednym zapytaniu do bazy (sklep), `ETag` i `Cache-Control:
+  public, no-cache`, `If-None-Match` daje 304 (także słaby ETag po gzip). Błędy nie są
+  zapisywane. Nagłówek `X-Catalog-Cache: hit|miss`.
+- Testy: 12 nowych w backendzie (trafienie z 1 zapytaniem, 304, zmiany nazwy, ceny
+  i stanu, kategorie, dane sklepu, archiwizacja i zawieszenie organizacji, osobne wpisy
+  dla zapytań i organizacji, błędy, drugie podniesienie po commit, utracona wersja,
+  wartości atrybutów); 6/6 mutacji wykrytych (obserwowanie organizacji usunięte jako
+  zbędne po teście mutacyjnym).
+
 **Wynik U2.9 — lepsze wyszukiwanie (01.12.2026):**
 
 - Decyzje właściciela: to samo wyszukiwanie w sklepie i na liście produktów w panelu;
