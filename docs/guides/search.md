@@ -40,6 +40,19 @@ The list next to the search field sets `sort`:
 
 The API refuses any other value with `400`.
 
+## Panel search window (Ctrl+K)
+
+Ctrl+K (⌘K on a Mac) or the search button in the header opens a search window anywhere
+in the panel. It shows:
+
+- **pages** of the menu whose names match (without Polish letters or case);
+- up to 5 **orders** (start of the order number, customer email or name);
+- up to 5 **products** (the search above; archived products are left out);
+- up to 5 **customers** (email, phone, or first or last name without Polish letters).
+
+The arrow keys move, Enter opens, Esc closes. Data comes from one request,
+`GET /api/v1/search/?q=` (at least 2 characters), always in the selected organization.
+
 ## Database
 
 The migration `catalog.0009` creates the PostgreSQL extensions `pg_trgm` and `unaccent`.

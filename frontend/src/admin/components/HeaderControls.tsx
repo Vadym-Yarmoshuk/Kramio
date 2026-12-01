@@ -11,12 +11,13 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
 import { useSession } from '../../session/SessionProvider';
 import useNotifications from '../../hooks/useNotifications/useNotifications';
 
-export default function HeaderControls() {
+export default function HeaderControls({ onSearch }: { onSearch?: () => void }) {
   const { t } = useTranslation();
   const session = useSession();
   const notifications = useNotifications();
@@ -25,6 +26,13 @@ export default function HeaderControls() {
 
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      {onSearch && (
+        <Tooltip title={t('commandPalette.open')}>
+          <IconButton onClick={onSearch} aria-label={t('commandPalette.open')}>
+            <SearchRoundedIcon />
+          </IconButton>
+        </Tooltip>
+      )}
       {session.organizations.length > 0 && (
         <Select
           size="small"

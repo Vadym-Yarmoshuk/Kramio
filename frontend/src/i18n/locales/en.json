@@ -892,5 +892,21 @@
     "subject": "Subject",
     "light": "Light",
     "dark": "Dark"
+  },
+  "commandPalette": {
+    "open": "Search (Ctrl+K)",
+    "label": "Search the panel",
+    "placeholder": "Search orders, products, customers or pages…",
+    "order": "Order",
+    "searching": "Searching…",
+    "empty": "Type at least 2 characters to search orders, products and customers.",
+    "hint": "↑ ↓ to move, Enter to open, Esc to close",
+    "groups": {
+      "pages": "Pages",
+      "orders": "Orders",
+      "products": "Products",
+      "customers": "Customers"
+    },
+    "noResults": "Nothing found."
   }
 }

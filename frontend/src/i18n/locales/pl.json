@@ -912,5 +912,21 @@
     "subject": "Temat",
     "light": "Jasny",
     "dark": "Ciemny"
+  },
+  "commandPalette": {
+    "open": "Szukaj (Ctrl+K)",
+    "label": "Szukaj w panelu",
+    "placeholder": "Szukaj zamówień, produktów, klientów lub stron…",
+    "order": "Zamówienie",
+    "searching": "Szukam…",
+    "empty": "Wpisz co najmniej 2 znaki, aby szukać zamówień, produktów i klientów.",
+    "hint": "↑ ↓ przenosi, Enter otwiera, Esc zamyka",
+    "groups": {
+      "pages": "Strony",
+      "orders": "Zamówienia",
+      "products": "Produkty",
+      "customers": "Klienci"
+    },
+    "noResults": "Nic nie znaleziono."
   }
 }
