@@ -9,7 +9,7 @@ from backend.apps.checkout import urls as checkout_urls
 from backend.apps.digital import urls as digital_urls
 from backend.apps.extensions.urls import extension_urlpatterns
 from backend.apps.invoices import urls as invoice_urls
-from backend.apps.observability import health
+from backend.apps.observability import health, metrics
 from backend.apps.payments import urls as payment_urls
 from backend.apps.shipping import urls as shipping_urls
 
@@ -19,6 +19,8 @@ urlpatterns = [
     path("api/health/", health.live, name="health"),
     path("api/health/live/", health.live, name="health-live"),
     path("api/health/ready/", health.ready, name="health-ready"),
+    # Prometheus (plan U2.4): needs METRICS_TOKEN; keep it off the public proxy.
+    path("api/metrics/", metrics.metrics, name="metrics"),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/v1/identity/", include("backend.apps.identity.urls")),

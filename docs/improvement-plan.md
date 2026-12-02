@@ -150,6 +150,21 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U2.4a — endpoint metryk w Core (03.12.2026):**
+
+- Decyzje właściciela: metryki aplikacji z endpointu w Core, metryki infrastruktury
+  z eksporterów w Pro; alerty przez Alertmanager na e-mail; monitoring w profilu
+  `monitoring`, dostęp przez tunel SSH.
+- `GET /api/metrics/` (`prometheus-client`, Apache-2.0) z tokenem `METRICS_TOKEN`
+  (co najmniej 32 znaki, porównanie w stałym czasie; bez tokenu 404). Wartości liczone
+  z bazy przy każdym odczycie, więc gunicorn nie potrzebuje trybu wieloprocesowego.
+- Metryki: zaległość i wiek outboksu, dostarczenia nieudane po wszystkich próbach (dead
+  letter) i czekające na ponowienie, nieudane płatności i zwroty, płatności w toku,
+  zamówienia według źródła, nieudane webhooki i wyłączone endpointy. Bez etykiet
+  organizacji. Metryki HTTP dają Caddy, kolejki RabbitMQ.
+- Nginx w Core odpowiada 404 dla `/api/metrics/`; śledzenie pomija odczyty metryk.
+- Testy: 5 (dostęp tokenem, wartości z danych, brak danych organizacji; 6/6 mutacji wykrytych).
+
 **Wynik U2.5 — OpenTelemetry (02.12.2026):**
 
 - Decyzje właściciela: śledzenie backendu (Django, Celery, PostgreSQL, Valkey,

@@ -24,8 +24,8 @@ from urllib.parse import urlsplit, urlunsplit
 from opentelemetry import propagate, trace
 
 TRACER = "kramio"
-# Probes run every few seconds; their spans would only be noise.
-EXCLUDED_URLS = "api/health"
+# Probes and metric scrapes run every few seconds; their spans would only be noise.
+EXCLUDED_URLS = "api/health,api/metrics"
 
 _enabled = False
 
