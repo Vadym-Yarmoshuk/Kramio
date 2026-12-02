@@ -7,6 +7,7 @@
  */
 import type { AddressSnapshot } from './addressSnapshot.ts';
 import type { Customer } from './customer.ts';
+import type { OrderAllocation } from './orderAllocation.ts';
 import type { OrderInvoice } from './orderInvoice.ts';
 import type { OrderItem } from './orderItem.ts';
 import type { OrderSourceEnum } from './orderSourceEnum.ts';
@@ -20,8 +21,12 @@ export interface Order {
   readonly id: string;
   readonly store_id: string;
   readonly store_name: string;
-  /** @nullable */
+  /**
+     * The warehouse when one holds the whole order; null when split
+     * @nullable
+     */
   readonly warehouse_name: string | null;
+  readonly allocations: readonly OrderAllocation[];
   readonly customer: Customer;
   readonly shipping_address: AddressSnapshot;
   readonly billing_address: AddressSnapshot;

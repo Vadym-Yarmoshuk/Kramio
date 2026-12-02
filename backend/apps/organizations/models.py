@@ -28,6 +28,9 @@ class Organization(models.Model):
     low_stock_threshold = models.PositiveIntegerField(default=5)
     # Plan U3.17: an owner or admin hid the getting-started checklist.
     onboarding_dismissed_at = models.DateTimeField(null=True, blank=True)
+    # Plan U3.6: a panel order that stays confirmed (not paid, not in progress) this many
+    # days is cancelled and its reserved stock goes back; 0: never.
+    panel_order_expiry_days = models.PositiveSmallIntegerField(default=14)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

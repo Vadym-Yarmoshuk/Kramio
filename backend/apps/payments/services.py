@@ -361,7 +361,11 @@ def expire_unpaid_orders(now: Any = None, batch: int = 500) -> int:
         payment_status__in=(Order.PaymentStatus.PENDING, Order.PaymentStatus.FAILED),
     )
     cancelled = 0
-    for order_id in Order.objects.filter(open_orders).values_list("pk", flat=True)[:batch]:
+    # Every open order is checked (oldest first); `batch` limits the cancellations per run.
+    open_ids = Order.objects.filter(open_orders).order_by("created_at").values_list("pk", flat=True)
+    for order_id in open_ids.iterator(chunk_size=500):
+        if cancelled >= batch:
+            break
         with transaction.atomic():
             order = (
                 Order.objects.select_for_update(skip_locked=True)
@@ -381,6 +385,6 @@ def expire_unpaid_orders(now: Any = None, batch: int = 500) -> int:
             if deadline > now:
                 continue
             change_status(order, Order.Status.CANCELLED, actor=None)
-            _event(order, "order.expired", {"payment_id": str(payment.id)})
+            _event(order, "order.expired", {"source": order.source, "payment_id": str(payment.id)})
             cancelled += 1
     return cancelled

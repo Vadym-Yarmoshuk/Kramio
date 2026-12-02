@@ -23,8 +23,8 @@ Organization API keys cannot manage webhooks.
 | `order.created` | An order was created in the panel. |
 | `order.placed` | A buyer placed an order in the storefront. |
 | `order.paid` | An order was paid. |
-| `order.status_changed` | An order's status changed (`details.from_status`, `details.to_status`). |
-| `order.expired` | An unpaid order was cancelled after its payment deadline. |
+| `order.status_changed` | An order's status changed (`details.from_status`, `details.to_status`, `details.allocations`: warehouse, variant and quantity reserved). |
+| `order.expired` | An order was cancelled automatically (`details.source`): a storefront order after its payment deadline, or a panel order after the reservation period. |
 | `payment.failed` | A payment failed. |
 | `payment.refunded` | A payment was refunded, fully or in part (`details.amount`, `details.full`). |
 | `shipment.status_changed` | A shipment's status changed. |

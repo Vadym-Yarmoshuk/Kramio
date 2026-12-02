@@ -18,6 +18,7 @@ import type {
   MarkPaidRequest,
   Order,
   OrderCreateRequest,
+  OrderSettings,
   OrderStats,
   OrdersCustomersListParams,
   OrdersListParams,
@@ -26,6 +27,7 @@ import type {
   PatchedCustomerAddressRequest,
   PatchedCustomerRequest,
   PatchedDeliveryActionRequest,
+  PatchedOrderSettingsRequest,
   PatchedOrderStatusChangeRequest,
   Refund,
   RefundCreateRequest,
@@ -733,6 +735,52 @@ export const ordersDigitalDeliveriesPartialUpdate = async (deliveryId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(patchedDeliveryActionRequest)
+  }
+);}
+
+
+export const getOrdersSettingsRetrieveUrl = () => {
+
+
+
+
+  return `/api/v1/orders/settings/`
+}
+
+/**
+ * @summary Order settings
+ */
+export const ordersSettingsRetrieve = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<OrderSettings> => {
+
+  return orvalFetch<OrderSettings>(getOrdersSettingsRetrieveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getOrdersSettingsPartialUpdateUrl = () => {
+
+
+
+
+  return `/api/v1/orders/settings/`
+}
+
+/**
+ * @summary Change how long panel orders hold stock (owners and admins)
+ */
+export const ordersSettingsPartialUpdate = async (patchedOrderSettingsRequest?: PatchedOrderSettingsRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<OrderSettings> => {
+
+  return orvalFetch<OrderSettings>(getOrdersSettingsPartialUpdateUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedOrderSettingsRequest)
   }
 );}
 

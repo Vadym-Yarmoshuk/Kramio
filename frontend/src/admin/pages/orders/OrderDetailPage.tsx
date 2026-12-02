@@ -17,7 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
-import type { Address, Order, OrderStatus } from '../../../api/types';
+import type { Address, Order, OrderAllocation, OrderStatus } from '../../../api/types';
 import PageContainer from '../../../layout/dashboard/PageContainer';
 import StatusChip from '../../../components/StatusChip';
 import QueryError from '../../../components/QueryError';
@@ -69,6 +69,13 @@ function AddressBlock({ title, address }: { title: string; address: Partial<Addr
       )}
     </Box>
   );
+}
+
+/** Allocations grouped by warehouse, in the order the API lists them. */
+function groupByWarehouse(allocations: readonly OrderAllocation[]): [string, OrderAllocation[]][] {
+  const groups = new Map<string, OrderAllocation[]>();
+  for (const allocation of allocations) groups.set(allocation.warehouse_name, [...(groups.get(allocation.warehouse_name) ?? []), allocation]);
+  return [...groups];
 }
 
 export default function OrderDetailPage() {
@@ -159,7 +166,6 @@ export default function OrderDetailPage() {
                   <StatusChip kind="payment" value={order.payment_status} size="medium" />
                   <Typography variant="hint" sx={{ alignSelf: 'center' }}>
                     {t(`orders.sources.${order.source}`)} · {formatDateTime(order.created_at)}
-                    {order.warehouse_name ? ` · ${t('orders.warehouse')}: ${order.warehouse_name}` : ''}
                   </Typography>
                 </Stack>
                 <Table size="small">
@@ -189,6 +195,16 @@ export default function OrderDetailPage() {
                     ))}
                   </TableBody>
                 </Table>
+                {order.allocations.length > 0 && (
+                  <Stack component="section" aria-label={t('orders.pickList')} spacing={0.5} sx={{ mt: 2 }}>
+                    <Typography variant="subtitle2">{t('orders.pickList')}</Typography>
+                    {groupByWarehouse(order.allocations).map(([warehouse, lines]) => (
+                      <Typography key={warehouse} variant="body2">
+                        {warehouse}: {lines.map((line) => `${line.sku} × ${line.quantity}`).join(', ')}
+                      </Typography>
+                    ))}
+                  </Stack>
+                )}
                 <Stack spacing={0.5} sx={{ mt: 2, ml: 'auto', maxWidth: 320 }}>
                   {Number(order.discount_total) > 0 && (
                     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>

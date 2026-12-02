@@ -16,6 +16,11 @@ class Warehouse(models.Model):
     )
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=100)
+    # Plan U3.6: orders reserve stock from sellable warehouses, lowest priority number
+    # first. A warehouse that does not sell (returns, repairs) keeps its stock out of
+    # reservations and out of the storefront's availability.
+    priority = models.PositiveSmallIntegerField(default=100)
+    sellable = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

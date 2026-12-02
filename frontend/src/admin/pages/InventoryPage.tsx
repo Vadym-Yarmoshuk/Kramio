@@ -1,14 +1,17 @@
 import * as React from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import TuneIcon from '@mui/icons-material/Tune';
+import EditIcon from '@mui/icons-material/EditOutlined';
 import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import FileUploadIcon from '@mui/icons-material/FileUploadOutlined';
 import { DataGrid, GridActionsCellItem, type GridColDef } from '@mui/x-data-grid';
@@ -101,13 +104,61 @@ function AdjustDialog({ target, warehouses, onClose }: { target: AdjustTarget | 
   );
 }
 
+type WarehouseTarget = Warehouse | 'new';
+
+/** Create or edit a warehouse: name, priority for orders and whether it sells (plan U3.6). */
+function WarehouseDialog({ target, onClose, onSaved }: { target: WarehouseTarget | null; onClose: () => void; onSaved: () => Promise<void> }) {
+  // A new form for every opened warehouse, so its fields start from that warehouse.
+  if (target === null) return null;
+  return <WarehouseForm key={target === 'new' ? 'new' : target.id} target={target} onClose={onClose} onSaved={onSaved} />;
+}
+
+function WarehouseForm({ target, onClose, onSaved }: { target: WarehouseTarget; onClose: () => void; onSaved: () => Promise<void> }) {
+  const { t } = useTranslation();
+  const existing = target === 'new' ? null : target;
+  const [form, setForm] = React.useState(() => ({
+    name: existing?.name ?? '',
+    priority: String(existing?.priority ?? 100),
+    sellable: existing?.sellable ?? true,
+  }));
+
+  return (
+    <FormDialog
+      open
+      onClose={onClose}
+      title={existing ? t('inventory.editWarehouse') : t('inventory.createWarehouse')}
+      submitDisabled={!form.name.trim() || form.priority === ''}
+      onSubmit={async () => {
+        const body = { name: form.name, priority: Number(form.priority), sellable: form.sellable };
+        await api(existing ? `/api/v1/warehouses/${existing.id}/` : '/api/v1/warehouses/', { method: existing ? 'PATCH' : 'POST', body });
+        await onSaved();
+      }}
+    >
+      <TextField label={t('common.name')} required autoFocus value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+      <TextField
+        label={t('inventory.priority')}
+        required
+        value={form.priority}
+        onChange={(event) => setForm({ ...form, priority: event.target.value.replace(/[^0-9]/g, '') })}
+        helperText={t('inventory.priorityHint')}
+        slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 4 } }}
+      />
+      <FormControlLabel
+        control={<Switch checked={form.sellable} onChange={(event) => setForm({ ...form, sellable: event.target.checked })} />}
+        label={t('inventory.sellable')}
+      />
+      <Typography variant="hint">{t('inventory.sellableHint')}</Typography>
+    </FormDialog>
+  );
+}
+
 export default function InventoryPage() {
   const { t } = useTranslation();
   const { organization, can } = useSession();
   const queryClient = useQueryClient();
   const [tab, setTab] = React.useState(0);
   const [adjusting, setAdjusting] = React.useState<AdjustTarget | null | undefined>(undefined);
-  const [newWarehouse, setNewWarehouse] = React.useState<string | null>(null);
+  const [editingWarehouse, setEditingWarehouse] = React.useState<WarehouseTarget | null>(null);
   const [exporting, setExporting] = React.useState(false);
   const [importing, setImporting] = React.useState(false);
   const [importReason, setImportReason] = React.useState('');
@@ -158,11 +209,20 @@ export default function InventoryPage() {
   );
   const warehouseColumns = React.useMemo<GridColDef<Warehouse>[]>(
     () => [
-      { field: 'name', headerName: t('common.name'), flex: 1 },
-      { field: 'slug', headerName: t('common.slug'), width: 200 },
+      { field: 'name', headerName: t('common.name'), flex: 1, minWidth: 160 },
+      { field: 'priority', headerName: t('inventory.priority'), type: 'number', width: 110 },
+      { field: 'sellable', headerName: t('inventory.sellable'), width: 120, valueFormatter: (value: boolean) => (value ? t('common.yes') : t('common.no')) },
+      { field: 'slug', headerName: t('common.slug'), width: 180 },
       { field: 'created_at', headerName: t('common.created'), width: 170, valueFormatter: (value: string) => formatDateTime(value) },
+      {
+        field: 'actions',
+        type: 'actions',
+        width: 60,
+        getActions: ({ row }) =>
+          can('manageWarehouses') ? [<GridActionsCellItem key="edit" icon={<EditIcon />} label={t('inventory.editWarehouse')} onClick={() => setEditingWarehouse(row)} />] : [],
+      },
     ],
-    [t],
+    [t, can],
   );
 
   return (
@@ -188,7 +248,7 @@ export default function InventoryPage() {
             </Button>
           )}
           {can('manageWarehouses') && (
-            <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setNewWarehouse('')}>
+            <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setEditingWarehouse('new')}>
               {t('inventory.createWarehouse')}
             </Button>
           )}
@@ -231,18 +291,11 @@ export default function InventoryPage() {
       >
         <TextField label={t('csv.reason')} value={importReason} onChange={(event) => setImportReason(event.target.value)} />
       </CsvImportDialog>
-      <FormDialog
-        open={newWarehouse !== null}
-        onClose={() => setNewWarehouse(null)}
-        title={t('inventory.createWarehouse')}
-        submitDisabled={!newWarehouse?.trim()}
-        onSubmit={async () => {
-          await api('/api/v1/warehouses/', { method: 'POST', body: { name: newWarehouse } });
-          await queryClient.invalidateQueries({ queryKey: [...key, 'warehouses'] });
-        }}
-      >
-        <TextField label={t('common.name')} required autoFocus value={newWarehouse ?? ''} onChange={(event) => setNewWarehouse(event.target.value)} />
-      </FormDialog>
+      <WarehouseDialog
+        target={editingWarehouse}
+        onClose={() => setEditingWarehouse(null)}
+        onSaved={() => queryClient.invalidateQueries({ queryKey: key })}
+      />
     </PageContainer>
   );
 }

@@ -45,7 +45,10 @@ EVENT_TYPES = {
     "order.placed": "A buyer placed an order in the storefront.",
     "order.paid": "An order was paid.",
     "order.status_changed": "An order's status changed.",
-    "order.expired": "An unpaid order was cancelled after its payment deadline.",
+    "order.expired": (
+        "An order was cancelled automatically: a storefront order after its payment "
+        "deadline, or a panel order after the organization's reservation period."
+    ),
     "payment.failed": "A payment failed.",
     "payment.refunded": "A payment was refunded (fully or in part).",
     "shipment.status_changed": "A shipment's status changed.",

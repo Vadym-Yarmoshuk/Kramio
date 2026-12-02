@@ -26,7 +26,9 @@
     "saved": "Changes saved.",
     "search": "Search",
     "slug": "Slug",
-    "status": "Status"
+    "status": "Status",
+    "yes": "Yes",
+    "no": "No"
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -220,7 +222,8 @@
       "refunded": "Mark this order as refunded? Return the money to the customer outside the platform first."
     },
     "digitalConsent": "Consent to immediate digital delivery: {{date}}",
-    "discount": "Discount"
+    "discount": "Discount",
+    "pickList": "Pick list per warehouse"
   },
   "products": {
     "title": "Products",
@@ -290,7 +293,12 @@
     "deltaHint": "Positive to add, negative to remove. Stock cannot fall below the reserved quantity.",
     "reason": "Reason",
     "by": "By",
-    "createWarehouse": "New warehouse"
+    "createWarehouse": "New warehouse",
+    "editWarehouse": "Edit warehouse",
+    "priority": "Priority",
+    "priorityHint": "Orders take stock from the lowest number first. An order comes from one warehouse when one has everything.",
+    "sellable": "Sells",
+    "sellableHint": "A warehouse that does not sell (returns, repairs) keeps its stock out of orders and out of the storefront."
   },
   "customers": {
     "title": "Customers",
@@ -959,7 +967,8 @@
       "payment.needs_review": "Order {{number}}: a payment needs your decision",
       "payment.refunded": "Refund of {{amount}} {{currency}} for order {{number}}",
       "stock.low": "Low stock: {{product}} ({{sku}}) in {{warehouse}}, {{available}} left",
-      "webhook.disabled": "Webhook endpoint switched off: {{url}}"
+      "webhook.disabled": "Webhook endpoint switched off: {{url}}",
+      "order.expired": "Order {{number}} expired: the reservation period passed and the stock is available again"
     }
   },
   "gettingStarted": {
@@ -1043,5 +1052,12 @@
       "payments": "The method that collected the payment; for an unpaid order, its last attempt. Orders from the panel without a payment are under \"No payment in the system\"."
     },
     "taxNote": "The report helps with bookkeeping. Your accountant must confirm the VAT figures."
+  },
+  "orderSettings": {
+    "tab": "Orders",
+    "intro": "An order created in the panel reserves stock when you confirm it. If it stays confirmed (not paid and not in progress), it is cancelled after this number of days and the stock is available again. Order roles get a notification.",
+    "expiryDays": "Reservation period (days)",
+    "expiryHint": "0 keeps the reservation until you change the order.",
+    "saved": "Settings saved."
   }
 }

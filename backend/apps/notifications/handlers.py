@@ -47,6 +47,15 @@ def order_placed(event):
     )
 
 
+@subscribe("order.expired", name="panel.notify_order_expired", queue=NOTIFICATIONS_QUEUE)
+def order_expired(event):
+    """Plan U3.6: a panel order was cancelled after its reservation expired. Unpaid
+    storefront orders also expire, but nobody needs a notice for an abandoned payment."""
+    if event.payload.get("source") != Order.Source.PANEL:
+        return
+    _order_notice(event, Notification.Kind.ORDER_EXPIRED, ORDERS)
+
+
 @subscribe("payment.failed", name="panel.notify_payment_failed", queue=NOTIFICATIONS_QUEUE)
 def payment_failed(event):
     _order_notice(event, Notification.Kind.PAYMENT_FAILED, PAYMENTS)
