@@ -70,7 +70,8 @@ export default function ProductCard({ product, storeId, onAdded }: { product: Ca
 
   return (
     <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <CardActionArea component={Link} nativeButton={false} to={href}>
+      {/* The product name below is the link for keyboards and screen readers; this one repeats it for the mouse. */}
+      <CardActionArea component={Link} nativeButton={false} to={href} tabIndex={-1} aria-hidden>
         {image ? (
           <Box
             component="img"

@@ -93,3 +93,15 @@ shell:
 # End-to-end tests (Playwright on the host, against the running stack: `just up` first).
 e2e:
     cd frontend; npm ci; npx playwright install chromium; npx playwright test
+
+# Visual tests of the Storybook stories in both themes (plan U3.21). They run in the
+# official Playwright image, like CI, so the screenshots match; the tag follows
+# @playwright/test. `visual-update` accepts intended changes (commit the new images).
+playwright_image := "mcr.microsoft.com/playwright:v1.65.1-noble"
+visual_run := "docker run --rm --ipc=host -v " + quote(justfile_directory() + "/frontend:/app") + " -v kramio_visual_node_modules:/app/node_modules -w /app " + playwright_image + " sh -c"
+
+visual *args:
+    {{visual_run}} "npm ci --no-audit --no-fund && npm run build-storybook && npx playwright test -c playwright.visual.config.ts {{args}}"
+
+visual-update:
+    {{visual_run}} "npm ci --no-audit --no-fund && npm run build-storybook && npx playwright test -c playwright.visual.config.ts --update-snapshots"
