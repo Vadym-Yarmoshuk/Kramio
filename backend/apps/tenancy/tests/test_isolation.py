@@ -24,6 +24,7 @@ from django.urls import URLPattern, URLResolver, get_resolver, reverse
 from rest_framework.test import APIClient
 
 from backend.apps.accounts.models import User
+from backend.apps.buyers.models import BuyerAccount
 from backend.apps.catalog.inventory_models import StockItem, Warehouse
 from backend.apps.catalog.models import (
     Attribute,
@@ -46,6 +47,7 @@ from backend.apps.notifications.models import Notification
 from backend.apps.orders.models import Customer, CustomerAddress, Order, OrderItem
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.payments.models import Payment, Refund
+from backend.apps.reviews.models import Review
 from backend.apps.savedfilters.models import SavedFilter
 from backend.apps.shipping.models import Shipment
 from backend.apps.stores.models import Store
@@ -146,6 +148,9 @@ ENDPOINTS = (
     Endpoint("customer-address-detail", ("GET", "PATCH", "DELETE"), ("customer_id", "address_id")),
     Endpoint("order-stats", ("GET",)),
     Endpoint("order-settings", ("GET", "PATCH")),
+    Endpoint("review-list", ("GET",)),
+    Endpoint("review-moderate", ("POST",), ("review_id",)),
+    Endpoint("review-reply", ("PATCH",), ("review_id",)),
     Endpoint("order-bulk-status", ("POST",)),
     Endpoint("product-bulk-status", ("POST",)),
     Endpoint("product-bulk-prices", ("POST",)),
@@ -355,6 +360,17 @@ def build_graph(organization, owner, prefix):
         query={"payment_status": "paid"},
         shared=True,
     )
+    review = Review.objects.create(
+        organization=organization,
+        store=store,
+        product=product,
+        buyer=BuyerAccount.objects.create(subject=f"{prefix}-buyer", email=f"{prefix}@buyer.test"),
+        order=order,
+        author_name=f"{prefix} buyer",
+        rating=4,
+        title=f"{prefix} review",
+        body="Good.",
+    )
     Notification.objects.create(
         organization=organization,
         user=owner,
@@ -378,6 +394,7 @@ def build_graph(organization, owner, prefix):
         "customer_id": customer.id,
         "address_id": address.id,
         "order_id": order.id,
+        "review_id": review.id,
         "method_id": method.id,
         "discount_id": discount.id,
         "asset_id": asset.id,

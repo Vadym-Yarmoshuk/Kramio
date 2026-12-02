@@ -21,6 +21,7 @@ export type DownloadLink = Api.DownloadLink;
 export type AccountState = Api.AccountState;
 export type AccountOrder = Api.AccountOrder;
 export type SavedAddress = Api.SavedAddress;
+export type ProductReviews = Api.ProductReviews;
 
 export const storefrontBase = (storeId: string) => `/api/v1/storefront/stores/${storeId}`;
 

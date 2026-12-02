@@ -101,3 +101,21 @@ def stock_low(event):
         link="/inventory",
         event_id=event.id,
     )
+
+
+@subscribe("review.submitted", name="panel.notify_review", queue=NOTIFICATIONS_QUEUE)
+def review_submitted(event):
+    """Plan U3.11: a buyer wrote or sent again a review; catalog roles approve it."""
+    from backend.apps.reviews.models import Review
+
+    review = Review.objects.filter(pk=event.aggregate_id).select_related("product").first()
+    if review is None:
+        return
+    notify(
+        review.organization_id,
+        Notification.Kind.REVIEW_SUBMITTED,
+        capabilities=(Capability.MANAGE_CATALOG,),
+        params={"product": review.product.name, "rating": review.rating},
+        link="/reviews",
+        event_id=event.id,
+    )

@@ -101,13 +101,24 @@ def export_account(account: BuyerAccount, store) -> dict:
             }
             for order in account_orders(account, store)
         ],
+        "reviews": [
+            {
+                "product": review.product.name,
+                "rating": review.rating,
+                "title": review.title,
+                "body": review.body,
+                "status": review.status,
+                "created_at": review.created_at.isoformat(),
+            }
+            for review in account.reviews.filter(store=store).select_related("product")
+        ],
     }
 
 
 def delete_account(account: BuyerAccount) -> dict:
-    """Delete the account and what only it holds: saved addresses in every store and the
-    account's carts. Orders stay with the stores' owners (their customer records), only
-    the link to the account goes."""
+    """Delete the account and what only it holds: saved addresses in every store, the
+    account's carts and its reviews. Orders stay with the stores' owners (their customer
+    records), only the link to the account goes."""
     from backend.apps.carts.models import Cart
     from backend.apps.orders.models import Order
 
@@ -117,6 +128,8 @@ def delete_account(account: BuyerAccount) -> dict:
             "saved_addresses": BuyerAddress.objects.filter(buyer=account).count(),
             "carts": Cart.objects.filter(buyer_account=account).count(),
             "orders_unlinked": Order.objects.filter(buyer_account=account).count(),
+            "reviews": account.reviews.count(),
         }
-        account.delete()  # addresses and carts cascade; orders keep their data (SET_NULL)
+        # Addresses, carts and reviews cascade; orders keep their data (SET_NULL).
+        account.delete()
     return result

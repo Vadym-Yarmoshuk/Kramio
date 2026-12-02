@@ -68,6 +68,13 @@ class StorefrontFacetSerializer(serializers.Serializer):
     values = StorefrontFacetValueSerializer(many=True)
 
 
+class StorefrontRatingSerializer(serializers.Serializer):
+    average = serializers.DecimalField(
+        max_digits=2, decimal_places=1, allow_null=True, help_text="Null without reviews"
+    )
+    count = serializers.IntegerField(help_text="Published reviews")
+
+
 class StorefrontProductSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     slug = serializers.SlugField()
@@ -84,6 +91,7 @@ class StorefrontProductSerializer(serializers.Serializer):
     options = StorefrontOptionSerializer(
         many=True, help_text="Variant attributes to pick (empty in lists)."
     )
+    rating = StorefrontRatingSerializer()
 
 
 class StorefrontCategorySerializer(serializers.Serializer):

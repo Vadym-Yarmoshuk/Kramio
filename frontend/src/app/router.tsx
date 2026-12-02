@@ -23,6 +23,7 @@ export const router = createBrowserRouter([
       { path: 'products/:productId', lazy: page(() => import('../admin/pages/products/ProductDetailPage')) },
       { path: 'categories', lazy: page(() => import('../admin/pages/CategoriesPage')) },
       { path: 'inventory', lazy: page(() => import('../admin/pages/InventoryPage')) },
+      { path: 'reviews', lazy: page(() => import('../admin/pages/ReviewsPage')) },
       { path: 'customers', lazy: page(() => import('../admin/pages/customers/CustomersPage')) },
       { path: 'reports', lazy: page(() => import('../admin/pages/ReportsPage')) },
       { path: 'customers/:customerId', lazy: page(() => import('../admin/pages/customers/CustomerDetailPage')) },

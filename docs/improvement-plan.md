@@ -150,6 +150,27 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.11 — opinie o produktach (02.12.2026):**
+
+- Decyzje właściciela: opinię pisze tylko kupujący z kontem i z wysłanym lub zakończonym
+  zamówieniem produktu (jedna na produkt, odrzuconą można poprawić); moderacja przed
+  publikacją; ocena 1–5, tytuł, treść i publiczna odpowiedź sklepu; średnia na stronie
+  produktu, na karcie produktu i w SEO.
+- Aplikacja `backend/apps/reviews`: model `Review`, API sklepu (lista opublikowanych opinii
+  z rozkładem ocen i częścią dla zalogowanego kupującego; wysyłanie z limitem zapytań) i
+  panelu (lista, publikacja lub odrzucenie z powodem, odpowiedź). Zdarzenie
+  `review.submitted` i powiadomienie dla ról katalogu.
+- Dane produktu w sklepie mają `rating`; publikacja, odrzucenie i odpowiedź czyszczą cache
+  katalogu. JSON-LD produktu ma `AggregateRating`.
+- Dane osobowe: opinie są w eksporcie danych kupującego i znikają z kontem.
+- Panel: Katalog → Opinie (zakładki według statusu, akcje w tabeli). Sklep: sekcja opinii
+  na stronie produktu i gwiazdki na karcie; nowy element motywu `ReplyBox`.
+- **Do sprawdzenia przez prawnika:** informacja o weryfikacji opinii wymagana przez
+  dyrektywę Omnibus (w Polsce ustawa o przeciwdziałaniu nieuczciwym praktykom rynkowym).
+- Testy: 13 w backendzie (13/13 mutacji wykrytych) i wpisy w teście izolacji (z opinią w danych obu organizacji);
+  E2E: kupujący z kontem kupuje i otrzymuje produkt → pisze opinię → sprzedawca publikuje
+  i odpowiada → opinia, średnia i odpowiedź w sklepie. Zrzuty karty produktu odnowione.
+
 **Wynik U3.6 — realizacja z wielu magazynów i wygasanie rezerwacji (02.12.2026):**
 
 - Decyzje właściciela: najpierw jeden magazyn z całym zamówieniem, a gdy go nie ma,
@@ -728,7 +749,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | U3.8 | **SEO sklepu:** Django wstawia tytuł, opis, Open Graph i JSON-LD `Product` do HTML strony produktu; `sitemap.xml`, `robots.txt` — **ukończony 28.11.2026** | Core | M |
 | U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **ukończony 29.11.2026** (U3.9a: logowanie, historia, checkout; U3.9b: adresy, koszyk na koncie) | Core | L |
 | U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie — **ukończony 30.11.2026** | Core | M |
-| U3.11 | **Opinie o produktach** z moderacją | Core | M |
+| U3.11 | **Opinie o produktach** z moderacją — **ukończony 02.12.2026** | Core | M |
 | U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) | Pro | L |
 
 Uwaga do U3.8: sklep to aplikacja SPA. Wyszukiwarki i podglądy linków (Facebook, Slack)

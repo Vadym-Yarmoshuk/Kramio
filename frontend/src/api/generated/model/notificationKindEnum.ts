@@ -13,6 +13,7 @@
  * * `payment.refunded` - Refund
  * * `stock.low` - Low stock
  * * `order.expired` - Panel order expired
+ * * `review.submitted` - Review to approve
  * * `webhook.disabled` - Webhook endpoint switched off
  */
 export type NotificationKindEnum = typeof NotificationKindEnum[keyof typeof NotificationKindEnum];
@@ -25,5 +26,6 @@ export const NotificationKindEnum = {
   paymentrefunded: 'payment.refunded',
   stocklow: 'stock.low',
   orderexpired: 'order.expired',
+  reviewsubmitted: 'review.submitted',
   webhookdisabled: 'webhook.disabled',
 } as const;

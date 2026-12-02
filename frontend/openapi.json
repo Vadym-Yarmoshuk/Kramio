@@ -7938,6 +7938,252 @@
                 }
             }
         },
+        "/api/v1/reviews/": {
+            "get": {
+                "operationId": "reviews_retrieve",
+                "summary": "Reviews of the organization's products, newest first",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "approved",
+                                "pending",
+                                "rejected"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "reviews"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedReviewList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    }
+                }
+            }
+        },
+        "/api/v1/reviews/{review_id}/moderate/": {
+            "post": {
+                "operationId": "reviews_moderate_create",
+                "summary": "Publish or reject a review (the buyer sees the reason)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "review_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reviews"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModerationRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModerationRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModerationRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Review"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/reviews/{review_id}/reply/": {
+            "patch": {
+                "operationId": "reviews_reply_partial_update",
+                "summary": "Answer a review publicly (empty removes the answer)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "review_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reviews"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReplyRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReplyRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReplyRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Review"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/saved-filters/": {
             "get": {
                 "operationId": "saved_filters_list",
@@ -10936,6 +11182,183 @@
                             }
                         },
                         "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/storefront/stores/{store_id}/products/{product_id}/reviews/": {
+            "get": {
+                "operationId": "storefront_stores_products_reviews_retrieve",
+                "summary": "Published reviews of a product and the signed-in buyer's own",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "product_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductReviews"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "storefront_stores_products_reviews_create",
+                "summary": "Review a product you received (it waits for the store's approval)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "product_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "storefront"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewSubmitRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewSubmitRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewSubmitRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnReview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not signed in"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
                     }
                 }
             }
@@ -15834,6 +16257,30 @@
                 "type": "string",
                 "description": "* `percent` - Change by a percentage\n* `set` - Set an amount"
             },
+            "ModerationActionEnum": {
+                "enum": [
+                    "approve",
+                    "reject"
+                ],
+                "type": "string",
+                "description": "* `approve` - approve\n* `reject` - reject"
+            },
+            "ModerationRequest": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "$ref": "#/components/schemas/ModerationActionEnum"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Required to reject.",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "action"
+                ]
+            },
             "Notification": {
                 "type": "object",
                 "properties": {
@@ -15877,10 +16324,11 @@
                     "payment.refunded",
                     "stock.low",
                     "order.expired",
+                    "review.submitted",
                     "webhook.disabled"
                 ],
                 "type": "string",
-                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `order.expired` - Panel order expired\n* `webhook.disabled` - Webhook endpoint switched off"
+                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `order.expired` - Panel order expired\n* `review.submitted` - Review to approve\n* `webhook.disabled` - Webhook endpoint switched off"
             },
             "NotificationPage": {
                 "type": "object",
@@ -16709,6 +17157,33 @@
                     "selected_organization_id"
                 ]
             },
+            "OwnReview": {
+                "type": "object",
+                "properties": {
+                    "rating": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ReviewStatusEnum"
+                    },
+                    "rejection_reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "body",
+                    "rating",
+                    "rejection_reason",
+                    "status",
+                    "title"
+                ]
+            },
             "PaginatedActivityEntryList": {
                 "type": "object",
                 "properties": {
@@ -16789,6 +17264,36 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/Product"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "next",
+                    "previous",
+                    "results"
+                ]
+            },
+            "PaginatedReviewList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Review"
                         }
                     }
                 },
@@ -17297,6 +17802,16 @@
                     },
                     "status": {
                         "$ref": "#/components/schemas/ActiveArchivedStatusEnum"
+                    }
+                }
+            },
+            "PatchedReplyRequest": {
+                "type": "object",
+                "properties": {
+                    "reply": {
+                        "type": "string",
+                        "description": "Empty removes the answer.",
+                        "maxLength": 2000
                     }
                 }
             },
@@ -18244,6 +18759,51 @@
                     "name"
                 ]
             },
+            "ProductReviews": {
+                "type": "object",
+                "properties": {
+                    "average": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,1}(?:\\.\\d{0,1})?$",
+                        "nullable": true
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "distribution": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        },
+                        "description": "Stars ('5' to '1') to count"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "pages": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicReview"
+                        }
+                    },
+                    "viewer": {
+                        "$ref": "#/components/schemas/ReviewViewer"
+                    }
+                },
+                "required": [
+                    "average",
+                    "count",
+                    "distribution",
+                    "page",
+                    "pages",
+                    "results",
+                    "viewer"
+                ]
+            },
             "ProductRow": {
                 "type": "object",
                 "properties": {
@@ -18705,6 +19265,56 @@
                     "unit_price"
                 ]
             },
+            "PublicReview": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "author_name": {
+                        "type": "string",
+                        "description": "Empty: the buyer gave no name"
+                    },
+                    "rating": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "verified": {
+                        "type": "boolean",
+                        "description": "Always true: only buyers can review"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "reply": {
+                        "type": "string",
+                        "description": "The store's answer; empty when none"
+                    },
+                    "replied_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "author_name",
+                    "body",
+                    "created_at",
+                    "id",
+                    "rating",
+                    "replied_at",
+                    "reply",
+                    "title",
+                    "verified"
+                ]
+            },
             "Refund": {
                 "type": "object",
                 "properties": {
@@ -18803,6 +19413,142 @@
                 ],
                 "type": "string",
                 "description": "* `day` - day\n* `week` - week\n* `month` - month"
+            },
+            "Review": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "product_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "store_name": {
+                        "type": "string"
+                    },
+                    "author_name": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "rating": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": 0
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ReviewStatusEnum"
+                    },
+                    "rejection_reason": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "reply": {
+                        "type": "string"
+                    },
+                    "replied_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "moderated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "author_name",
+                    "body",
+                    "created_at",
+                    "id",
+                    "moderated_at",
+                    "product_id",
+                    "product_name",
+                    "rating",
+                    "rejection_reason",
+                    "replied_at",
+                    "reply",
+                    "status",
+                    "store_name",
+                    "title"
+                ]
+            },
+            "ReviewStatusEnum": {
+                "enum": [
+                    "pending",
+                    "approved",
+                    "rejected"
+                ],
+                "type": "string",
+                "description": "* `pending` - Waiting for approval\n* `approved` - Published\n* `rejected` - Rejected"
+            },
+            "ReviewSubmitRequest": {
+                "type": "object",
+                "properties": {
+                    "rating": {
+                        "type": "integer",
+                        "maximum": 5,
+                        "minimum": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "body": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "body",
+                    "rating",
+                    "title"
+                ]
+            },
+            "ReviewViewer": {
+                "type": "object",
+                "properties": {
+                    "signed_in": {
+                        "type": "boolean"
+                    },
+                    "can_review": {
+                        "type": "boolean",
+                        "description": "Signed in, received the product, and no review waiting or published"
+                    },
+                    "review": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnReview"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "can_review",
+                    "review",
+                    "signed_in"
+                ]
             },
             "SalesTotals": {
                 "type": "object",
@@ -20060,6 +20806,9 @@
                             "$ref": "#/components/schemas/StorefrontOption"
                         },
                         "description": "Variant attributes to pick (empty in lists)."
+                    },
+                    "rating": {
+                        "$ref": "#/components/schemas/StorefrontRating"
                     }
                 },
                 "required": [
@@ -20072,6 +20821,7 @@
                     "name",
                     "options",
                     "product_type",
+                    "rating",
                     "slug",
                     "variants"
                 ]
@@ -20108,6 +20858,26 @@
                     "page",
                     "page_size",
                     "results"
+                ]
+            },
+            "StorefrontRating": {
+                "type": "object",
+                "properties": {
+                    "average": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,1}(?:\\.\\d{0,1})?$",
+                        "nullable": true,
+                        "description": "Null without reviews"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "description": "Published reviews"
+                    }
+                },
+                "required": [
+                    "average",
+                    "count"
                 ]
             },
             "StorefrontStore": {

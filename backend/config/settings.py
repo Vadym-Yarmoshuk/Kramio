@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "backend.apps.notifications.apps.NotificationsConfig",
     "backend.apps.onboarding.apps.OnboardingConfig",
     "backend.apps.reports.apps.ReportsConfig",
+    "backend.apps.reviews.apps.ReviewsConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -320,6 +321,7 @@ SPECTACULAR_SETTINGS = {
         "DownloadUnavailableReasonEnum": "backend.apps.digital.serializers.UNAVAILABLE_REASONS",
         "OnboardingStepKeyEnum": "backend.apps.onboarding.services.STEPS",
         "ReportGroupEnum": "backend.apps.reports.services.GROUPS",
+        "ReviewStatusEnum": "backend.apps.reviews.models.Review.Status",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",

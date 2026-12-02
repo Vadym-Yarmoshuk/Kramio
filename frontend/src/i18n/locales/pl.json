@@ -62,7 +62,8 @@
     "settings": "Ustawienia",
     "stores": "Sklepy",
     "organization": "Organizacja",
-    "reports": "Raporty"
+    "reports": "Raporty",
+    "reviews": "Opinie"
   },
   "roles": {
     "owner": "Właściciel",
@@ -1000,7 +1001,8 @@
       "payment.refunded": "Zwrot {{amount}} {{currency}} za zamówienie {{number}}",
       "stock.low": "Niski stan: {{product}} ({{sku}}) w magazynie {{warehouse}}, zostało {{available}}",
       "webhook.disabled": "Endpoint webhooków wyłączony: {{url}}",
-      "order.expired": "Zamówienie {{number}} wygasło: minął okres rezerwacji, towar wrócił do sprzedaży"
+      "order.expired": "Zamówienie {{number}} wygasło: minął okres rezerwacji, towar wrócił do sprzedaży",
+      "review.submitted": "Nowa opinia do akceptacji: {{product}} ({{rating}}/5)"
     }
   },
   "gettingStarted": {
@@ -1091,5 +1093,53 @@
     "expiryDays": "Okres rezerwacji (dni)",
     "expiryHint": "0 trzyma rezerwację, dopóki nie zmienisz zamówienia.",
     "saved": "Ustawienia zapisane."
+  },
+  "reviews": {
+    "summary": "Ocena {{average}} na 5 z {{count}} opinii",
+    "title_section_one": "Opinie ({{count}})",
+    "title_section_few": "Opinie ({{count}})",
+    "title_section_many": "Opinie ({{count}})",
+    "title_section_other": "Opinie ({{count}})",
+    "none": "Ten produkt nie ma jeszcze opinii.",
+    "write": "Napisz opinię",
+    "yourRating": "Twoja ocena",
+    "title": "Tytuł",
+    "body": "Twoja opinia",
+    "send": "Wyślij opinię",
+    "moderationHint": "Sklep publikuje opinię po sprawdzeniu. Widać Twoje imię i pierwszą literę nazwiska.",
+    "signInToWrite": "Zaloguj się, aby napisać opinię",
+    "onlyBuyers": "Opinię można napisać po otrzymaniu produktu.",
+    "pending": "Dziękujemy! Opinia czeka na akceptację sklepu.",
+    "published": "Twoja opinia jest opublikowana.",
+    "rejected": "Sklep nie opublikował opinii: {{reason}}. Możesz ją zmienić i wysłać ponownie.",
+    "verified": "Potwierdzony zakup",
+    "anonymous": "Klient",
+    "storeReply": "Odpowiedź sklepu",
+    "stars_one": "{{count}} gwiazdka na 5",
+    "stars_few": "{{count}} gwiazdki na 5",
+    "stars_many": "{{count}} gwiazdek na 5",
+    "stars_other": "{{count}} gwiazdki na 5"
+  },
+  "reviewsAdmin": {
+    "title": "Opinie",
+    "intro": "Kupujący mogą ocenić produkty, które otrzymali. Opinia pojawia się w sklepie po akceptacji. Właściciel, admin i manager akceptują, odrzucają i odpowiadają.",
+    "statuses": {
+      "pending": "Do akceptacji",
+      "approved": "Opublikowane",
+      "rejected": "Odrzucone"
+    },
+    "rating": "Ocena",
+    "review": "Opinia",
+    "author": "Autor",
+    "approve": "Opublikuj",
+    "reject": "Odrzuć",
+    "reply": "Odpowiedz",
+    "approved": "Opinia jest opublikowana.",
+    "reason": "Odrzucona: {{reason}}",
+    "answered": "Twoja odpowiedź: {{reply}}",
+    "reasonLabel": "Powód",
+    "reasonHint": "Kupujący go zobaczy i może zmienić opinię.",
+    "replyLabel": "Odpowiedź publiczna",
+    "replyHint": "Widoczna pod opinią w sklepie. Zostaw puste, aby usunąć odpowiedź."
   }
 }

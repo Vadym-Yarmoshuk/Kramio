@@ -30,6 +30,7 @@ from backend.apps.catalog.models import Category, Price, Product, ProductImage, 
 from backend.apps.catalog.renditions import pick
 from backend.apps.catalog.search import search_products
 from backend.apps.openapi import errors
+from backend.apps.reviews.services import summaries as review_summaries
 from backend.apps.security.storefront import storefront_api
 from backend.apps.stores.models import Store
 from backend.apps.stores.serializers import store_logo_url
@@ -81,7 +82,7 @@ def _stock_for(store, products):
     )
 
 
-def _product_data(product, store, in_stock_ids, *, attributes, with_options=False):
+def _product_data(product, store, in_stock_ids, *, attributes, with_options=False, rating=None):
     variants = []
     for variant in product.storefront_variants:
         price = next(iter(variant.storefront_prices), None)
@@ -121,6 +122,8 @@ def _product_data(product, store, in_stock_ids, *, attributes, with_options=Fals
         "variants": variants,
         "attributes": shown,
         "options": options if with_options else [],
+        # Plan U3.11: published reviews.
+        "rating": rating or {"average": None, "count": 0},
     }
 
 
@@ -256,8 +259,15 @@ def _products_page(request, store, page, page_size, sort):
     page_products = list(products[start : start + page_size])
     in_stock_ids = _stock_for(store, page_products)
     attributes = defined(store)
+    ratings = review_summaries([product.id for product in page_products])
     results = [
-        _product_data(product, store, in_stock_ids, attributes=attributes)
+        _product_data(
+            product,
+            store,
+            in_stock_ids,
+            attributes=attributes,
+            rating=ratings[str(product.id)],
+        )
         for product in page_products
     ]
     return {
@@ -286,7 +296,12 @@ def storefront_product_detail(request, store_id, product_slug):
             return 404, {"detail": "Product not found."}
         stock = _stock_for(store, [product])
         return 200, _product_data(
-            product, store, stock, attributes=defined(store), with_options=True
+            product,
+            store,
+            stock,
+            attributes=defined(store),
+            with_options=True,
+            rating=review_summaries([product.id])[str(product.id)],
         )
 
     return cached_json(

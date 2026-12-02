@@ -12,6 +12,7 @@ export * from './payments/payments.ts';
 export * from './privacy/privacy.ts';
 export * from './products/products.ts';
 export * from './reports/reports.ts';
+export * from './reviews/reviews.ts';
 export * from './saved-filters/saved-filters.ts';
 export * from './search/search.ts';
 export * from './shipping/shipping.ts';
