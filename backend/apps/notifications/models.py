@@ -19,6 +19,7 @@ class Notification(models.Model):
         PAYMENT_NEEDS_REVIEW = "payment.needs_review", "Payment needs review"
         PAYMENT_REFUNDED = "payment.refunded", "Refund"
         STOCK_LOW = "stock.low", "Low stock"
+        ORDER_EXPIRED = "order.expired", "Panel order expired"
         WEBHOOK_DISABLED = "webhook.disabled", "Webhook endpoint switched off"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

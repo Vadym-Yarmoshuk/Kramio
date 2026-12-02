@@ -339,6 +339,22 @@ class ExpiryTests(PaymentTestCase):
         self.assertEqual(self.stock.reserved_quantity, 0)
         self.assertTrue(OutboxEvent.objects.filter(event_type="order.expired").exists())
 
+    def test_expiry_looks_past_open_orders_that_are_not_due(self):
+        # Plan U3.6: the oldest open order is not due yet; the run must still reach the next.
+        waiting, _ = self.place(payment_method="bank_transfer")
+        due, _ = self.place()
+        also_due, _ = self.place()
+        now = also_due.payments.get().created_at + timedelta(hours=25)
+
+        self.assertEqual(expire_unpaid_orders(now=now, batch=1), 1)  # the batch limits a run
+
+        for order in (waiting, due, also_due):
+            order.refresh_from_db()
+        self.assertEqual(waiting.status, Order.Status.CONFIRMED)
+        self.assertEqual(due.status, Order.Status.CANCELLED)
+        self.assertEqual(also_due.status, Order.Status.CONFIRMED)
+        self.assertEqual(expire_unpaid_orders(now=now, batch=1), 1)
+
     def test_an_online_payment_expires_after_the_timeout(self):
         order, _ = self.place()
         created = order.payments.get().created_at

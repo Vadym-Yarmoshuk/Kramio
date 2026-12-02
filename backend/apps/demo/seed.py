@@ -41,7 +41,13 @@ from backend.apps.checkout.tax import tax_breakdown, total_vat
 from backend.apps.digital.models import DigitalAsset
 from backend.apps.digital.services import grant_for_order
 from backend.apps.discounts.models import DiscountCode
-from backend.apps.orders.models import Customer, Order, OrderItem, OrderStatusHistory
+from backend.apps.orders.models import (
+    Customer,
+    Order,
+    OrderAllocation,
+    OrderItem,
+    OrderStatusHistory,
+)
 from backend.apps.organizations.models import Membership, Organization
 from backend.apps.payments.models import Payment
 from backend.apps.stores.models import Store
@@ -480,6 +486,23 @@ def seed(owner, *, slug: str, rng: random.Random | None = None) -> Organization:
     return organization
 
 
+def _allocate(order):
+    """Allocation rows for the order's physical lines in its warehouse (plan U3.6)."""
+    quantities = {}
+    for item in order.items.filter(product_type=Product.Type.PHYSICAL):
+        quantities[item.variant_id] = quantities.get(item.variant_id, 0) + item.quantity
+    OrderAllocation.objects.bulk_create(
+        OrderAllocation(
+            organization_id=order.organization_id,
+            order=order,
+            warehouse_id=order.warehouse_id,
+            variant_id=variant_id,
+            quantity=quantity,
+        )
+        for variant_id, quantity in quantities.items()
+    )
+
+
 def _orders(organization, store, warehouse, customers, variants, rng):
     now = timezone.now()
     outcomes = (
@@ -565,6 +588,8 @@ def _orders(organization, store, warehouse, customers, variants, rng):
                 StockItem.objects.filter(warehouse=warehouse, variant=variant).update(
                     reserved_quantity=F("reserved_quantity") + quantity
                 )
+        if order.warehouse_id and status != Order.Status.CANCELLED:
+            _allocate(order)
         history = ["confirmed"]
         if status in (Order.Status.SHIPPED, Order.Status.COMPLETED):
             history.append("shipped")

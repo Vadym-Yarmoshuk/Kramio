@@ -10,6 +10,7 @@ def stocked_variant_ids(organization_id):
         StockItem.objects.filter(
             organization_id=organization_id,
             warehouse__organization_id=organization_id,
+            warehouse__sellable=True,
         )
         .values("variant_id")
         .annotate(free=Sum(F("quantity") - F("reserved_quantity")))

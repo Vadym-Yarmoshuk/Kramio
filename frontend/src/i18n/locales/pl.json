@@ -26,7 +26,9 @@
     "saved": "Zmiany zapisane.",
     "search": "Szukaj",
     "slug": "Slug",
-    "status": "Status"
+    "status": "Status",
+    "yes": "Tak",
+    "no": "Nie"
   },
   "errors": {
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -226,7 +228,8 @@
       "refunded": "Oznaczyć zamówienie jako zwrócone? Najpierw oddaj pieniądze klientowi poza platformą."
     },
     "digitalConsent": "Zgoda na natychmiastową dostawę cyfrową: {{date}}",
-    "discount": "Rabat"
+    "discount": "Rabat",
+    "pickList": "Lista kompletacji według magazynu"
   },
   "products": {
     "title": "Produkty",
@@ -296,7 +299,12 @@
     "deltaHint": "Dodatnia dodaje, ujemna odejmuje. Stan nie może spaść poniżej rezerwacji.",
     "reason": "Powód",
     "by": "Autor",
-    "createWarehouse": "Nowy magazyn"
+    "createWarehouse": "Nowy magazyn",
+    "editWarehouse": "Edytuj magazyn",
+    "priority": "Priorytet",
+    "priorityHint": "Zamówienia biorą towar najpierw z magazynu o najniższej liczbie. Zamówienie idzie z jednego magazynu, gdy jeden ma wszystko.",
+    "sellable": "Sprzedaje",
+    "sellableHint": "Magazyn, który nie sprzedaje (zwroty, serwis), nie daje towaru do zamówień ani do dostępności w sklepie."
   },
   "customers": {
     "title": "Klienci",
@@ -991,7 +999,8 @@
       "payment.needs_review": "Zamówienie {{number}}: płatność wymaga decyzji",
       "payment.refunded": "Zwrot {{amount}} {{currency}} za zamówienie {{number}}",
       "stock.low": "Niski stan: {{product}} ({{sku}}) w magazynie {{warehouse}}, zostało {{available}}",
-      "webhook.disabled": "Endpoint webhooków wyłączony: {{url}}"
+      "webhook.disabled": "Endpoint webhooków wyłączony: {{url}}",
+      "order.expired": "Zamówienie {{number}} wygasło: minął okres rezerwacji, towar wrócił do sprzedaży"
     }
   },
   "gettingStarted": {
@@ -1075,5 +1084,12 @@
       "payments": "Metoda, która przyjęła płatność; dla nieopłaconego zamówienia jego ostatnia próba. Zamówienia z panelu bez płatności są w grupie „Bez płatności w systemie”."
     },
     "taxNote": "Raport pomaga w księgowości. Kwoty VAT musi potwierdzić księgowy."
+  },
+  "orderSettings": {
+    "tab": "Zamówienia",
+    "intro": "Zamówienie utworzone w panelu rezerwuje towar po potwierdzeniu. Jeśli zostaje potwierdzone (bez płatności i bez realizacji), po tej liczbie dni jest anulowane, a towar wraca do sprzedaży. Role obsługi zamówień dostają powiadomienie.",
+    "expiryDays": "Okres rezerwacji (dni)",
+    "expiryHint": "0 trzyma rezerwację, dopóki nie zmienisz zamówienia.",
+    "saved": "Ustawienia zapisane."
   }
 }

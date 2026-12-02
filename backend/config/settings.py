@@ -372,6 +372,7 @@ CELERY_BEAT_SCHEDULE = {
     "purge-outbox": {"task": "events.purge_outbox", "schedule": 60 * 60},
     # Cancel unpaid checkout orders after their payment deadline and release their stock.
     "expire-unpaid-orders": {"task": "payments.expire_unpaid_orders", "schedule": 60 * 60},
+    "expire-panel-orders": {"task": "orders.expire_panel_orders", "schedule": 60 * 60},
     # Delete expired, empty and old converted guest carts.
     "purge-carts": {"task": "carts.purge", "schedule": 24 * 60 * 60},
     # Read tracking of open shipments from their carriers (webhooks may not reach us).

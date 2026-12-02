@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  PatchedWarehouseUpdateRequest,
   Warehouse,
   WarehouseCreateRequest
 } from '../../model';
@@ -74,6 +75,30 @@ export const warehousesCreate = async (warehouseCreateRequest: WarehouseCreateRe
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(warehouseCreateRequest)
+  }
+);}
+
+
+export const getWarehousesPartialUpdateUrl = (warehouseId: string,) => {
+
+
+
+
+  return `/api/v1/warehouses/${warehouseId}/`
+}
+
+/**
+ * @summary Rename a warehouse or change its priority and whether it sells
+ */
+export const warehousesPartialUpdate = async (warehouseId: string,
+    patchedWarehouseUpdateRequest?: PatchedWarehouseUpdateRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<Warehouse> => {
+
+  return orvalFetch<Warehouse>(getWarehousesPartialUpdateUrl(warehouseId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedWarehouseUpdateRequest)
   }
 );}
 

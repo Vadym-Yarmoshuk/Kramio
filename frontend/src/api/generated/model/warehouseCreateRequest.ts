@@ -12,4 +12,12 @@ export interface WarehouseCreateRequest {
      * @maxLength 255
      */
   name: string;
+  /**
+     * Orders take stock from the lowest number first (plan U3.6).
+     * @minimum 0
+     * @maximum 1000
+     */
+  priority?: number;
+  /** false: the stock is kept out of orders and storefront availability. */
+  sellable?: boolean;
 }

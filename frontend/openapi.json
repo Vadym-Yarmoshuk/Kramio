@@ -4513,6 +4513,101 @@
                 }
             }
         },
+        "/api/v1/orders/settings/": {
+            "get": {
+                "operationId": "orders_settings_retrieve",
+                "summary": "Order settings",
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "orders_settings_partial_update",
+                "summary": "Change how long panel orders hold stock (owners and admins)",
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedOrderSettingsRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedOrderSettingsRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedOrderSettingsRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/stats/": {
             "get": {
                 "operationId": "orders_stats_retrieve",
@@ -12794,6 +12889,105 @@
                     }
                 }
             }
+        },
+        "/api/v1/warehouses/{warehouse_id}/": {
+            "patch": {
+                "operationId": "warehouses_partial_update",
+                "summary": "Rename a warehouse or change its priority and whether it sells",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "warehouse_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "warehouses"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedWarehouseUpdateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedWarehouseUpdateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedWarehouseUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Warehouse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Conflict with the current state (duplicate, sold out, rule violation)"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -15682,10 +15876,11 @@
                     "payment.needs_review",
                     "payment.refunded",
                     "stock.low",
+                    "order.expired",
                     "webhook.disabled"
                 ],
                 "type": "string",
-                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `webhook.disabled` - Webhook endpoint switched off"
+                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `order.expired` - Panel order expired\n* `webhook.disabled` - Webhook endpoint switched off"
             },
             "NotificationPage": {
                 "type": "object",
@@ -15857,7 +16052,15 @@
                     "warehouse_name": {
                         "type": "string",
                         "readOnly": true,
-                        "nullable": true
+                        "nullable": true,
+                        "description": "The warehouse when one holds the whole order; null when split"
+                    },
+                    "allocations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderAllocation"
+                        },
+                        "readOnly": true
                     },
                     "customer": {
                         "allOf": [
@@ -16012,6 +16215,7 @@
                     }
                 },
                 "required": [
+                    "allocations",
                     "billing_address",
                     "buyer_tax_id",
                     "created_at",
@@ -16043,6 +16247,36 @@
                     "tax_total",
                     "total",
                     "updated_at",
+                    "warehouse_name"
+                ]
+            },
+            "OrderAllocation": {
+                "type": "object",
+                "description": "Stock reserved for the order in one warehouse (plan U3.6).",
+                "properties": {
+                    "warehouse_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "warehouse_name": {
+                        "type": "string"
+                    },
+                    "variant_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "quantity",
+                    "sku",
+                    "variant_id",
+                    "warehouse_id",
                     "warehouse_name"
                 ]
             },
@@ -16242,6 +16476,20 @@
                 "required": [
                     "quantity",
                     "variant_id"
+                ]
+            },
+            "OrderSettings": {
+                "type": "object",
+                "properties": {
+                    "panel_order_expiry_days": {
+                        "type": "integer",
+                        "maximum": 365,
+                        "minimum": 0,
+                        "description": "A panel order that stays confirmed (not paid, not in progress) this many days is cancelled and its stock goes back; 0: never."
+                    }
+                },
+                "required": [
+                    "panel_order_expiry_days"
                 ]
             },
             "OrderSourceEnum": {
@@ -16903,6 +17151,17 @@
                     }
                 }
             },
+            "PatchedOrderSettingsRequest": {
+                "type": "object",
+                "properties": {
+                    "panel_order_expiry_days": {
+                        "type": "integer",
+                        "maximum": 365,
+                        "minimum": 0,
+                        "description": "A panel order that stays confirmed (not paid, not in progress) this many days is cancelled and its stock goes back; 0: never."
+                    }
+                }
+            },
             "PatchedOrderStatusChangeRequest": {
                 "type": "object",
                 "properties": {
@@ -17219,6 +17478,24 @@
                     "primary_color": {
                         "type": "string",
                         "maxLength": 7
+                    }
+                }
+            },
+            "PatchedWarehouseUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "maximum": 1000,
+                        "minimum": 0
+                    },
+                    "sellable": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -20036,6 +20313,14 @@
                         "readOnly": true,
                         "pattern": "^[-a-zA-Z0-9_]+$"
                     },
+                    "priority": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": 0
+                    },
+                    "sellable": {
+                        "type": "boolean"
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time",
@@ -20046,6 +20331,8 @@
                     "created_at",
                     "id",
                     "name",
+                    "priority",
+                    "sellable",
                     "slug"
                 ]
             },
@@ -20056,6 +20343,18 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 255
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "maximum": 1000,
+                        "minimum": 0,
+                        "default": 100,
+                        "description": "Orders take stock from the lowest number first (plan U3.6)."
+                    },
+                    "sellable": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "false: the stock is kept out of orders and storefront availability."
                     }
                 },
                 "required": [

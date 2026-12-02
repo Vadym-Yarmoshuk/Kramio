@@ -19,7 +19,7 @@ from backend.apps.tenancy.permissions import TenantMember, allows
 class WarehouseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Warehouse
-        fields = ("id", "name", "slug", "created_at")
+        fields = ("id", "name", "slug", "priority", "sellable", "created_at")
         read_only_fields = ("id", "slug", "created_at")
 
 
@@ -59,6 +59,22 @@ class StockableVariantSerializer(serializers.Serializer):
 
 class WarehouseCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
+    priority = serializers.IntegerField(
+        min_value=0,
+        max_value=1000,
+        default=100,
+        help_text="Orders take stock from the lowest number first (plan U3.6).",
+    )
+    sellable = serializers.BooleanField(
+        default=True,
+        help_text="false: the stock is kept out of orders and storefront availability.",
+    )
+
+
+class WarehouseUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=255, required=False)
+    priority = serializers.IntegerField(min_value=0, max_value=1000, required=False)
+    sellable = serializers.BooleanField(required=False)
 
 
 class AdjustmentSerializer(serializers.Serializer):
@@ -79,20 +95,58 @@ class AdjustmentSerializer(serializers.Serializer):
 @permission_classes([TenantMember, allows(Capability.MANAGE_WAREHOUSES)])
 def warehouses(request):
     tenant = current_tenant(request)
-    qs = Warehouse.objects.for_tenant(tenant).order_by("name")
+    qs = Warehouse.objects.for_tenant(tenant).order_by("priority", "name")
     if request.method == "GET":
         return Response(WarehouseSerializer(qs, many=True).data)
-    name = str(request.data.get("name", "")).strip()
+    serializer = WarehouseCreateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    name = serializer.validated_data["name"].strip()
     slug = slugify(name)
     if not slug:
         return Response({"name": "Provide a valid warehouse name."}, status=400)
     try:
         warehouse = Warehouse.objects.create(
-            organization_id=tenant.organization_id, name=name, slug=slug
+            organization_id=tenant.organization_id,
+            name=name,
+            slug=slug,
+            priority=serializer.validated_data["priority"],
+            sellable=serializer.validated_data["sellable"],
         )
     except IntegrityError:
         return Response({"name": "A warehouse with this name already exists."}, status=409)
     return Response(WarehouseSerializer(warehouse).data, status=201)
+
+
+@extend_schema(
+    request=WarehouseUpdateSerializer,
+    responses={200: WarehouseSerializer, **errors(400, 403, 404, 409)},
+    summary="Rename a warehouse or change its priority and whether it sells",
+)
+@api_view(["PATCH"])
+@permission_classes([TenantMember, allows(Capability.MANAGE_WAREHOUSES)])
+def warehouse_detail(request, warehouse_id):
+    warehouse = (
+        Warehouse.objects.for_tenant(current_tenant(request)).filter(id=warehouse_id).first()
+    )
+    if warehouse is None:
+        return Response({"detail": "Warehouse not found."}, status=404)
+    serializer = WarehouseUpdateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    if "name" in data:
+        name = data["name"].strip()
+        if not slugify(name):
+            return Response({"name": "Provide a valid warehouse name."}, status=400)
+        warehouse.name, warehouse.slug = name, slugify(name)
+    for field in ("priority", "sellable"):
+        if field in data:
+            setattr(warehouse, field, data[field])
+    try:
+        with transaction.atomic():
+            warehouse.save()
+    except IntegrityError:
+        return Response({"name": "A warehouse with this name already exists."}, status=409)
+    return Response(WarehouseSerializer(warehouse).data)
 
 
 @extend_schema(responses=StockItemSerializer(many=True), summary="Stock per warehouse and SKU")

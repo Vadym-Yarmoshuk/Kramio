@@ -73,6 +73,12 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Several warehouses (plan U3.6): each warehouse has a priority and can be kept out of
+  sale (returns, repairs). An order takes everything from the first warehouse that has
+  it all, otherwise its lines are split over warehouses by priority; the order page shows
+  a pick list per warehouse, and shipping and cancelling use it. Panel orders that stay
+  confirmed release their stock after the organization's reservation period (default 14
+  days) with a notification (`docs/guides/warehouses.md`).
 - Accessibility tests (plan U3.20): axe checks key panel and storefront pages for WCAG
   2.1 A and AA problems in both themes (`frontend/e2e/accessibility.spec.ts`).
 - Visual tests (plan U3.21): screenshots of every Storybook story in the White and Black
@@ -254,6 +260,10 @@ All notable changes to the Kramio Core. The format follows
 
 ### Fixed
 
+- The storefront showed "in stock" when the stock lay in several warehouses, but the
+  order could not be confirmed; orders now split over warehouses (plan U3.6).
+- The hourly expiry of unpaid storefront orders looked only at the 500 oldest open orders;
+  it now checks all of them.
 - Accessibility: the page title in the panel is a level-one heading; the notification
   badge no longer conflicts with the bell button's name; the duplicate image link in a
   product card is hidden from screen readers and the tab order (plan U3.20).

@@ -193,11 +193,27 @@ class OrderItemSerializer(serializers.ModelSerializer):
         return str((item.unit_price * item.quantity).quantize(CENT))
 
 
+class OrderAllocationSerializer(serializers.Serializer):
+    """Stock reserved for the order in one warehouse (plan U3.6)."""
+
+    warehouse_id = serializers.UUIDField()
+    warehouse_name = serializers.CharField(source="warehouse.name")
+    variant_id = serializers.UUIDField()
+    sku = serializers.CharField(source="variant.sku")
+    quantity = serializers.IntegerField()
+
+
 class OrderSerializer(serializers.ModelSerializer):
     shipping_address = AddressSnapshotField(read_only=True)
     billing_address = AddressSnapshotField(read_only=True)
     store_id = serializers.UUIDField(read_only=True)
-    warehouse_name = serializers.CharField(source="warehouse.name", read_only=True, allow_null=True)
+    warehouse_name = serializers.CharField(
+        source="warehouse.name",
+        read_only=True,
+        allow_null=True,
+        help_text="The warehouse when one holds the whole order; null when split",
+    )
+    allocations = OrderAllocationSerializer(many=True, read_only=True)
     customer = CustomerSerializer(read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
     tax_breakdown = TaxRowSerializer(many=True, read_only=True)
@@ -218,6 +234,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "store_id",
             "store_name",
             "warehouse_name",
+            "allocations",
             "customer",
             "shipping_address",
             "billing_address",

@@ -150,6 +150,27 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.6 — realizacja z wielu magazynów i wygasanie rezerwacji (02.12.2026):**
+
+- Decyzje właściciela: najpierw jeden magazyn z całym zamówieniem, a gdy go nie ma,
+  podział pozycji według priorytetu; flaga „sprzedaje” dla magazynu; zamówienia z panelu
+  wygasają po okresie organizacji (domyślnie 14 dni, 0 wyłącza) z powiadomieniem.
+- Model: `Warehouse.priority`, `Warehouse.sellable`, nowy `OrderAllocation` (zamówienie ×
+  magazyn × wariant × ilość), `Organization.panel_order_expiry_days`. Migracja danych
+  tworzy przydziały dla zamówień zarezerwowanych wcześniej w jednym magazynie.
+- Rezerwacja, wydanie i anulowanie działają na przydziałach. Zamówienie pokazuje listę
+  kompletacji według magazynu; `allocations` w API i w zdarzeniu `order.status_changed`.
+- Dostępność w sklepie liczy tylko magazyny, które sprzedają (wcześniej sklep mógł
+  pokazać „dostępny”, gdy towar leżał w kilku magazynach, a zamówienie się nie udawało).
+- Wygasanie: zadanie `orders.expire_panel_orders` co godzinę; zdarzenie `order.expired`
+  ze źródłem; powiadomienie dla ról zamówień (bez e-maila do kupującego). Poprawka:
+  wygasanie zamówień ze sklepu sprawdzało tylko 500 najstarszych otwartych zamówień.
+- Panel: magazyny z priorytetem i przełącznikiem „Sprzedaje” (dodawanie i edycja),
+  Organizacja → Zamówienia: okres rezerwacji.
+- Testy: 17 w backendzie plus test wygasania płatności (14/14 mutacji wykrytych), wpisy w teście izolacji; E2E:
+  magazyn zwrotów bez sprzedaży → zamówienie 4 sztuk dzieli się 2 + 2 → lista kompletacji
+  → ustawienie okresu rezerwacji.
+
 **Wynik U3.20 i U3.21 — testy dostępności i testy wizualne (02.12.2026):**
 
 - Decyzje właściciela: axe na kluczowych stronach panelu i sklepu w obu motywach, każde
@@ -559,7 +580,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | U3.3 | **Faktury PDF** z numeracją per sklep — **ukończony 29.11.2026**; korekty (U3.3a) — **ukończone 29.11.2026** | Core | M |
 | U3.4 | **KSeF** (wysyłka faktur do systemu MF) | Pro | L |
 | U3.5 | **InPost (Paczkomaty) i kurierzy:** wybór punktu w checkoucie, etykiety, śledzenie przesyłki — **ukończony 29.11.2026** (Core: U3.5a, moduł InPost w Pro: U3.5b) | Core + Pro | L |
-| U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) | Core | M |
+| U3.6 | **Realizacja z wielu magazynów** i wygasanie rezerwacji (z Roadmap v2) — **ukończony 02.12.2026** | Core | M |
 | U3.7 | **Stripe Connect:** płatności na konto każdego sprzedawcy (z Roadmap v2) | Pro | L |
 
 **Wynik U3.5b — moduł InPost w Pro (29.11.2026):**

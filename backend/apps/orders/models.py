@@ -214,6 +214,39 @@ class OrderItem(models.Model):
         ]
 
 
+class OrderAllocation(models.Model):
+    """Stock of one variant reserved for an order in one warehouse (plan U3.6).
+
+    An order takes everything from one warehouse when one has it all, otherwise its lines
+    are split over warehouses by priority. Shipping deducts the allocated stock;
+    cancelling releases it and deletes the rows.
+    """
+
+    objects = TenantManager()
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="allocations")
+    warehouse = models.ForeignKey(
+        "catalog.Warehouse", on_delete=models.PROTECT, related_name="allocations"
+    )
+    variant = models.ForeignKey(
+        "catalog.ProductVariant", on_delete=models.PROTECT, related_name="allocations"
+    )
+    quantity = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("order", "warehouse", "variant"), name="order_allocation_unique"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="order_allocation_quantity_positive"
+            ),
+        ]
+
+
 class OrderStatusHistory(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="status_history")

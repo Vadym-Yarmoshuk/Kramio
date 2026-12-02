@@ -12,5 +12,11 @@ export interface Warehouse {
   name: string;
   /** @pattern ^[-a-zA-Z0-9_]+$ */
   readonly slug: string;
+  /**
+     * @minimum 0
+     * @maximum 32767
+     */
+  priority: number;
+  sellable: boolean;
   readonly created_at: string;
 }
