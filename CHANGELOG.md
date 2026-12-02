@@ -73,6 +73,11 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Accessibility tests (plan U3.20): axe checks key panel and storefront pages for WCAG
+  2.1 A and AA problems in both themes (`frontend/e2e/accessibility.spec.ts`).
+- Visual tests (plan U3.21): screenshots of every Storybook story in the White and Black
+  themes, run in the official Playwright image locally (`just visual`) and in CI
+  (`docs/guides/accessibility-and-visual-tests.md`).
 - Sales reports (plan U3.18): Sales → Reports for owners, admins, managers and
   accountants (capability `view_reports`). Sales of the selected store per day, week or
   month, per variant and per payment provider, with net, VAT, gross, refunds and the
@@ -249,6 +254,9 @@ All notable changes to the Kramio Core. The format follows
 
 ### Fixed
 
+- Accessibility: the page title in the panel is a level-one heading; the notification
+  badge no longer conflicts with the bell button's name; the duplicate image link in a
+  product card is hidden from screen readers and the tab order (plan U3.20).
 - Orders created in the panel store their VAT (item rates and the breakdown per rate) like
   checkout orders. Before, their VAT was 0 in invoices and reports (plan U3.18).
 - Multi-line text fields grow with their content (the theme had a fixed height).

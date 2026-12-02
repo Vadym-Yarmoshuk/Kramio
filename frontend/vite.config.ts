@@ -38,7 +38,12 @@ export default defineConfig(({ mode }) => {
       allowedHosts: ['frontend'],
       // Docker Desktop on Windows and macOS does not forward file-change events from
       // bind mounts, so the dev server polls when VITE_USE_POLLING=1 (set in compose.yaml).
-      watch: env.VITE_USE_POLLING === '1' ? { usePolling: true, interval: 300 } : undefined,
+      // Test and build output (Playwright, Storybook) is not source: changes there must not
+      // reload the app while the tests run.
+      watch: {
+        ...(env.VITE_USE_POLLING === '1' ? { usePolling: true, interval: 300 } : {}),
+        ignored: ['**/storybook-static/**', '**/visual-results/**', '**/visual-report/**', '**/test-results/**', '**/playwright-report/**'],
+      },
       proxy: {
         '/api': { target: backendUrl, changeOrigin: true },
         '/admin': { target: backendUrl, changeOrigin: true },

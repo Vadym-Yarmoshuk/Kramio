@@ -150,6 +150,25 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.20 i U3.21 — testy dostępności i testy wizualne (02.12.2026):**
+
+- Decyzje właściciela: axe na kluczowych stronach panelu i sklepu w obu motywach, każde
+  naruszenie WCAG 2.1 A/AA to błąd (wyjątki tylko opisane w teście); zrzuty historii
+  Storybook w obu motywach w oficjalnym obrazie Playwright (Linux), lokalnie i w CI.
+- U3.20: `e2e/accessibility.spec.ts` (`@axe-core/playwright`): panel (pulpit, zamówienia,
+  zamówienie, produkty, produkt, ustawienia sklepu, raporty, organizacja) i sklep (strona
+  główna, produkt, koszyk, checkout). Test znalazł i naprawiliśmy 3 problemy: tytuł strony
+  panelu nie był nagłówkiem `h1`; plakietka dzwonka psuła nazwę przycisku; link obrazu
+  w karcie produktu nie miał nazwy (teraz ukryty, bo nazwa produktu jest linkiem).
+- U3.21: `visual/stories.spec.ts`: 16 historii × 2 motywy = 32 wzorce w
+  `visual/__screenshots__`. `just visual` i `just visual-update` w obrazie
+  `mcr.microsoft.com/playwright`; nowe zadanie CI „Visual” z raportem różnic jako
+  artefaktem i kontrolą zgodności tagu obrazu z wersją `@playwright/test`.
+- Sprawdzenie testów: cofnięcie poprawki dzwonka daje błąd axe; zmiana koloru `success`
+  w motywie Black daje 8 różnych zrzutów.
+- Ręczne sprawdzenia (klawiatura, czytnik ekranu, powiększenie) opisuje
+  `docs/guides/accessibility-and-visual-tests.md`.
+
 **Wynik U3.18 — raporty sprzedaży (02.12.2026):**
 
 - Decyzje właściciela: sprzedaż liczona jak na Przeglądzie (bez szkiców i anulowanych,
@@ -808,8 +827,8 @@ niż pełny SSR i wystarczy dla większości sklepów.
 | # | Funkcja | Core/Pro | Rozmiar |
 |---|---|---|---|
 | U3.19 | **Storybook** z przełącznikiem motywów: katalog komponentów dla kupujących szablon — **ukończony 28.11.2026** | Core | M |
-| U3.20 | **Testy dostępności** (axe w Playwright) dla kluczowych stron | Core | S |
-| U3.21 | **Testy wizualne** zrzutów w obu motywach (rozszerzenie testów z U1) | Core | S |
+| U3.20 | **Testy dostępności** (axe w Playwright) dla kluczowych stron — **ukończony 02.12.2026** | Core | S |
+| U3.21 | **Testy wizualne** zrzutów w obu motywach (rozszerzenie testów z U1) — **ukończony 02.12.2026** | Core | S |
 
 **Wynik U3.19 (28.11.2026):**
 

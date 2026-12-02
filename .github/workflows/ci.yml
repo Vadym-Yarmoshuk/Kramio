@@ -100,3 +100,37 @@ jobs:
         run: npm run bundle:check
       - name: Storybook builds (every story compiles)
         run: npm run build-storybook
+
+  visual:
+    name: Visual (Storybook screenshots, White and Black)
+    runs-on: ubuntu-latest
+    # The same image as `just visual`, so fonts and rendering match the committed images.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: npm ci
+      - name: The image tag matches @playwright/test
+        run: |
+          version="$(node -p "require('@playwright/test/package.json').version")"
+          for file in ../justfile ../.github/workflows/ci.yml; do
+            grep -q "playwright:v${version}-noble" "$file" || { echo "::error::Use the image tag v${version}-noble in ${file#../}."; exit 1; }
+          done
+      - name: Build Storybook
+        run: npm run build-storybook
+      - name: Screenshots match visual/__screenshots__ (run 'just visual-update' for intended changes)
+        run: npm run visual
+      - name: Upload the differences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: |
+            frontend/visual-report/
+            frontend/visual-results/
+          retention-days: 7

@@ -10,12 +10,13 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b && tsc -p tsconfig.node.json",
-    "lint": "oxlint --type-aware --max-warnings=14 src scripts e2e",
+    "lint": "oxlint --type-aware --max-warnings=14 src scripts e2e visual",
     "lint:fix": "oxlint --type-aware --fix src scripts e2e",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "visual": "playwright test -c playwright.visual.config.ts",
     "i18n:check": "node scripts/check-i18n.mjs",
     "theme:check": "node scripts/check-theme.mjs",
     "bundle:check": "node scripts/check-bundles.mjs",
@@ -43,6 +44,7 @@
     "react-router": "^8.5.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@storybook/react-vite": "^10.6.9",
     "@testing-library/dom": "^10.4.2",

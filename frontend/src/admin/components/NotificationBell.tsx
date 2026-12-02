@@ -48,7 +48,8 @@ export default function NotificationBell() {
     <>
       <Tooltip title={t('notifications.title')}>
         <IconButton onClick={(event) => setAnchor(event.currentTarget)} aria-label={t('notifications.open', { count: unread })}>
-          <Badge badgeContent={unread} color="error" max={99}>
+          {/* The button's name already says the count; screen readers skip the badge. */}
+          <Badge badgeContent={unread || null} color="error" max={99} slotProps={{ badge: { 'aria-hidden': true } }}>
             <NotificationsNoneRoundedIcon />
           </Badge>
         </IconButton>

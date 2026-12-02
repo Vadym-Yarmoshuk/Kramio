@@ -14,7 +14,8 @@ Everything runs in Docker; use `just` (see `justfile`):
 | Start the stack | `just up` (panel http://localhost:8080, storefront http://shop.localhost:8080) |
 | All checks (run before you finish) | `just check` |
 | Backend tests only | `just test -k <name>` |
-| End-to-end tests | `just e2e` (stack running) |
+| End-to-end tests | `just e2e` (stack running); includes axe accessibility checks |
+| Visual tests | `just visual` (Storybook stories in both themes, in Docker); `just visual-update` after an intended UI change (commit the images) |
 | After any API change | `just api-types` (OpenAPI schema + generated TS client; commit both) |
 | After a model change | `just makemigrations`, then `just migrations-check` |
 | Demo data | `just seed-demo` |

@@ -18,6 +18,7 @@
 | [Notifications](guides/notifications.md) | The panel's notification centre: events, recipients by role, low stock |
 | [Getting-started checklist](guides/getting-started-checklist.md) | The overview card that leads a new organization to its first order |
 | [Sales reports](guides/sales-reports.md) | Sales per period, product and payment provider; net, VAT, refunds; CSV |
+| [Accessibility and visual tests](guides/accessibility-and-visual-tests.md) | axe checks of key pages and screenshot tests of the stories, in both themes |
 | [Lists](guides/lists.md) | Saved filters; bulk actions on products and orders |
 | [Catalog cache](guides/catalog-cache.md) | Public catalog answers in Valkey, versions per organization, ETags |
 | [Search and sorting](guides/search.md) | Typo-tolerant product search, ranking, storefront sorting, the panel's Ctrl+K window |
