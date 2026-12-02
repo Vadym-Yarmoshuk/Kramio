@@ -139,10 +139,14 @@ def apply_discount_to_cart(store, cart, code) -> AppliedDiscount:
         raise CheckoutError(str(exc), field="discount_code") from None
 
 
-def line_rate(line, settings_row):
+def product_rate(product, settings_row):
     """The product's VAT rate, or the store's when the product has none."""
-    rate = line.product.vat_rate_percent
+    rate = product.vat_rate_percent
     return settings_row.vat_rate_percent if rate is None else rate
+
+
+def line_rate(line, settings_row):
+    return product_rate(line.product, settings_row)
 
 
 def quote(store, cart, discount: AppliedDiscount | None = None):

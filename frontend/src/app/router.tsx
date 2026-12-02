@@ -24,6 +24,7 @@ export const router = createBrowserRouter([
       { path: 'categories', lazy: page(() => import('../admin/pages/CategoriesPage')) },
       { path: 'inventory', lazy: page(() => import('../admin/pages/InventoryPage')) },
       { path: 'customers', lazy: page(() => import('../admin/pages/customers/CustomersPage')) },
+      { path: 'reports', lazy: page(() => import('../admin/pages/ReportsPage')) },
       { path: 'customers/:customerId', lazy: page(() => import('../admin/pages/customers/CustomerDetailPage')) },
       { path: 'stores', lazy: page(() => import('../admin/pages/StoresPage')) },
       { path: 'stores/:storeId', lazy: page(() => import('../admin/pages/stores/StoreSettingsPage')) },

@@ -59,7 +59,8 @@
     "inventory": "Magazyn",
     "settings": "Ustawienia",
     "stores": "Sklepy",
-    "organization": "Organizacja"
+    "organization": "Organizacja",
+    "reports": "Raporty"
   },
   "roles": {
     "owner": "Właściciel",
@@ -1032,5 +1033,47 @@
         "action": "Otwórz sklep"
       }
     }
+  },
+  "reports": {
+    "title": "Raporty sprzedaży",
+    "noStore": "Utwórz sklep, aby zobaczyć jego raporty sprzedaży.",
+    "range": "Okres",
+    "presets": {
+      "last30": "Ostatnie 30 dni",
+      "thisMonth": "Ten miesiąc",
+      "lastMonth": "Poprzedni miesiąc",
+      "thisYear": "Ten rok",
+      "custom": "Własne daty"
+    },
+    "group": "Grupuj według",
+    "groups": {
+      "day": "Dzień",
+      "week": "Tydzień",
+      "month": "Miesiąc"
+    },
+    "tabs": {
+      "periods": "W czasie",
+      "products": "Produkty",
+      "payments": "Płatności"
+    },
+    "orders": "Zamówienia",
+    "net": "Netto",
+    "vat": "VAT",
+    "gross": "Brutto",
+    "refunds": "Zwroty",
+    "afterRefunds": "Po zwrotach",
+    "period": "Okres",
+    "weekOf": "Tydzień od {{date}}",
+    "product": "Produkt",
+    "quantity": "Sprzedana ilość",
+    "provider": "Metoda płatności",
+    "noPayment": "Bez płatności w systemie",
+    "export": "Eksport raportu: {{report}}",
+    "hints": {
+      "periods": "Zamówienia złożone w okresie, bez szkiców i anulowanych, w strefie czasowej sklepu. Brutto to kwota, którą płacą kupujący: produkty minus rabaty plus dostawa. Zwroty to udane zwroty tych zamówień.",
+      "products": "Ceny pozycji przed rabatami zamówienia i bez dostawy, dlatego sumy różnią się od innych zakładek.",
+      "payments": "Metoda, która przyjęła płatność; dla nieopłaconego zamówienia jego ostatnia próba. Zamówienia z panelu bez płatności są w grupie „Bez płatności w systemie”."
+    },
+    "taxNote": "Raport pomaga w księgowości. Kwoty VAT musi potwierdzić księgowy."
   }
 }

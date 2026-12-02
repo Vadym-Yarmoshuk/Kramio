@@ -14,6 +14,7 @@ const CORE_RULES = {
   manageWarehouses: ['owner', 'admin', 'manager'],
   recordPayments: ['owner', 'admin', 'manager', 'accountant'],
   manageMembers: ['owner', 'admin'],
+  viewReports: ['owner', 'admin', 'manager', 'accountant'],
 } as const satisfies Record<string, readonly OrganizationRole[]>;
 
 export type CorePermission = keyof typeof CORE_RULES;

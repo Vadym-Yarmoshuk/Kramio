@@ -10,6 +10,9 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from backend.apps.catalog.models import Price, ProductVariant
+from backend.apps.checkout.services import product_rate
+from backend.apps.checkout.store_settings import checkout_settings
+from backend.apps.checkout.tax import tax_breakdown, total_vat
 from backend.apps.events.services import record_event
 from backend.apps.openapi import errors, paginated
 from backend.apps.orders.models import (
@@ -339,6 +342,7 @@ def orders(request):
                 currency=store.default_currency,
             )
             order_items = []
+            settings_row = checkout_settings(store)
             for line in data["items"]:
                 variant = (
                     ProductVariant.objects.select_related("product")
@@ -371,9 +375,18 @@ def orders(request):
                         product_type=variant.product.product_type,
                         quantity=line["quantity"],
                         unit_price=price.amount,
+                        tax_rate_percent=product_rate(variant.product, settings_row),
                     )
                 )
             OrderItem.objects.bulk_create(order_items)
+            # Gross prices include VAT, as at checkout (plan U3.18: reports and invoices).
+            order.tax_rate_percent = settings_row.vat_rate_percent
+            order.tax_breakdown = tax_breakdown(
+                ((item.tax_rate_percent, item.unit_price * item.quantity) for item in order_items),
+                shipping_rate=settings_row.vat_rate_percent,
+            )
+            order.tax_total = total_vat(order.tax_breakdown)
+            order.save(update_fields=("tax_rate_percent", "tax_breakdown", "tax_total"))
             # No personal data in events: consumers load the customer by ID when needed.
             record_event(
                 event_type="order.created",
