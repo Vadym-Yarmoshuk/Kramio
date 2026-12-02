@@ -84,6 +84,8 @@ class PaymentProvider(ABC):
     label: ClassVar[str]
     #: Staff confirms the payment by hand (bank transfer), no webhooks.
     manual_confirmation: ClassVar[bool] = False
+    #: A simulator for development and demos; it never takes real money.
+    test_only: ClassVar[bool] = False
 
     def is_available(self, settings_row: CheckoutSettings) -> bool:
         """Offer this provider at checkout for a store?"""

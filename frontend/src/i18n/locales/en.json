@@ -960,5 +960,45 @@
       "stock.low": "Low stock: {{product}} ({{sku}}) in {{warehouse}}, {{available}} left",
       "webhook.disabled": "Webhook endpoint switched off: {{url}}"
     }
+  },
+  "gettingStarted": {
+    "title": "Getting started",
+    "progress": "{{completed}} of {{total}} steps done",
+    "hide": "Hide",
+    "hidden": "The checklist is hidden.",
+    "done": "Done",
+    "todo": "To do",
+    "steps": {
+      "store": {
+        "title": "Make the store active",
+        "hint": "Buyers see the storefront only when the store status is Active.",
+        "action": "Store settings"
+      },
+      "product": {
+        "title": "Add a product buyers can order",
+        "hint": "An active product with a price in the store currency and stock in a warehouse (digital products need no stock).",
+        "action": "Products"
+      },
+      "payment": {
+        "title": "Set up a payment method",
+        "hint": "Enter your own bank account for bank transfers or connect an online gateway. The sample account and the test gateway do not count.",
+        "action": "Checkout and payments"
+      },
+      "shipping": {
+        "title": "Set your delivery methods",
+        "hint": "Change the sample methods (courier, parcel locker) to your prices or connect a carrier. A store that sells only digital products skips this step.",
+        "action": "Delivery methods"
+      },
+      "terms": {
+        "title": "Add a link to your terms",
+        "hint": "Buyers accept the terms at checkout. Have a lawyer check the text.",
+        "action": "Checkout and payments"
+      },
+      "first_order": {
+        "title": "Get the first order",
+        "hint": "Place a test order in the storefront or wait for the first buyer.",
+        "action": "Open the storefront"
+      }
+    }
   }
 }

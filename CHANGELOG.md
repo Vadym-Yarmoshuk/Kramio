@@ -73,6 +73,12 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Getting-started checklist (plan U3.17): a card on the overview with six steps for the
+  selected store (active store, a product buyers can order, a payment method, own
+  delivery methods, terms link, first order). Each step is computed from the data; the
+  sample bank account, the sample delivery methods and the test gateway do not count.
+  The card disappears when every step is done; owners and admins can hide it
+  (`docs/guides/getting-started-checklist.md`).
 - Saved list filters (plan U3.14b): every member saves the filters of the order, product
   and customer lists under a name and applies them again; owners and admins can share a
   filter with the team. Only the list's filter keys are kept (`/api/v1/saved-filters/`).

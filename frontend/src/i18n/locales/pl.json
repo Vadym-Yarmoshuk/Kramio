@@ -992,5 +992,45 @@
       "stock.low": "Niski stan: {{product}} ({{sku}}) w magazynie {{warehouse}}, zostało {{available}}",
       "webhook.disabled": "Endpoint webhooków wyłączony: {{url}}"
     }
+  },
+  "gettingStarted": {
+    "title": "Pierwsze kroki",
+    "progress": "Zrobione kroki: {{completed}} z {{total}}",
+    "hide": "Ukryj",
+    "hidden": "Lista jest ukryta.",
+    "done": "Zrobione",
+    "todo": "Do zrobienia",
+    "steps": {
+      "store": {
+        "title": "Włącz sklep",
+        "hint": "Kupujący widzą sklep tylko wtedy, gdy ma status Aktywny.",
+        "action": "Ustawienia sklepu"
+      },
+      "product": {
+        "title": "Dodaj produkt, który można kupić",
+        "hint": "Aktywny produkt z ceną w walucie sklepu i stanem w magazynie (produkty cyfrowe nie potrzebują stanu).",
+        "action": "Produkty"
+      },
+      "payment": {
+        "title": "Ustaw metodę płatności",
+        "hint": "Wpisz własny numer konta do przelewów albo podłącz bramkę płatności online. Przykładowe konto i bramka testowa się nie liczą.",
+        "action": "Zamówienia i płatności"
+      },
+      "shipping": {
+        "title": "Ustaw metody dostawy",
+        "hint": "Zmień przykładowe metody (kurier, paczkomat) na własne ceny albo podłącz przewoźnika. Sklep tylko z produktami cyfrowymi pomija ten krok.",
+        "action": "Metody dostawy"
+      },
+      "terms": {
+        "title": "Dodaj link do regulaminu",
+        "hint": "Kupujący akceptuje regulamin przy składaniu zamówienia. Treść regulaminu musi sprawdzić prawnik.",
+        "action": "Zamówienia i płatności"
+      },
+      "first_order": {
+        "title": "Przyjmij pierwsze zamówienie",
+        "hint": "Złóż zamówienie testowe w sklepie albo poczekaj na pierwszego kupującego.",
+        "action": "Otwórz sklep"
+      }
+    }
   }
 }

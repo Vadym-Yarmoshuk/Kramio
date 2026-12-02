@@ -26,6 +26,8 @@ class Organization(models.Model):
     # Plan U3.16: notify when a variant's available stock in a warehouse falls to this
     # number or below; 0 turns the notification off.
     low_stock_threshold = models.PositiveIntegerField(default=5)
+    # Plan U3.17: an owner or admin hid the getting-started checklist.
+    onboarding_dismissed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

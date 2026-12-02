@@ -126,6 +126,8 @@ ENDPOINTS = (
     Endpoint("notification-list", ("GET",)),
     Endpoint("notification-read", ("POST",), personal=True),
     Endpoint("notification-settings", ("GET", "PATCH")),
+    Endpoint("onboarding-checklist", ("GET",)),
+    Endpoint("onboarding-dismiss", ("POST",)),
     Endpoint("integration-webhook-events", ("GET",)),
     Endpoint("integration-webhooks", ("GET", "POST")),
     Endpoint("integration-webhook-detail", ("PATCH", "DELETE"), ("endpoint_id",)),

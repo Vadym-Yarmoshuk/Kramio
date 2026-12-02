@@ -20,6 +20,7 @@ import { api, withQuery } from '../../api/client';
 import type { OrderStats } from '../../api/types';
 import PageContainer from '../../layout/dashboard/PageContainer';
 import StatCard from '../../components/StatCard';
+import OnboardingChecklist from '../components/OnboardingChecklist';
 import StatusChip from '../../components/StatusChip';
 import QueryError from '../../components/QueryError';
 import { useSession } from '../../session/SessionProvider';
@@ -94,6 +95,7 @@ export default function OverviewPage() {
       }
     >
       <Stack spacing={2}>
+        <OnboardingChecklist store={store} />
         <QueryError error={statsQuery.error} onRetry={() => void statsQuery.refetch()} />
         {stats && (
           <>

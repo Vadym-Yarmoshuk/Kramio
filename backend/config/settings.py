@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "backend.apps.emails.apps.EmailsConfig",
     "backend.apps.savedfilters.apps.SavedFiltersConfig",
     "backend.apps.notifications.apps.NotificationsConfig",
+    "backend.apps.onboarding.apps.OnboardingConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -316,6 +317,7 @@ SPECTACULAR_SETTINGS = {
         "ManualShipmentStatusEnum": "backend.apps.shipping.serializers.MANUAL_STATUS_CHOICES",
         "DigitalDeliveryActionEnum": "backend.apps.digital.serializers.DELIVERY_ACTIONS",
         "DownloadUnavailableReasonEnum": "backend.apps.digital.serializers.UNAVAILABLE_REASONS",
+        "OnboardingStepKeyEnum": "backend.apps.onboarding.services.STEPS",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",

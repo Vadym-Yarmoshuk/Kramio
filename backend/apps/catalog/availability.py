@@ -4,6 +4,20 @@ from backend.apps.catalog.inventory_models import StockItem
 from backend.apps.catalog.models import Product
 
 
+def stocked_variant_ids(organization_id):
+    """A query of the variant IDs with unreserved stock in any organization warehouse."""
+    return (
+        StockItem.objects.filter(
+            organization_id=organization_id,
+            warehouse__organization_id=organization_id,
+        )
+        .values("variant_id")
+        .annotate(free=Sum(F("quantity") - F("reserved_quantity")))
+        .filter(free__gt=0)
+        .values_list("variant_id", flat=True)
+    )
+
+
 def variants_in_stock(organization_id, variant_ids):
     """Return the IDs of variants with unreserved stock in any organization warehouse.
 
@@ -12,17 +26,7 @@ def variants_in_stock(organization_id, variant_ids):
     variant_ids = list(variant_ids)
     if not variant_ids:
         return set()
-    return set(
-        StockItem.objects.filter(
-            organization_id=organization_id,
-            warehouse__organization_id=organization_id,
-            variant_id__in=variant_ids,
-        )
-        .values("variant_id")
-        .annotate(free=Sum(F("quantity") - F("reserved_quantity")))
-        .filter(free__gt=0)
-        .values_list("variant_id", flat=True)
-    )
+    return set(stocked_variant_ids(organization_id).filter(variant_id__in=variant_ids))
 
 
 def is_available(product_type, variant_id, in_stock_ids):
