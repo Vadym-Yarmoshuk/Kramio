@@ -18,6 +18,7 @@
 | [Notifications](guides/notifications.md) | The panel's notification centre: events, recipients by role, low stock |
 | [Getting-started checklist](guides/getting-started-checklist.md) | The overview card that leads a new organization to its first order |
 | [Sales reports](guides/sales-reports.md) | Sales per period, product and payment provider; net, VAT, refunds; CSV |
+| [Tracing](guides/tracing.md) | OpenTelemetry traces from the API through the outbox to the worker; Jaeger locally |
 | [Product reviews](guides/product-reviews.md) | Reviews from buyers with a received order, moderation, store answers, ratings in the storefront and SEO |
 | [Warehouses and reservations](guides/warehouses.md) | Priority, selling warehouses, orders split over warehouses, reservation period of panel orders |
 | [Accessibility and visual tests](guides/accessibility-and-visual-tests.md) | axe checks of key pages and screenshot tests of the stories, in both themes |

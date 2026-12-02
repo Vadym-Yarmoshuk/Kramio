@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from backend.apps.events.models import EventDelivery, OutboxEvent
 from backend.apps.events.registry import get_handler, handlers_for
+from backend.apps.observability.tracing import context_carrier, outbox_span
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +44,7 @@ def record_event(
         organization_id=organization_id,
         store_id=store_id,
         correlation_id=correlation_id,
+        trace_context=context_carrier(),
     )
     transaction.on_commit(request_dispatch)
     return event
@@ -119,7 +121,7 @@ def process_delivery(event_id, handler_name, *, final_attempt=False):
         if delivery.status != EventDelivery.Status.PENDING:
             return "duplicate"
         try:
-            with transaction.atomic():
+            with transaction.atomic(), outbox_span(event, handler_name):
                 handler.func(event)
         except Exception as exc:  # noqa: BLE001 - recorded below, then re-raised
             error = exc

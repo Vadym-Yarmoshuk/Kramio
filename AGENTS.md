@@ -15,6 +15,7 @@ Everything runs in Docker; use `just` (see `justfile`):
 | All checks (run before you finish) | `just check` |
 | Backend tests only | `just test -k <name>` |
 | End-to-end tests | `just e2e` (stack running); includes axe accessibility checks |
+| Traces (OpenTelemetry) | `just traces` (Jaeger at http://localhost:16686), then `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318` in `.env` and `just up` |
 | Visual tests | `just visual` (Storybook stories in both themes, in Docker); `just visual-update` after an intended UI change (commit the images) |
 | After any API change | `just api-types` (OpenAPI schema + generated TS client; commit both) |
 | After a model change | `just makemigrations`, then `just migrations-check` |

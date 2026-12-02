@@ -70,11 +70,12 @@ commercial distribution when used as unmodified dependencies:
 | `psycopg`, `psycopg-binary` (backend) | LGPL-3.0-only | Imported as a separate, replaceable library (installed by pip/uv). If you ship a modified psycopg, publish those changes under the LGPL. |
 | `mozilla-django-oidc` (backend), `certifi` (backend) | MPL-2.0 | File-level copyleft: changes to their files must stay under the MPL; your own code is not affected. |
 | `pathspec` (development tools only) | MPL-2.0 | Not part of the production image. |
+| `axe-core`, `@axe-core/playwright` (end-to-end tests only) | MPL-2.0 | Test tools; not part of the production build. Added with plan U3.20. |
 | Frontend runtime bundle (129 packages) | MIT, ISC, BSD-3-Clause, Apache-2.0 | No copyleft licenses. |
 
 Docker images used by Compose: PostgreSQL (PostgreSQL License), Keycloak (Apache-2.0),
 RabbitMQ (MPL-2.0), Valkey (BSD-3-Clause), RustFS (Apache-2.0), Mailpit (MIT),
-nginx (BSD-2-Clause). They are pulled from their publishers, not redistributed in this
+nginx (BSD-2-Clause), Jaeger (Apache-2.0, profile `tools` only). They are pulled from their publishers, not redistributed in this
 repository.
 
 This review is a developer's check, not legal advice. Repeat it after dependency

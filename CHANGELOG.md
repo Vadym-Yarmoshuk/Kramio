@@ -73,6 +73,12 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Tracing with OpenTelemetry (plan U2.5): spans for Django requests, Celery tasks, SQL,
+  Valkey and outgoing HTTP, exported over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is
+  set (off otherwise). Outbox events keep the trace context of the change, so a handler
+  in the worker is part of the request's trace. Log lines carry `trace_id` and `span_id`.
+  No personal data in spans: no query strings, no SQL values. `just traces` starts Jaeger
+  locally (`docs/guides/tracing.md`).
 - Product reviews (plan U3.11): buyers with an account and a shipped or completed order
   rate a product (1 to 5) and write a review; the store publishes or rejects it (with a
   reason the buyer sees) and can answer publicly. The storefront shows the average, the

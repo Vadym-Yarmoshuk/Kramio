@@ -7,7 +7,13 @@ import logging
 from datetime import UTC, datetime
 
 # Attributes every LogRecord has; anything else was passed through `extra=`.
-_STANDARD = set(vars(logging.makeLogRecord({}))) | {"message", "asctime", "request_id"}
+_STANDARD = set(vars(logging.makeLogRecord({}))) | {
+    "message",
+    "asctime",
+    "request_id",
+    "trace_id",
+    "span_id",
+}
 
 
 class JsonFormatter(logging.Formatter):
@@ -18,6 +24,8 @@ class JsonFormatter(logging.Formatter):
             "logger": record.name,
             "message": record.getMessage(),
             "request_id": getattr(record, "request_id", None),
+            "trace_id": getattr(record, "trace_id", None),
+            "span_id": getattr(record, "span_id", None),
         }
         for key, value in vars(record).items():
             if key not in _STANDARD and not key.startswith("_"):

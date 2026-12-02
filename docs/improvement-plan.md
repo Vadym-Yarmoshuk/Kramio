@@ -138,7 +138,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG — **ukończony 28.11.2026** | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
 | U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) — **ukończony 29.11.2026** (Core i Pro) | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
 | U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
-| U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera | Diagnoza wolnych żądań i zadań | Core | M |
+| U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera — **ukończony 02.12.2026** | Diagnoza wolnych żądań i zadań | Core | M |
 | U2.6 | **Kopie poza serwerem:** `pg_dump` i pliki do S3, szyfrowanie, retencja, comiesięczny test odtworzenia — **ukończony 30.11.2026** | Kopia przetrwa utratę serwera | Pro | M |
 | U2.7 | **Miniatury obrazów** (WebP/AVIF, kilka rozmiarów) generowane w workerze — **ukończony 28.11.2026** (WebP) | Szybszy sklep, mniej transferu | Core | M |
 | U2.8 | **Cache katalogu** w Valkey, unieważniany przez zdarzenia outboxa, ETag w API sklepu | Mniej zapytań do bazy przy ruchu w sklepie | Core | M |
@@ -149,6 +149,31 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania — **ukończony 30.11.2026** (U2.13a panel, U2.13b konto kupującego) | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.5 — OpenTelemetry (02.12.2026):**
+
+- Decyzje właściciela: śledzenie backendu (Django, Celery, PostgreSQL, Valkey,
+  wychodzące HTTP); handler zdarzenia w workerze w tym samym trace co żądanie API;
+  eksport OTLP tylko przy ustawionym `OTEL_EXPORTER_OTLP_ENDPOINT`, lokalnie Jaeger
+  w profilu `tools`; `trace_id` w logach.
+- `backend/apps/observability/tracing.py`: dostawca spanów, eksporter OTLP/HTTP,
+  instrumentacje; start w każdym procesie, który pracuje (WSGI, ASGI, `manage.py`, proces
+  workera Celery po forku, Beat). Standardowe zmienne `OTEL_*` (próbkowanie, nagłówki,
+  nazwa usługi).
+- Outbox: nowe pole `OutboxEvent.trace_context` (W3C `traceparent`); handler działa
+  w spanie `outbox <zdarzenie> <handler>`, dziecku spanu żądania, z linkiem do zadania
+  Celery. Spany serwera mają `kramio.request_id`; logi JSON mają `trace_id` i `span_id`.
+- Bez danych osobowych w spanach: adresy bez query string (kod logowania), SQL
+  z placeholderami bez wartości, komendy Valkey oczyszczone.
+- Zależności: OpenTelemetry 1.45 i instrumentacje 0.66 (Apache-2.0). Przegląd licencji
+  uzupełniony też o `@axe-core/playwright` (MPL-2.0, tylko testy, z U3.20) i Jaeger.
+- Sprawdzenie ręczne: trace z jednorazowego kontenera trafił przez OTLP do Jaegera; span
+  handlera outboksu jest dzieckiem spanu żądania.
+- Wdrożenie stopniowe: kolumna `trace_context` dopuszcza NULL. E2E pokazało, że worker
+  z poprzednią wersją kodu nie mógł zapisać zdarzenia do kolumny NOT NULL bez wartości
+  domyślnej w bazie; test sprawdza obsługę takiego zdarzenia.
+- Testy: 7 dla śledzenia (8/9 mutacji wykrytych; jedna nie zmienia zachowania: podwójne
+  sprawdzenie endpointu w `init_for`).
 
 **Wynik U3.11 — opinie o produktach (02.12.2026):**
 
