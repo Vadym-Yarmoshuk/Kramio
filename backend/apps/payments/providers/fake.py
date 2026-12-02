@@ -61,6 +61,7 @@ def signed_event(payment: Payment, result: str) -> tuple[bytes, str]:
 class FakeOnlineProvider(PaymentProvider):
     code = config.FAKE_ONLINE
     label = "Online payment (test simulator)"
+    test_only = True
 
     def is_available(self, settings_row: CheckoutSettings) -> bool:
         return config.fake_payments_enabled()

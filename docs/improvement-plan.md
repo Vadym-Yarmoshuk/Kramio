@@ -150,6 +150,22 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.17 — lista startowa (02.12.2026):**
+
+- Decyzje właściciela: rozszerzony zestaw 6 kroków (sklep aktywny, produkt do kupienia,
+  metoda płatności, własne metody dostawy, link do regulaminu, pierwsze zamówienie);
+  karta na Przeglądzie, która znika po wykonaniu wszystkich kroków, a właściciel lub
+  admin może ją ukryć wcześniej; stan kroków liczony z danych wybranego sklepu.
+- Aplikacja `backend/apps/onboarding`: `GET /api/v1/onboarding/?store_id=` i
+  `POST /api/v1/onboarding/dismiss/` (pole `Organization.onboarding_dismissed_at`, wpis w
+  dzienniku aktywności). Dane przykładowe nowego sklepu (konto `PL00 0000 ...`, kurier i
+  paczkomat z ceną domyślną) oraz bramka testowa (nowy atrybut dostawcy `test_only`) nie
+  zaliczają kroku. Sklep tylko z produktami cyfrowymi pomija krok dostawy.
+- Panel: karta „Pierwsze kroki” z paskiem postępu, wskazówką i przyciskiem do strony,
+  na której wykonuje się krok.
+- Testy: 16 w backendzie i wpisy w teście izolacji; E2E: nowy sklep → link do metod
+  dostawy → link do regulaminu zalicza krok → „Ukryj” ukrywa kartę po przeładowaniu.
+
 **Wynik U3.16 — centrum powiadomień (01.12.2026):**
 
 - Decyzje właściciela: zestaw podstawowy (nowe zamówienie ze sklepu, nieudana płatność,
@@ -762,7 +778,7 @@ niż pełny SSR i wystarczy dla większości sklepów.
 | U3.14 | **Akcje masowe** (zmiana statusu, ceny, archiwizacja) i zapisane filtry list | Core | M |
 | U3.15 | **Wyszukiwarka globalna** (Ctrl+K): zamówienia, produkty, klienci | Core | S |
 | U3.16 | **Centrum powiadomień** w panelu (nowe zamówienie, niski stan, nieudana płatność) ze zdarzeń outboxa | Core | M |
-| U3.17 | **Lista startowa** dla nowej organizacji (sklep, produkt, płatność, pierwsze zamówienie) | Core | S |
+| U3.17 | **Lista startowa** dla nowej organizacji (sklep, produkt, płatność, pierwsze zamówienie) — **ukończony 02.12.2026** | Core | S |
 | U3.18 | **Raporty sprzedaży** z eksportem CSV (okres, produkt, kanał płatności) | Core | M |
 
 ### Jakość frontendu

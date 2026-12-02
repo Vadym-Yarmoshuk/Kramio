@@ -2281,6 +2281,134 @@
                 }
             }
         },
+        "/api/v1/onboarding/": {
+            "get": {
+                "operationId": "onboarding_retrieve",
+                "summary": "The getting-started checklist of a store",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "onboarding"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OnboardingChecklist"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/onboarding/dismiss/": {
+            "post": {
+                "operationId": "onboarding_dismiss_create",
+                "summary": "Hide or show the getting-started checklist (owners and admins)",
+                "tags": [
+                    "onboarding"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OnboardingDismissRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OnboardingDismissRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OnboardingDismissRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OnboardingDismiss"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    }
+                }
+            }
+        },
         "/api/v1/orders/": {
             "get": {
                 "operationId": "orders_list",
@@ -15195,6 +15323,84 @@
                 "enum": [
                     null
                 ]
+            },
+            "OnboardingChecklist": {
+                "type": "object",
+                "properties": {
+                    "dismissed": {
+                        "type": "boolean",
+                        "description": "An owner or admin hid the checklist."
+                    },
+                    "completed": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OnboardingStep"
+                        }
+                    }
+                },
+                "required": [
+                    "completed",
+                    "dismissed",
+                    "steps",
+                    "total"
+                ]
+            },
+            "OnboardingDismiss": {
+                "type": "object",
+                "properties": {
+                    "dismissed": {
+                        "type": "boolean",
+                        "description": "true hides the checklist; false shows it."
+                    }
+                },
+                "required": [
+                    "dismissed"
+                ]
+            },
+            "OnboardingDismissRequest": {
+                "type": "object",
+                "properties": {
+                    "dismissed": {
+                        "type": "boolean",
+                        "description": "true hides the checklist; false shows it."
+                    }
+                },
+                "required": [
+                    "dismissed"
+                ]
+            },
+            "OnboardingStep": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "$ref": "#/components/schemas/OnboardingStepKeyEnum"
+                    },
+                    "done": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "done",
+                    "key"
+                ]
+            },
+            "OnboardingStepKeyEnum": {
+                "enum": [
+                    "store",
+                    "product",
+                    "payment",
+                    "shipping",
+                    "terms",
+                    "first_order"
+                ],
+                "type": "string",
+                "description": "* `store` - store\n* `product` - product\n* `payment` - payment\n* `shipping` - shipping\n* `terms` - terms\n* `first_order` - first_order"
             },
             "OnlinePaymentInstructions": {
                 "type": "object",

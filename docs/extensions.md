@@ -152,6 +152,7 @@ A payment gateway (Stripe, Przelewy24, PayU, ...) is an adapter that subclasses
 | `refund(payment, amount)` | Return money; `RefundResult(succeeded=..., pending=True)` when the provider confirms later by webhook. |
 | `payment_deadline(payment)` | When an unpaid order is cancelled and its stock released. |
 | `is_available(settings_row)` | Whether checkout offers it for a store. |
+| `test_only` (class attribute) | `True` for a simulator that never takes real money. The getting-started checklist does not count it as a payment method. |
 
 Webhooks arrive at `POST /api/v1/payments/webhooks/<code>/`. The Core stores each event once
 (unique provider + event ID), checks that amount and currency match the payment, and never
