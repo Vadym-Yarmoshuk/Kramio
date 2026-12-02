@@ -59,7 +59,8 @@
     "inventory": "Inventory",
     "settings": "Settings",
     "stores": "Stores",
-    "organization": "Organization"
+    "organization": "Organization",
+    "reports": "Reports"
   },
   "roles": {
     "owner": "Owner",
@@ -1000,5 +1001,47 @@
         "action": "Open the storefront"
       }
     }
+  },
+  "reports": {
+    "title": "Sales reports",
+    "noStore": "Create a store to see its sales reports.",
+    "range": "Period",
+    "presets": {
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "custom": "Custom dates"
+    },
+    "group": "Group by",
+    "groups": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "tabs": {
+      "periods": "Over time",
+      "products": "Products",
+      "payments": "Payments"
+    },
+    "orders": "Orders",
+    "net": "Net",
+    "vat": "VAT",
+    "gross": "Gross",
+    "refunds": "Refunds",
+    "afterRefunds": "After refunds",
+    "period": "Period",
+    "weekOf": "Week of {{date}}",
+    "product": "Product",
+    "quantity": "Quantity sold",
+    "provider": "Payment method",
+    "noPayment": "No payment in the system",
+    "export": "Export report: {{report}}",
+    "hints": {
+      "periods": "Orders placed in the period, without drafts and cancelled orders, in the store's time zone. Gross is what buyers pay: items minus discounts plus shipping. Refunds are the successful refunds of these orders.",
+      "products": "Item prices before order discounts and without shipping, so the totals differ from the other tabs.",
+      "payments": "The method that collected the payment; for an unpaid order, its last attempt. Orders from the panel without a payment are under \"No payment in the system\"."
+    },
+    "taxNote": "The report helps with bookkeeping. Your accountant must confirm the VAT figures."
   }
 }

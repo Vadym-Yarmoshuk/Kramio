@@ -9,6 +9,7 @@ import WarehouseRoundedIcon from '@mui/icons-material/WarehouseRounded';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded';
+import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
 import { Navigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import DashboardLayout from '../layout/dashboard/DashboardLayout';
@@ -37,6 +38,9 @@ function useNavigation(can: (permission: Permission) => boolean, platformOperato
               { kind: 'page', id: 'overview', title: t('nav.overview'), href: '/', icon: <DashboardRoundedIcon />, end: true },
               { kind: 'page', id: 'orders', title: t('nav.orders'), href: '/orders', icon: <ReceiptLongRoundedIcon /> },
               { kind: 'page', id: 'customers', title: t('nav.customers'), href: '/customers', icon: <PeopleAltRoundedIcon /> },
+              ...(can('viewReports')
+                ? [{ kind: 'page' as const, id: 'reports', title: t('nav.reports'), href: '/reports', icon: <BarChartRoundedIcon /> }]
+                : []),
             ],
           },
           {

@@ -150,6 +150,28 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
 
+**Wynik U3.18 — raporty sprzedaży (02.12.2026):**
+
+- Decyzje właściciela: sprzedaż liczona jak na Przeglądzie (bez szkiców i anulowanych,
+  data złożenia zamówienia), udane zwroty w osobnej kolumnie; trzy widoki (okres, produkt,
+  kanał płatności) z netto, VAT i brutto; raporty dla właściciela, admina, managera
+  i księgowego; zakres dat do 366 dni ze skrótami; CSV liczony od razu.
+- Aplikacja `backend/apps/reports` (bez modeli): `GET /api/v1/reports/sales/periods|products|payments/`
+  i `GET /api/v1/reports/sales/export/` (CSV z U3.13: separator, ochrona przed formułami).
+  Nowe uprawnienie `view_reports` sprawdzane także przy odczycie. Dni w strefie czasowej
+  sklepu; puste okresy z zerami; kanał = dostawca, który przyjął płatność, a dla
+  nieopłaconego zamówienia ostatnia próba.
+- Poprawka: zamówienie z panelu zapisuje VAT jak checkout (stawka produktu lub sklepu,
+  rozbicie na stawki). Wcześniej faktura i raport pokazywały dla niego VAT 0. Starsze
+  zamówienia z panelu zostają bez rozbicia.
+- Panel: strona Sprzedaż → Raporty (także w Ctrl+K): okres, grupowanie, sumy, tabela
+  i eksport CSV dla każdej zakładki.
+- **Do sprawdzenia przez księgowego:** kwoty VAT w raporcie, przypisanie zwrotów do daty
+  zamówienia (nie do daty zwrotu), VAT produktu liczony przed rabatem zamówienia.
+- Testy: 11 w backendzie (11/11 mutacji wykrytych), wpisy w teście izolacji, Vitest dla zakresów dat; E2E:
+  zamówienie z panelu → sumy netto, VAT i brutto → zakładki produktów i płatności →
+  plik CSV.
+
 **Wynik U3.17 — lista startowa (02.12.2026):**
 
 - Decyzje właściciela: rozszerzony zestaw 6 kroków (sklep aktywny, produkt do kupienia,
@@ -779,7 +801,7 @@ niż pełny SSR i wystarczy dla większości sklepów.
 | U3.15 | **Wyszukiwarka globalna** (Ctrl+K): zamówienia, produkty, klienci | Core | S |
 | U3.16 | **Centrum powiadomień** w panelu (nowe zamówienie, niski stan, nieudana płatność) ze zdarzeń outboxa | Core | M |
 | U3.17 | **Lista startowa** dla nowej organizacji (sklep, produkt, płatność, pierwsze zamówienie) — **ukończony 02.12.2026** | Core | S |
-| U3.18 | **Raporty sprzedaży** z eksportem CSV (okres, produkt, kanał płatności) | Core | M |
+| U3.18 | **Raporty sprzedaży** z eksportem CSV (okres, produkt, kanał płatności) — **ukończony 02.12.2026** | Core | M |
 
 ### Jakość frontendu
 

@@ -7443,6 +7443,406 @@
                 }
             }
         },
+        "/api/v1/reports/sales/export/": {
+            "get": {
+                "operationId": "reports_sales_export_retrieve",
+                "summary": "Export a sales report as CSV (one row per period, product or provider)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day (inclusive); default 30 days ago"
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day (inclusive); default today"
+                    },
+                    {
+                        "in": "query",
+                        "name": "delimiter",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comma",
+                                "semicolon"
+                            ]
+                        },
+                        "description": "Cell separator; with semicolon, decimals use a comma (Excel in Polish)."
+                    },
+                    {
+                        "in": "query",
+                        "name": "group",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "day",
+                                "month",
+                                "week"
+                            ]
+                        },
+                        "description": "Default: day"
+                    },
+                    {
+                        "in": "query",
+                        "name": "report",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "payments",
+                                "periods",
+                                "products"
+                            ]
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "text/csv (UTF-8 with BOM)"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/sales/payments/": {
+            "get": {
+                "operationId": "reports_sales_payments_retrieve",
+                "summary": "Sales per payment provider",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day (inclusive); default 30 days ago"
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day (inclusive); default today"
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/sales/periods/": {
+            "get": {
+                "operationId": "reports_sales_periods_retrieve",
+                "summary": "Sales per day, week or month",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day (inclusive); default 30 days ago"
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day (inclusive); default today"
+                    },
+                    {
+                        "in": "query",
+                        "name": "group",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "day",
+                                "month",
+                                "week"
+                            ]
+                        },
+                        "description": "Default: day"
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PeriodReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/sales/products/": {
+            "get": {
+                "operationId": "reports_sales_products_retrieve",
+                "summary": "Sales per product variant (item prices before order discounts)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "created_from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day (inclusive); default 30 days ago"
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day (inclusive); default today"
+                    },
+                    {
+                        "in": "query",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "reports"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
         "/api/v1/saved-filters/": {
             "get": {
                 "operationId": "saved_filters_list",
@@ -16877,6 +17277,43 @@
                     "name"
                 ]
             },
+            "PaymentReport": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "created_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "created_to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/SalesTotals"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PaymentRow"
+                        }
+                    }
+                },
+                "required": [
+                    "created_from",
+                    "created_to",
+                    "currency",
+                    "rows",
+                    "store_id",
+                    "totals"
+                ]
+            },
             "PaymentRetryRequest": {
                 "type": "object",
                 "properties": {
@@ -16888,6 +17325,57 @@
                 },
                 "required": [
                     "payment_method"
+                ]
+            },
+            "PaymentRow": {
+                "type": "object",
+                "properties": {
+                    "orders": {
+                        "type": "integer"
+                    },
+                    "net": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "vat": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "refunds": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "after_refunds": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "description": "Provider code; empty: no payment in the system"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "The provider's name; empty with an empty code"
+                    }
+                },
+                "required": [
+                    "after_refunds",
+                    "gross",
+                    "name",
+                    "net",
+                    "orders",
+                    "provider",
+                    "refunds",
+                    "vat"
                 ]
             },
             "PaymentSimulationRequest": {
@@ -16921,6 +17409,94 @@
                 ],
                 "type": "string",
                 "description": "* `not_required` - Not tracked\n* `pending` - Awaiting payment\n* `paid` - Paid\n* `failed` - Payment failed\n* `cancelled` - Payment cancelled\n* `refunded` - Refunded\n* `partially_refunded` - Partially refunded"
+            },
+            "PeriodReport": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "created_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "created_to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "group": {
+                        "$ref": "#/components/schemas/ReportGroupEnum"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/SalesTotals"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PeriodRow"
+                        }
+                    }
+                },
+                "required": [
+                    "created_from",
+                    "created_to",
+                    "currency",
+                    "group",
+                    "rows",
+                    "store_id",
+                    "totals"
+                ]
+            },
+            "PeriodRow": {
+                "type": "object",
+                "properties": {
+                    "orders": {
+                        "type": "integer"
+                    },
+                    "net": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "vat": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "refunds": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "after_refunds": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "period": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "First day of the day, week or month"
+                    }
+                },
+                "required": [
+                    "after_refunds",
+                    "gross",
+                    "net",
+                    "orders",
+                    "period",
+                    "refunds",
+                    "vat"
+                ]
             },
             "PeriodTotals": {
                 "type": "object",
@@ -17291,6 +17867,43 @@
                     "store_id"
                 ]
             },
+            "ProductReport": {
+                "type": "object",
+                "properties": {
+                    "store_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "created_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "created_to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/ProductTotals"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductRow"
+                        }
+                    }
+                },
+                "required": [
+                    "created_from",
+                    "created_to",
+                    "currency",
+                    "rows",
+                    "store_id",
+                    "totals"
+                ]
+            },
             "ProductRequest": {
                 "type": "object",
                 "properties": {
@@ -17354,6 +17967,48 @@
                     "name"
                 ]
             },
+            "ProductRow": {
+                "type": "object",
+                "properties": {
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "net": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "vat": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "variant_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "gross",
+                    "net",
+                    "product_name",
+                    "quantity",
+                    "sku",
+                    "variant_id",
+                    "vat"
+                ]
+            },
             "ProductStatusEnum": {
                 "enum": [
                     "draft",
@@ -17362,6 +18017,35 @@
                 ],
                 "type": "string",
                 "description": "* `draft` - Draft\n* `active` - Active\n* `archived` - Archived"
+            },
+            "ProductTotals": {
+                "type": "object",
+                "properties": {
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "net": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "vat": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "gross",
+                    "net",
+                    "quantity",
+                    "vat"
+                ]
             },
             "ProductTypeEnum": {
                 "enum": [
@@ -17833,6 +18517,56 @@
                 ],
                 "type": "string",
                 "description": "* `pending` - Pending\n* `succeeded` - Succeeded\n* `failed` - Failed"
+            },
+            "ReportGroupEnum": {
+                "enum": [
+                    "day",
+                    "week",
+                    "month"
+                ],
+                "type": "string",
+                "description": "* `day` - day\n* `week` - week\n* `month` - month"
+            },
+            "SalesTotals": {
+                "type": "object",
+                "properties": {
+                    "orders": {
+                        "type": "integer"
+                    },
+                    "net": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "vat": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "gross": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "refunds": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    },
+                    "after_refunds": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,12}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "after_refunds",
+                    "gross",
+                    "net",
+                    "orders",
+                    "refunds",
+                    "vat"
+                ]
             },
             "SavedAddress": {
                 "type": "object",

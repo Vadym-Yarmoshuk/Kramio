@@ -73,6 +73,12 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Sales reports (plan U3.18): Sales → Reports for owners, admins, managers and
+  accountants (capability `view_reports`). Sales of the selected store per day, week or
+  month, per variant and per payment provider, with net, VAT, gross, refunds and the
+  amount after refunds; a period of up to 366 days in the store's time zone; CSV export
+  of each view (`docs/guides/sales-reports.md`).
+
 - Getting-started checklist (plan U3.17): a card on the overview with six steps for the
   selected store (active store, a product buyers can order, a payment method, own
   delivery methods, terms link, first order). Each step is computed from the data; the
@@ -243,6 +249,8 @@ All notable changes to the Kramio Core. The format follows
 
 ### Fixed
 
+- Orders created in the panel store their VAT (item rates and the breakdown per rate) like
+  checkout orders. Before, their VAT was 0 in invoices and reports (plan U3.18).
 - Multi-line text fields grow with their content (the theme had a fixed height).
 - Alerts use the colour of their severity (the template showed every alert in orange).
 - The side menu keeps its theme background (two theme files defined `MuiDrawer`, and the

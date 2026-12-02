@@ -29,6 +29,7 @@ class Capability:
     MANAGE_WAREHOUSES = "manage_warehouses"
     RECORD_PAYMENTS = "record_payments"
     MANAGE_MEMBERS = "manage_members"
+    VIEW_REPORTS = "view_reports"
 
 
 _REGISTRY: dict[str, frozenset[str]] = {
@@ -40,6 +41,8 @@ _REGISTRY: dict[str, frozenset[str]] = {
     Capability.MANAGE_WAREHOUSES: _MANAGERS,
     Capability.RECORD_PAYMENTS: _MANAGERS | {Role.ACCOUNTANT},
     Capability.MANAGE_MEMBERS: frozenset({Role.OWNER, Role.ADMIN}),
+    # Sales reports (plan U3.18): totals, VAT and refunds, no personal data.
+    Capability.VIEW_REPORTS: _MANAGERS | {Role.ACCOUNTANT},
 }
 
 

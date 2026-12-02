@@ -13,6 +13,7 @@ const EXPECTED: Record<Permission, OrganizationRole[]> = {
   manageWarehouses: ['owner', 'admin', 'manager'],
   recordPayments: ['owner', 'admin', 'manager', 'accountant'],
   manageMembers: ['owner', 'admin'],
+  viewReports: ['owner', 'admin', 'manager', 'accountant'],
 };
 
 const ROLES: OrganizationRole[] = ['owner', 'admin', 'manager', 'sales', 'warehouse', 'accountant', 'viewer'];
