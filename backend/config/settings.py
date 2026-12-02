@@ -508,3 +508,9 @@ try:
 except OSError, KeyError:
     APP_VERSION = "unknown"
 ERROR_REPORTING = init_error_reporting(debug=DEBUG, version=APP_VERSION)
+
+# Prometheus metrics (plan U2.4): `GET /api/metrics/` with `Authorization: Bearer <token>`;
+# off (404) when empty. A short token would be easy to guess.
+METRICS_TOKEN = os.getenv("METRICS_TOKEN", "").strip()
+if METRICS_TOKEN and len(METRICS_TOKEN) < 32:
+    raise ImproperlyConfigured("METRICS_TOKEN must be at least 32 characters long.")

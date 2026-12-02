@@ -21,6 +21,8 @@ dependencies = [
     "opentelemetry-instrumentation-requests>=0.51b0,<1",
     "opentelemetry-sdk>=1.30,<2",
     "pillow>=13,<14",
+    # Application metrics for Prometheus (plan U2.4).
+    "prometheus-client>=0.21,<1",
     "psycopg[binary]>=3.3,<4",
     "redis>=8.1,<9",
     "reportlab>=5.1,<6",
