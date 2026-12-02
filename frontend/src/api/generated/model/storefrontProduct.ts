@@ -9,6 +9,7 @@ import type { ProductTypeEnum } from './productTypeEnum.ts';
 import type { StorefrontAttribute } from './storefrontAttribute.ts';
 import type { StorefrontImage } from './storefrontImage.ts';
 import type { StorefrontOption } from './storefrontOption.ts';
+import type { StorefrontRating } from './storefrontRating.ts';
 import type { StorefrontVariant } from './storefrontVariant.ts';
 
 export interface StorefrontProduct {
@@ -26,4 +27,5 @@ export interface StorefrontProduct {
   attributes: StorefrontAttribute[];
   /** Variant attributes to pick (empty in lists). */
   options: StorefrontOption[];
+  rating: StorefrontRating;
 }

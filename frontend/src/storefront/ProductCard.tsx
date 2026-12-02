@@ -19,6 +19,7 @@ import { MediaPlaceholder } from '../theme/layout';
 import { formatMoney } from '../utils/format';
 import { imageSrcSet, imageUrl } from '../utils/images';
 import { type CatalogProduct, type CatalogVariant, useCartMutations } from './api';
+import RatingSummary from './RatingSummary';
 
 export function variantLabel(variant: CatalogVariant) {
   return Object.values(variant.attributes).filter(Boolean).join(' · ') || variant.sku;
@@ -95,6 +96,7 @@ export default function ProductCard({ product, storeId, onAdded }: { product: Ca
         <Typography variant="h6" component={Link} to={href} color="textPrimary" sx={{ display: 'block', textDecoration: 'none' }}>
           {product.name}
         </Typography>
+        <RatingSummary rating={product.rating} />
         {product.variants.length > 1 && (
           <TextField select fullWidth size="small" value={variantId} onChange={(event) => setVariantId(event.target.value)} sx={{ mt: 1.5 }} aria-label={t('storefront.chooseVariant')}>
             {product.variants.map((option) => (

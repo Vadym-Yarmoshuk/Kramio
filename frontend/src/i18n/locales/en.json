@@ -62,7 +62,8 @@
     "settings": "Settings",
     "stores": "Stores",
     "organization": "Organization",
-    "reports": "Reports"
+    "reports": "Reports",
+    "reviews": "Reviews"
   },
   "roles": {
     "owner": "Owner",
@@ -968,7 +969,8 @@
       "payment.refunded": "Refund of {{amount}} {{currency}} for order {{number}}",
       "stock.low": "Low stock: {{product}} ({{sku}}) in {{warehouse}}, {{available}} left",
       "webhook.disabled": "Webhook endpoint switched off: {{url}}",
-      "order.expired": "Order {{number}} expired: the reservation period passed and the stock is available again"
+      "order.expired": "Order {{number}} expired: the reservation period passed and the stock is available again",
+      "review.submitted": "New review to approve: {{product}} ({{rating}}/5)"
     }
   },
   "gettingStarted": {
@@ -1059,5 +1061,49 @@
     "expiryDays": "Reservation period (days)",
     "expiryHint": "0 keeps the reservation until you change the order.",
     "saved": "Settings saved."
+  },
+  "reviews": {
+    "summary": "Rated {{average}} out of 5 from {{count}} reviews",
+    "title_section_one": "Reviews ({{count}})",
+    "title_section_other": "Reviews ({{count}})",
+    "none": "No reviews yet.",
+    "write": "Write a review",
+    "yourRating": "Your rating",
+    "title": "Title",
+    "body": "Your review",
+    "send": "Send review",
+    "moderationHint": "The store publishes your review after checking it. Your first name and the initial of your last name are shown.",
+    "signInToWrite": "Sign in to write a review",
+    "onlyBuyers": "You can review products after you receive them.",
+    "pending": "Thank you! Your review waits for the store's approval.",
+    "published": "Your review is published.",
+    "rejected": "The store did not publish your review: {{reason}}. You can change it and send it again.",
+    "verified": "Verified purchase",
+    "anonymous": "Customer",
+    "storeReply": "The store's answer",
+    "stars_one": "{{count}} star out of 5",
+    "stars_other": "{{count}} stars out of 5"
+  },
+  "reviewsAdmin": {
+    "title": "Reviews",
+    "intro": "Buyers can review products they received. A review appears in the storefront after you approve it. Owners, admins and managers approve, reject and answer.",
+    "statuses": {
+      "pending": "To approve",
+      "approved": "Published",
+      "rejected": "Rejected"
+    },
+    "rating": "Rating",
+    "review": "Review",
+    "author": "Author",
+    "approve": "Publish",
+    "reject": "Reject",
+    "reply": "Answer",
+    "approved": "The review is published.",
+    "reason": "Rejected: {{reason}}",
+    "answered": "Your answer: {{reply}}",
+    "reasonLabel": "Reason",
+    "reasonHint": "The buyer sees it and can change the review.",
+    "replyLabel": "Public answer",
+    "replyHint": "Shown under the review in the storefront. Leave empty to remove the answer."
   }
 }

@@ -16,13 +16,16 @@ import type {
   CheckoutResult,
   DiscountCodeRequestRequest,
   DownloadLink,
+  OwnReview,
   PatchedCartItemUpdateRequest,
   PatchedSavedAddressInputRequest,
   PaymentRetryRequest,
   PaymentSimulationRequest,
   PickupPoint,
+  ProductReviews,
   PublicDownload,
   PublicOrder,
+  ReviewSubmitRequest,
   SavedAddress,
   SavedAddressInputRequest,
   StorefrontCategory,
@@ -33,7 +36,8 @@ import type {
   StorefrontStoresAccountExportRetrieve200,
   StorefrontStoresAccountLogoutCreate200,
   StorefrontStoresImagesRetrieveParams,
-  StorefrontStoresPickupPointsListParams
+  StorefrontStoresPickupPointsListParams,
+  StorefrontStoresProductsReviewsRetrieveParams
 } from '../../model';
 
 import { orvalFetch } from '../../../fetcher.ts';
@@ -837,6 +841,66 @@ export const storefrontProductsList = async (storeId: string,
     method: 'GET'
 
 
+  }
+);}
+
+
+export const getStorefrontStoresProductsReviewsRetrieveUrl = (storeId: string,
+    productId: string,
+    params?: StorefrontStoresProductsReviewsRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/storefront/stores/${storeId}/products/${productId}/reviews/?${stringifiedParams}` : `/api/v1/storefront/stores/${storeId}/products/${productId}/reviews/`
+}
+
+/**
+ * @summary Published reviews of a product and the signed-in buyer's own
+ */
+export const storefrontStoresProductsReviewsRetrieve = async (storeId: string,
+    productId: string,
+    params?: StorefrontStoresProductsReviewsRetrieveParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ProductReviews> => {
+
+  return orvalFetch<ProductReviews>(getStorefrontStoresProductsReviewsRetrieveUrl(storeId,productId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStorefrontStoresProductsReviewsCreateUrl = (storeId: string,
+    productId: string,) => {
+
+
+
+
+  return `/api/v1/storefront/stores/${storeId}/products/${productId}/reviews/`
+}
+
+/**
+ * @summary Review a product you received (it waits for the store's approval)
+ */
+export const storefrontStoresProductsReviewsCreate = async (storeId: string,
+    productId: string,
+    reviewSubmitRequest: ReviewSubmitRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<OwnReview> => {
+
+  return orvalFetch<OwnReview>(getStorefrontStoresProductsReviewsCreateUrl(storeId,productId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reviewSubmitRequest)
   }
 );}
 

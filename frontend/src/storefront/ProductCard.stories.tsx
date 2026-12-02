@@ -14,6 +14,7 @@ const coffee: CatalogProduct = {
   images: [],
   attributes: [],
   options: [],
+  rating: { average: '4.6', count: 12 },
   variants: [
     { id: 'v1', sku: 'BR-250', attributes: { size: '250 g' }, price: '39.00', currency: 'PLN', available: true },
     { id: 'v2', sku: 'BR-1000', attributes: { size: '1 kg' }, price: '129.00', currency: 'PLN', available: true },
@@ -45,6 +46,7 @@ export const DigitalProduct: Story = {
       slug: 'home-brewing-guide',
       name: 'Home brewing guide (PDF)',
       product_type: 'digital',
+      rating: { average: null, count: 0 },
       variants: [{ id: 'v3', sku: 'EBOOK', attributes: { format: 'PDF' }, price: '29.00', currency: 'PLN', available: true }],
     },
   },

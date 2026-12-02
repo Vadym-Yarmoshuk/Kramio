@@ -57,6 +57,15 @@ export const ThumbnailButton = styled('button', {
   variants: [{ props: { selected: true }, style: { borderColor: tokens(theme).palette.primary.main } }],
 }));
 
+/** The store's answer under a review: a quiet fill and a rule on the left. */
+export const ReplyBox = styled('div')(({ theme }) => ({
+  padding: theme.spacing(1.5, 2),
+  borderLeft: '3px solid',
+  borderColor: tokens(theme).palette.divider,
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: tokens(theme).palette.background.subtle,
+}));
+
 /** A framed preview area (store logo): page colour, thin border, centred content. */
 export const FramedArea = styled('div')(({ theme }) => ({
   display: 'grid',

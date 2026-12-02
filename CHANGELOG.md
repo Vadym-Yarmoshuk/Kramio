@@ -73,6 +73,12 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Product reviews (plan U3.11): buyers with an account and a shipped or completed order
+  rate a product (1 to 5) and write a review; the store publishes or rejects it (with a
+  reason the buyer sees) and can answer publicly. The storefront shows the average, the
+  reviews with a "Verified purchase" mark and the stars on product cards; the product page
+  has an AggregateRating for search engines. Reviews are in the buyer's data export and
+  are deleted with the account (`docs/guides/product-reviews.md`).
 - Several warehouses (plan U3.6): each warehouse has a priority and can be kept out of
   sale (returns, repairs). An order takes everything from the first warehouse that has
   it all, otherwise its lines are split over warehouses by priority; the order page shows

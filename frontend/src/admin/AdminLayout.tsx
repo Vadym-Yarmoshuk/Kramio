@@ -10,6 +10,7 @@ import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded';
 import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
+import RateReviewRoundedIcon from '@mui/icons-material/RateReviewRounded';
 import { Navigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import DashboardLayout from '../layout/dashboard/DashboardLayout';
@@ -50,6 +51,7 @@ function useNavigation(can: (permission: Permission) => boolean, platformOperato
               { kind: 'page', id: 'products', title: t('nav.products'), href: '/products', icon: <Inventory2RoundedIcon /> },
               { kind: 'page', id: 'categories', title: t('nav.categories'), href: '/categories', icon: <CategoryRoundedIcon /> },
               { kind: 'page', id: 'inventory', title: t('nav.inventory'), href: '/inventory', icon: <WarehouseRoundedIcon /> },
+              { kind: 'page', id: 'reviews', title: t('nav.reviews'), href: '/reviews', icon: <RateReviewRoundedIcon /> },
             ],
           },
           {

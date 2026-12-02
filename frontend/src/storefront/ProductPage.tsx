@@ -22,6 +22,8 @@ import { imageSrcSet, imageUrl } from '../utils/images';
 import { type CatalogProduct, useCatalogProduct } from './api';
 import { useVariantSelection, variantLabel } from './ProductCard';
 import OptionPickers from './OptionPickers';
+import ProductReviews from './ProductReviews';
+import RatingSummary from './RatingSummary';
 import type { StorefrontOutletContext } from './StorefrontLayout';
 import { useStoreTitle } from './useStoreTitle';
 
@@ -75,6 +77,7 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
           <Typography variant="h3" component="h1">
             {product.name}
           </Typography>
+          <RatingSummary rating={product.rating} />
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <Typography variant="h4">{variant ? formatMoney(variant.price, variant.currency) : '—'}</Typography>
             {variant && (
@@ -126,7 +129,12 @@ export default function ProductPage() {
       </Breadcrumbs>
       <QueryError error={productQuery.error} />
       {productQuery.isPending && <CircularProgress />}
-      {productQuery.data && <ProductDetails product={productQuery.data} storeId={storeId} />}
+      {productQuery.data && (
+        <>
+          <ProductDetails product={productQuery.data} storeId={storeId} />
+          <ProductReviews product={productQuery.data} storeId={storeId} />
+        </>
+      )}
     </Container>
   );
 }

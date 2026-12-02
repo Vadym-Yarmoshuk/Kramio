@@ -21,13 +21,15 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils.html import escape
 
-# The storefront API's own queries: only active stores, products, variants and prices.
 from backend.apps.carts.storefront_api import (
     _active_store,
     _product_data,
     _stock_for,
     _storefront_products,
 )
+
+# The storefront API's own queries: only active stores, products, variants and prices.
+from backend.apps.reviews.services import summaries as review_summaries
 from backend.apps.stores.serializers import store_logo_url
 
 logger = logging.getLogger(__name__)
@@ -169,6 +171,15 @@ def page_meta(store_id, rest: str = "") -> PageMeta:
             json_ld["sku"] = data["variants"][0]["sku"]
         if offers := _offers(data, url):
             json_ld["offers"] = offers
+        rating = review_summaries([product.id])[str(product.id)]
+        if rating["count"]:
+            json_ld["aggregateRating"] = {
+                "@type": "AggregateRating",
+                "ratingValue": rating["average"],
+                "reviewCount": rating["count"],
+                "bestRating": 5,
+                "worstRating": 1,
+            }
         prices = [Decimal(variant["price"]) for variant in data["variants"]]
         return PageMeta(
             title=f"{product.name} – {store.name}",

@@ -9,6 +9,7 @@ from backend.apps.carts.storefront_api import (
     storefront_products,
     storefront_store,
 )
+from backend.apps.reviews.storefront_api import product_reviews
 
 urlpatterns = [
     path("stores/<uuid:store_id>/", storefront_store, name="storefront-store"),
@@ -28,6 +29,11 @@ urlpatterns = [
         "stores/<uuid:store_id>/products/<slug:product_slug>/",
         storefront_product_detail,
         name="storefront-product-detail",
+    ),
+    path(
+        "stores/<uuid:store_id>/products/<uuid:product_id>/reviews/",
+        product_reviews,
+        name="storefront-product-reviews",
     ),
     path("stores/<uuid:store_id>/cart/", cart_detail, name="storefront-cart"),
     path("stores/<uuid:store_id>/cart/items/", cart_items, name="storefront-cart-items"),
