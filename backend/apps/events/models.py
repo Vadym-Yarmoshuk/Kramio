@@ -27,6 +27,10 @@ class OutboxEvent(models.Model):
     # every handler has finished, and never part of the public event envelope.
     sensitive_payload = models.JSONField(null=True, blank=True)
     correlation_id = models.UUIDField(null=True, blank=True)
+    # W3C trace context (`traceparent`) of the change that recorded the event (plan U2.5);
+    # empty when tracing is off. Nullable, so workers still on the previous release can
+    # write events while a deployment rolls out.
+    trace_context = models.JSONField(default=dict, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     published_at = models.DateTimeField(null=True, blank=True)
     attempts = models.PositiveIntegerField(default=0)

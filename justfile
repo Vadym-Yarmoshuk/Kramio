@@ -62,6 +62,11 @@ test *args:
 storybook:
     docker compose --profile tools up storybook
 
+# Local traces (plan U2.5): Jaeger at http://localhost:16686. Set
+# OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 in .env, then `just up` again.
+traces:
+    docker compose --profile tools up -d jaeger
+
 # Backend tests with a coverage report.
 coverage:
     {{backend}} pytest --cov --cov-report=term

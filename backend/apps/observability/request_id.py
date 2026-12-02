@@ -50,8 +50,12 @@ class RequestIDMiddleware:
 
 
 class RequestIDLogFilter(logging.Filter):
-    """Adds `request_id` to every log record (None outside a request)."""
+    """Adds `request_id`, and the `trace_id` and `span_id` of the current span (plan U2.5),
+    to every log record (None outside a request or a trace)."""
 
     def filter(self, record: logging.LogRecord) -> bool:
+        from backend.apps.observability.tracing import log_ids
+
         record.request_id = current_request_id()
+        record.trace_id, record.span_id = log_ids()
         return True
