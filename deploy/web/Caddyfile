@@ -1,0 +1,203 @@
+# Kramio web server (plan U2.16): the built panel and storefront as static files, TLS and
+# the only public entrance to the backend and Keycloak. The same file works in Docker
+# Compose and in the Helm chart (deploy/helm/kramio); environment variables set the names:
+#
+#   DOMAIN            panel host, e.g. app.example.com (required)
+#   SHOP_DOMAIN       storefront host, e.g. shop.example.com (required)
+#   ACME_EMAIL        Let's Encrypt account (expiry notices)
+#   BACKEND_ADDRESS   Django (gunicorn), host:port; default backend:8000
+#   KEYCLOAK_ADDRESS  Keycloak with the /auth path, host:port; default keycloak:8080
+#
+# Two public sites (plan U4): cookies are per host, so the panel session never reaches the
+# storefront. Every other name is a store's own domain (plan U3.12). TLS certificates are
+# automatic (Let's Encrypt) for real domains; names under .localhost use Caddy's local CA.
+{
+	email {$ACME_EMAIL:admin@example.com}
+	# Request counts and durations per host for Prometheus (plan U2.4).
+	metrics {
+		per_host
+	}
+	# Store domains get a certificate at their first visit, but only after the backend
+	# answers 200: the name is an active store domain (its DNS records were checked).
+	on_demand_tls {
+		ask http://{$BACKEND_ADDRESS:backend:8000}/api/internal/domains/ask/
+	}
+}
+
+# {args[0]}: the Strict-Transport-Security value.
+(common) {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "{args[0]}"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+}
+
+(backend) {
+	reverse_proxy {$BACKEND_ADDRESS:backend:8000} {
+		header_up X-Request-ID {http.request.uuid}
+	}
+}
+
+# The apps load everything from their own origin. MUI (Emotion) injects <style> tags,
+# hence 'unsafe-inline' for styles only. Payment pages open by navigation, not frames.
+# JSON-LD blocks in storefront pages are data, not scripts, so script-src stays 'self'.
+(csp) {
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+
+# One app of the built frontend: {args[0]} is index.html (panel) or storefront.html.
+(app) {
+	import csp
+	root * /srv/app
+	try_files {path} /{args[0]}
+	file_server
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+}
+
+# Merchant panel, full API and Keycloak.
+{$DOMAIN} {
+	import common "max-age=31536000; includeSubDomains"
+
+	# Admin consoles are not public: the Django admin is not proxied at all, and the
+	# Keycloak admin console and master realm answer 404. Reach them from inside the
+	# server or cluster instead (SSH tunnel, kubectl port-forward).
+
+	# Old storefront links move to the storefront host.
+	handle /store/* {
+		redir https://{$SHOP_DOMAIN}{uri} 302
+	}
+
+	# Django answers "Disallow: /": the panel is not for search engines.
+	handle /robots.txt {
+		import backend
+	}
+
+	# Internal endpoints never go through a public site: Prometheus reads the backend
+	# directly, and only Caddy itself asks about store domains.
+	@internal path /api/metrics* /api/internal/*
+	handle @internal {
+		respond 404
+	}
+
+	handle /api/* {
+		# Digital product files can be up to DIGITAL_MAX_FILE_MB (200 MB).
+		request_body {
+			max_size 210MB
+		}
+		import backend
+	}
+
+	handle /auth/* {
+		@keycloak_admin path /auth/admin /auth/admin/* /auth/realms/master /auth/realms/master/*
+		respond @keycloak_admin 404
+		reverse_proxy {$KEYCLOAK_ADDRESS:keycloak:8080}
+	}
+
+	handle {
+		import app index.html
+	}
+}
+
+# Public storefront: only the storefront API, payment webhooks and health checks.
+{$SHOP_DOMAIN} {
+	import common "max-age=31536000; includeSubDomains"
+
+	@storefront_api path /api/v1/storefront/* /api/v1/payments/webhooks/* /api/health/*
+	handle @storefront_api {
+		request_body {
+			max_size 1MB
+		}
+		import backend
+	}
+
+	# Store pages, robots.txt and sitemaps come from Django: it serves storefront.html with
+	# the page's title, description, Open Graph tags and JSON-LD (backend/apps/seo).
+	@pages path /store/* /robots.txt /sitemap.xml
+	handle @pages {
+		import csp
+		import backend
+	}
+
+	# The panel API, Keycloak and the Django admin are not served on the storefront host.
+	handle /api/* {
+		respond 404
+	}
+	handle /auth/* {
+		respond 404
+	}
+
+	handle {
+		import app storefront.html
+	}
+}
+
+# The stores' own domains (plan U3.12): every other name. Django checks the host again
+# and serves only the storefront there: pages with short paths (/, /product/...),
+# robots.txt, sitemap.xml and the storefront API. The panel API, Keycloak and the Django
+# admin are not on these names.
+https:// {
+	# No includeSubDomains: the merchant's other names are not ours to force to HTTPS.
+	import common "max-age=31536000"
+
+	tls {
+		on_demand
+	}
+
+	@internal path /api/metrics* /api/internal/*
+	handle @internal {
+		respond 404
+	}
+
+	@storefront_api path /api/v1/storefront/*
+	handle @storefront_api {
+		request_body {
+			max_size 1MB
+		}
+		import backend
+	}
+
+	handle /auth/* {
+		respond 404
+	}
+
+	# The app's scripts, styles and icons from the build.
+	@files {
+		path /assets/* /*.ico /*.svg /*.png /*.webmanifest
+		file {
+			root /srv/app
+		}
+	}
+	handle @files {
+		root * /srv/app
+		file_server
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+	}
+
+	# Every other path is a page of the store (or the storefront API's 404): Django.
+	handle {
+		import csp
+		import backend
+	}
+}
+
+# Internal only (not public): Django reads the built storefront.html from here
+# (STOREFRONT_HTML_URL) to add page metadata.
+http://:8090 {
+	root * /srv/app
+	file_server
+}
+
+# Internal only (not public): Prometheus reads the HTTP metrics here (plan U2.4), and
+# health checks ask /healthz. The admin API stays on localhost.
+http://:2020 {
+	metrics /metrics
+	respond /healthz 200
+}

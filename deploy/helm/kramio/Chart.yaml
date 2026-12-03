@@ -1,0 +1,21 @@
+apiVersion: v2
+name: kramio
+description: >-
+  Kramio, a multi-tenant commerce platform: Django API, Celery worker and beat, the panel
+  and storefront behind Caddy with automatic TLS, and optionally PostgreSQL, RabbitMQ,
+  Valkey, S3 storage (RustFS) and Keycloak in the cluster.
+type: application
+# The chart, the images and the app share one version (scripts/release_notes.py checks it).
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.29.0-0"
+home: https://github.com/Vadym-Yarmoshuk/Kramio
+sources:
+  - https://github.com/Vadym-Yarmoshuk/Kramio
+keywords:
+  - commerce
+  - saas
+  - django
+  - multi-tenant
+annotations:
+  artifacthub.io/license: MIT

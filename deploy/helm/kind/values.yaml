@@ -1,0 +1,43 @@
+# Values for the local kind cluster and CI (plan U2.16). Images are built on this machine
+# and loaded into kind (`just kind-up`). Every secret here is for local tests only.
+domain: kramio.localhost
+shopDomain: shop.kramio.localhost
+
+backendImage:
+  repository: kramio-backend
+  tag: k8s
+  pullPolicy: Never
+webImage:
+  repository: kramio-web
+  tag: k8s
+  pullPolicy: Never
+
+secrets:
+  djangoSecretKey: local-kind-only-django-secret-key-0123456789-abcdefghijklmnop
+  oidcClientSecret: local-kind-only-panel-client-secret
+  buyerOidcClientSecret: local-kind-only-storefront-client-secret
+  postgresPassword: local-kind-only-postgres
+  rabbitmqPassword: local-kind-only-rabbitmq
+  storageAccessKey: kramio-storage
+  storageSecretKey: local-kind-only-storage-secret
+  keycloakDbPassword: local-kind-only-keycloak-db
+  keycloakAdminPassword: local-kind-only-keycloak-admin
+
+mailpit:
+  enabled: true
+
+# One node, small machine: one replica each.
+backend:
+  replicas: 1
+  gunicornWorkers: 2
+
+# kindnet enforces NetworkPolicy with nftables. The WSL2 kernel of Docker Desktop lacks
+# parts of it, so there the rules exist but do not stop anything. CI (Ubuntu) turns the
+# check on: --set tests.networkPolicy=true.
+tests:
+  networkPolicy: false
+
+web:
+  service:
+    type: NodePort
+    nodePorts: { http: "30080", https: "30443" }

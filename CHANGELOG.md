@@ -73,6 +73,18 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Kubernetes (plan U2.16): a Helm chart in `deploy/helm/kramio`. It runs the backend,
+  worker, beat, a migration Job per revision (the app pods wait for it), and Caddy as the
+  only public entrance with automatic and on-demand TLS. PostgreSQL, RabbitMQ, Valkey,
+  RustFS, Keycloak (both realms) and Mailpit run in the cluster or are replaced by
+  managed services. Every pod meets the restricted Pod Security level (non-root,
+  read-only root file system for Kramio's containers, no API token); NetworkPolicy lets
+  only Caddy accept outside connections; PodDisruptionBudget, optional HPAs,
+  `values.schema.json` and `helm test`. A new image `kramio-web`
+  (`deploy/web/Dockerfile`, `deploy/web/Caddyfile`): Caddy with the built frontend,
+  non-root. Release tags publish it and the chart (`oci://ghcr.io/<owner>/charts/kramio`).
+  `just helm-check`, `just kind-up`; the **Helm chart** workflow installs the chart in kind
+  and runs `helm test` (`docs/guides/kubernetes.md`).
 - Store domains (plan U3.12): a store can open on its own domain (one per store). The
   panel's **Domain** tab shows a TXT record (proof of control) and a CNAME record; a
   background task and **Check now** read DNS (`dnspython`, ISC). An active domain serves

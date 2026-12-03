@@ -10,12 +10,20 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
    mode, closed admin consoles, memory limits, health checks and daily database backups.
    Tested with about 2.3 GB of memory in use; a 4 GB server is enough for a small shop or
    the demo.
-2. **Your own setup** with the Core's production pieces:
+2. **Kubernetes** with the Core's Helm chart (`deploy/helm/kramio`): the backend, worker,
+   beat and migration Job, Caddy with automatic TLS as the only public entrance, and
+   optionally PostgreSQL, RabbitMQ, Valkey, S3 storage and Keycloak in the cluster or
+   managed services. Restricted Pod Security, NetworkPolicy, `helm test`. See
+   [Kubernetes](kubernetes.md).
+3. **Your own setup** with the Core's production pieces:
    - `backend/Dockerfile` target `prod`: gunicorn, non-root user. CI publishes it as
      `ghcr.io/<owner>/kramio-backend:<version>`, scanned and with an SBOM (see
      [releases and images](releasing.md)), so the server does not have to build it. Run
      `migrate` and `collectstatic` on start; serve `/static/` from `STATIC_ROOT`.
-   - `npm run build` in `frontend/` gives two apps as static files. Use two hosts, for
+   - `deploy/web/Dockerfile` (published as `ghcr.io/<owner>/kramio-web`): Caddy with the
+     built apps and `deploy/web/Caddyfile`, which does everything in the next point. Set
+     `DOMAIN`, `SHOP_DOMAIN`, `ACME_EMAIL`, `BACKEND_ADDRESS` and `KEYCLOAK_ADDRESS`.
+   - Or `npm run build` in `frontend/`: two apps as static files. Use two hosts, for
      example `app.<domain>` and `shop.<domain>`:
      - panel host: serve `index.html` for unknown paths; proxy `/api/` and `/admin/`;
      - storefront host: serve `storefront.html` for unknown paths; proxy only

@@ -1,0 +1,106 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- /*
+Ingress rules only (egress stays open: SMTP, payment providers, webhooks, DNS checks).
+Every pod of the release accepts nothing, except what a rule below allows.
+*/}}
+{{- $app := list "backend" "worker" "beat" "migrate" }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kramio.component" (list . "default-deny") }}
+  labels:
+    {{- include "kramio.labels" (list . "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/name: {{ include "kramio.name" . }}
+  policyTypes: [Ingress]
+---
+# Caddy: the public entrance (80, 443) from anywhere. storefront.html for Django; metrics
+# for the peers in networkPolicy.metricsFrom.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kramio.component" (list . "web") }}
+  labels:
+    {{- include "kramio.labels" (list . "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "web") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - { port: 80, protocol: TCP }
+        - { port: 443, protocol: TCP }
+    - from:
+        {{- include "kramio.peers" (list . (list "backend")) | nindent 8 }}
+      ports:
+        - { port: 8090, protocol: TCP }
+    {{- with .Values.networkPolicy.metricsFrom }}
+    - from:
+        {{- toYaml . | nindent 8 }}
+      ports:
+        - { port: 2020, protocol: TCP }
+    {{- end }}
+---
+# Django: from Caddy only (and metrics for Prometheus).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kramio.component" (list . "backend") }}
+  labels:
+    {{- include "kramio.labels" (list . "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "backend") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- include "kramio.peers" (list . (list "web")) | nindent 8 }}
+        {{- with .Values.networkPolicy.metricsFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      ports:
+        - { port: 8000, protocol: TCP }
+{{- $services := list }}
+{{- if .Values.keycloak.enabled }}
+{{- $services = append $services (dict "component" "keycloak" "port" 8080 "from" (list "web" "backend" "worker")) }}
+{{- end }}
+{{- if .Values.postgresql.enabled }}
+{{- $services = append $services (dict "component" "postgresql" "port" 5432 "from" (concat $app (list "keycloak"))) }}
+{{- end }}
+{{- if .Values.rabbitmq.enabled }}
+{{- $services = append $services (dict "component" "rabbitmq" "port" 5672 "from" $app) }}
+{{- end }}
+{{- if .Values.valkey.enabled }}
+{{- $services = append $services (dict "component" "valkey" "port" 6379 "from" $app) }}
+{{- end }}
+{{- if .Values.objectStorage.enabled }}
+{{- $services = append $services (dict "component" "object-storage" "port" 9000 "from" $app) }}
+{{- end }}
+{{- if .Values.mailpit.enabled }}
+{{- $services = append $services (dict "component" "mailpit" "port" 1025 "from" (concat $app (list "keycloak"))) }}
+{{- end }}
+{{- range $services }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kramio.component" (list $ .component) }}
+  labels:
+    {{- include "kramio.labels" (list $ "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list $ .component) | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- include "kramio.peers" (list $ .from) | nindent 8 }}
+      ports:
+        - { port: {{ .port }}, protocol: TCP }
+{{- end }}
+{{- end }}

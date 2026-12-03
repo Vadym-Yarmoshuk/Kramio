@@ -1,0 +1,155 @@
+{{- $name := include "kramio.component" (list . "backend") }}
+{{- $v := .Values.backend }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "backend") | nindent 4 }}
+spec:
+  {{- if not $v.autoscaling.enabled }}
+  replicas: {{ $v.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "backend") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "backend") | nindent 8 }}
+      annotations:
+        {{- include "kramio.configChecksums" . | nindent 8 }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "kramio.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "kramio.podSecurityContext" . | nindent 8 }}
+      initContainers:
+        {{- include "kramio.waitForMigrations" . | nindent 8 }}
+      containers:
+        - name: backend
+          image: {{ include "kramio.backendImage" . }}
+          imagePullPolicy: {{ .Values.backendImage.pullPolicy }}
+          command:
+            - /app/.venv/bin/gunicorn
+            - config.wsgi:application
+            - --chdir=backend
+            - --bind=0.0.0.0:8000
+            - --workers={{ $v.gunicornWorkers }}
+            - --timeout=60
+            - --access-logfile=-
+            # Heartbeat files in memory, not on the (read-only) disk.
+            - --worker-tmp-dir=/dev/shm
+          {{- include "kramio.backendEnv" . | nindent 10 }}
+          ports:
+            - name: http
+              containerPort: 8000
+          # Kubelet asks with the pod's IP as the host; Django allows only known names.
+          startupProbe:
+            httpGet: { path: /api/health/live/, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /api/health/live/, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /api/health/ready/, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        {{- include "kramio.tmpVolume" . | nindent 8 }}
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+      # Replicas on different nodes when there are several.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "kramio.selectorLabels" (list . "backend") | nindent 14 }}
+      {{- with $v.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $v.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $v.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "backend") | nindent 4 }}
+spec:
+  selector:
+    {{- include "kramio.selectorLabels" (list . "backend") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+{{- /* With one replica a budget of one would block every node drain. */}}
+{{- if and $v.podDisruptionBudget.enabled (or $v.autoscaling.enabled (gt (int $v.replicas) 1)) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "backend") | nindent 4 }}
+spec:
+  minAvailable: {{ $v.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "backend") | nindent 6 }}
+{{- end }}
+{{- if $v.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "backend") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $name }}
+  minReplicas: {{ $v.autoscaling.minReplicas }}
+  maxReplicas: {{ $v.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $v.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}

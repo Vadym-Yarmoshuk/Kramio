@@ -1,0 +1,22 @@
+Kramio {{ .Chart.AppVersion }} is installing as release "{{ .Release.Name }}".
+
+1. Point DNS at the public Service (A/AAAA records for both names):
+     kubectl get service {{ include "kramio.component" (list . "web") }}-public --namespace {{ .Release.Namespace }}
+   Panel:      https://{{ .Values.domain }}
+   Storefront: https://{{ .Values.shopDomain }}
+   Caddy gets the TLS certificates at the first visit (ports 80 and 443 must be reachable).
+
+2. Wait for the migrations and the pods:
+     kubectl get pods --namespace {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+   Then check the public sites: helm test {{ .Release.Name }} --namespace {{ .Release.Namespace }}
+
+3. Admin consoles are not public. Use port-forward:
+     kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "kramio.component" (list . "backend") }} 8000   # Django admin: http://localhost:8000/admin/ (Host: localhost)
+{{- if .Values.keycloak.enabled }}
+     kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "kramio.component" (list . "keycloak") }} 8081:8080   # {{ .Values.keycloak.adminUrl }}
+{{- end }}
+{{- if .Values.mailpit.enabled }}
+     kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "kramio.component" (list . "mailpit") }} 8025   # http://localhost:8025
+{{- end }}
+
+Guide: https://github.com/Vadym-Yarmoshuk/Kramio/blob/main/docs/guides/kubernetes.md

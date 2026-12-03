@@ -1,0 +1,179 @@
+{{- $name := include "kramio.component" (list . "web") }}
+{{- $v := .Values.web }}
+{{- $pvc := and $v.persistence.enabled (not (has "ReadWriteMany" $v.persistence.accessModes)) }}
+{{- if and (gt (int $v.replicas) 1) $pvc }}
+{{- fail "web.replicas > 1 needs web.persistence.accessModes [ReadWriteMany]: every Caddy replica must see the same certificates" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "web") | nindent 4 }}
+spec:
+  replicas: {{ $v.replicas }}
+  revisionHistoryLimit: 3
+  {{- if $pvc }}
+  # A ReadWriteOnce volume: the old pod stops before the new one mounts it.
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "web") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "web") | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "kramio.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "kramio.podSecurityContext" . | nindent 8 }}
+        # Caddy listens on 80 and 443 without root and without extra capabilities
+        # (a "safe" sysctl, allowed by the restricted Pod Security level).
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      containers:
+        - name: caddy
+          image: {{ include "kramio.webImage" . }}
+          imagePullPolicy: {{ .Values.webImage.pullPolicy }}
+          env:
+            - name: DOMAIN
+              value: {{ .Values.domain | quote }}
+            - name: SHOP_DOMAIN
+              value: {{ .Values.shopDomain | quote }}
+            - name: ACME_EMAIL
+              value: {{ .Values.acmeEmail | quote }}
+            - name: BACKEND_ADDRESS
+              value: {{ printf "%s:8000" (include "kramio.component" (list . "backend")) | quote }}
+            {{- with include "kramio.keycloakAddress" . }}
+            - name: KEYCLOAK_ADDRESS
+              value: {{ . | quote }}
+            {{- end }}
+          ports:
+            - { name: http, containerPort: 80 }
+            - { name: https, containerPort: 443 }
+            - { name: storefront-html, containerPort: 8090 }
+            - { name: metrics, containerPort: 2020 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: metrics }
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /healthz, port: metrics }
+            periodSeconds: 10
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config
+              mountPath: /config
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          {{- if $v.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ $name }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: config
+          emptyDir: {}
+        {{- include "kramio.tmpVolume" . | nindent 8 }}
+      {{- with $v.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $v.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $v.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+# Public: HTTP (ACME challenges, redirects to HTTPS) and HTTPS.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ printf "%s-public" $name }}
+  labels:
+    {{- include "kramio.labels" (list . "web") | nindent 4 }}
+  {{- with $v.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ $v.service.type }}
+  {{- if has $v.service.type (list "LoadBalancer" "NodePort") }}
+  externalTrafficPolicy: {{ $v.service.externalTrafficPolicy }}
+  {{- end }}
+  selector:
+    {{- include "kramio.selectorLabels" (list . "web") | nindent 4 }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      {{- if and (eq $v.service.type "NodePort") $v.service.nodePorts.http }}
+      nodePort: {{ $v.service.nodePorts.http }}
+      {{- end }}
+    - name: https
+      port: 443
+      targetPort: https
+      {{- if and (eq $v.service.type "NodePort") $v.service.nodePorts.https }}
+      nodePort: {{ $v.service.nodePorts.https }}
+      {{- end }}
+---
+# Inside the cluster only: storefront.html for Django, HTTP metrics for Prometheus.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "web") | nindent 4 }}
+spec:
+  selector:
+    {{- include "kramio.selectorLabels" (list . "web") | nindent 4 }}
+  ports:
+    - name: storefront-html
+      port: 8090
+      targetPort: storefront-html
+    - name: metrics
+      port: 2020
+      targetPort: metrics
+{{- if $v.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "web") | nindent 4 }}
+  annotations:
+    # Certificates and the ACME account survive `helm uninstall`.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    {{- toYaml $v.persistence.accessModes | nindent 4 }}
+  {{- with $v.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $v.persistence.size }}
+{{- end }}

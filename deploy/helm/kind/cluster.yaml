@@ -1,0 +1,18 @@
+# A local test cluster for the chart (plan U2.16): `just kind-up`.
+# Host ports 80 and 443 go to the public Service of Caddy (NodePort 30080 and 30443),
+# so https://kramio.localhost and https://shop.kramio.localhost open in a browser.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: kramio
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 30080, hostPort: 80, listenAddress: 127.0.0.1, protocol: TCP }
+      - { containerPort: 30443, hostPort: 443, listenAddress: 127.0.0.1, protocol: TCP }
+    # Docker Desktop on WSL2 can still use cgroup v1, and the kubelet stops there by
+    # default since Kubernetes 1.35. A local test cluster may run on it; with cgroup v2
+    # (Linux, CI) this setting changes nothing.
+    kubeadmConfigPatches:
+      - |
+        kind: KubeletConfiguration
+        failCgroupV1: false

@@ -1,0 +1,139 @@
+name: Helm chart
+
+# The Kubernetes deployment (plan U2.16, deploy/helm/kramio):
+# - lint with two value sets, Kubernetes schema check of the rendered manifests, and the
+#   service versions against compose.yaml;
+# - install in a kind cluster with Pod Security "restricted" enforced, from images built
+#   here, then `helm test`: the public sites through Caddy and the network rules.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - deploy/**
+      - backend/Dockerfile
+      - backend/docker-entrypoint.sh
+      - backend/config/**
+      - pyproject.toml
+      - uv.lock
+      - frontend/package.json
+      - frontend/package-lock.json
+      - frontend/.dockerignore
+      - compose.yaml
+      - scripts/chart_images.py
+      - scripts/install_k8s_tools.sh
+      - .github/workflows/helm.yml
+
+concurrency:
+  group: helm-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  HELM_VERSION: v4.3.2
+  KIND_VERSION: v0.33.0
+  KUBECONFORM_IMAGE: ghcr.io/yannh/kubeconform:v0.7.0
+
+jobs:
+  lint:
+    name: Lint and schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Helm
+        run: bash scripts/install_k8s_tools.sh
+      - name: Lint
+        run: |
+          helm lint deploy/helm/kramio --strict -f deploy/helm/kind/values.yaml
+          helm lint deploy/helm/kramio --strict -f deploy/helm/kramio/ci/external-values.yaml
+      - name: Kubernetes schemas (kubeconform)
+        run: |
+          for values in deploy/helm/kind/values.yaml deploy/helm/kramio/ci/external-values.yaml; do
+            helm template kramio deploy/helm/kramio -f "$values" \
+              | docker run --rm -i "$KUBECONFORM_IMAGE" -strict -summary -
+          done
+      - name: Chart guards (secrets, probes, public Services, required values)
+        run: sh deploy/helm/check-guards.sh
+      - name: Service versions match compose.yaml
+        run: python3 scripts/chart_images.py
+
+  kind:
+    name: Install in kind and test
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Helm and kind
+        run: bash scripts/install_k8s_tools.sh
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Backend image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: prod
+          load: true
+          tags: kramio-backend:k8s
+          cache-from: type=gha,scope=kramio-backend
+
+      - name: Web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: frontend
+          file: deploy/web/Dockerfile
+          build-contexts: web=deploy/web
+          load: true
+          tags: kramio-web:k8s
+          cache-from: type=gha,scope=kramio-web
+
+      - name: Cluster
+        run: |
+          kind create cluster --config deploy/helm/kind/cluster.yaml --wait 120s
+          kind load docker-image kramio-backend:k8s kramio-web:k8s --name kramio
+          kubectl apply -f deploy/helm/kind/namespace.yaml
+
+      # kindnet enforces NetworkPolicy on this kernel, so the test checks the rules too.
+      - name: Install
+        run: |
+          helm upgrade --install kramio deploy/helm/kramio --namespace kramio \
+            -f deploy/helm/kind/values.yaml --set tests.networkPolicy=true \
+            --wait --timeout 15m
+
+      - name: Test (helm test)
+        run: helm test kramio --namespace kramio --logs
+
+      # Through the node's port mapping (cluster.yaml), as a browser on this machine.
+      # curl sends every *.localhost name to 127.0.0.1.
+      - name: Public sites from outside the cluster
+        run: |
+          for url in https://kramio.localhost/api/health/ready/ https://shop.kramio.localhost/robots.txt; do
+            curl -fsS -k -o /dev/null "$url"
+            echo "ok $url"
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://kramio.localhost/)" = 308
+
+      - name: State of the release
+        if: always()
+        run: |
+          kubectl get pods,jobs,pvc --namespace kramio -o wide || true
+          kubectl get events --namespace kramio --sort-by=.lastTimestamp | tail -40 || true
+
+      - name: Logs
+        if: failure()
+        run: |
+          for pod in $(kubectl get pods --namespace kramio -o name); do
+            echo "::group::$pod"
+            kubectl logs --namespace kramio "$pod" --all-containers --tail=80 || true
+            kubectl describe --namespace kramio "$pod" | tail -25 || true
+            echo "::endgroup::"
+          done

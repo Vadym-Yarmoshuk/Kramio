@@ -1,0 +1,125 @@
+{{- if .Values.keycloak.enabled }}
+{{- $name := include "kramio.component" (list . "keycloak") }}
+{{- $v := .Values.keycloak }}
+{{- $db := $v.database }}
+{{- $smtp := .Values.config.email }}
+# Both realms, imported at start when they do not exist yet (later edits stay in the
+# database). Keycloak puts in the ${...} values from its environment.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-realms
+  labels:
+    {{- include "kramio.labels" (list . "keycloak") | nindent 4 }}
+data:
+  {{- (.Files.Glob "files/keycloak/*").AsConfig | nindent 2 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "keycloak") | nindent 4 }}
+spec:
+  # One replica: more need Keycloak's cluster cache (a headless Service and DNS_PING).
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "keycloak") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "keycloak") | nindent 8 }}
+      annotations:
+        checksum/realms: {{ (.Files.Glob "files/keycloak/*").AsConfig | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      # The keycloak user of the official image.
+      securityContext:
+        {{- include "kramio.podSecurityContext" (list . 1000 1000) | nindent 8 }}
+      containers:
+        - name: keycloak
+          image: {{ $v.image }}
+          args: [start, --import-realm]
+          env:
+            - { name: KC_BOOTSTRAP_ADMIN_USERNAME, value: {{ $v.adminUser | quote }} }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: KEYCLOAK_ADMIN_PASSWORD }
+            - { name: KC_HOSTNAME, value: {{ printf "https://%s/auth" .Values.domain | quote }} }
+            - { name: KC_HOSTNAME_ADMIN, value: {{ $v.adminUrl | quote }} }
+            - { name: KC_HTTP_ENABLED, value: "true" }
+            - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+            - { name: KC_HEALTH_ENABLED, value: "true" }
+            - { name: KC_CACHE, value: local }
+            - { name: KC_DB, value: postgres }
+            - name: KC_DB_URL
+              value: {{ printf "jdbc:postgresql://%s:%v/%s" (default (include "kramio.postgresHost" .) $db.host) $db.port $db.name | quote }}
+            - { name: KC_DB_USERNAME, value: {{ $db.username | quote }} }
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: KEYCLOAK_DB_PASSWORD }
+            # Values for the realm file placeholders.
+            - { name: DOMAIN, value: {{ .Values.domain | quote }} }
+            - { name: SHOP_DOMAIN, value: {{ .Values.shopDomain | quote }} }
+            - { name: KEYCLOAK_REALM_DISPLAY_NAME, value: {{ $v.realmDisplayName | quote }} }
+            - { name: KEYCLOAK_BUYER_REALM_DISPLAY_NAME, value: {{ $v.buyerRealmDisplayName | quote }} }
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: OIDC_CLIENT_SECRET }
+            - name: BUYER_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: BUYER_OIDC_CLIENT_SECRET }
+            # Buyer realm mail (address checks, password reset): the same SMTP server as Django.
+            {{- $mailpit := and (not $smtp.host) .Values.mailpit.enabled }}
+            - { name: SMTP_HOST, value: {{ include "kramio.emailHost" . | quote }} }
+            - { name: SMTP_PORT, value: {{ ternary "1025" (toString $smtp.port) $mailpit | quote }} }
+            - { name: SMTP_USER, value: {{ $smtp.user | quote }} }
+            - name: SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: EMAIL_HOST_PASSWORD, optional: true }
+            - { name: SMTP_AUTH, value: {{ ternary "true" "false" (not (empty $smtp.user)) | quote }} }
+            - { name: SMTP_STARTTLS, value: {{ ternary "false" (ternary "true" "false" $smtp.useTls) $mailpit | quote }} }
+            - { name: SMTP_FROM, value: {{ regexReplaceAll "^.*<(.+)>$" $smtp.from "${1}" | quote }} }
+            - { name: JAVA_OPTS_KC_HEAP, value: -XX:MaxRAMPercentage=65 }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: management, containerPort: 9000 }
+          startupProbe:
+            httpGet: { path: /auth/health/started, port: management }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /auth/health/live, port: management }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /auth/health/ready, port: management }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - { name: realms, mountPath: /opt/keycloak/data/import, readOnly: true }
+      volumes:
+        - name: realms
+          configMap: { name: {{ $name }}-realms }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "keycloak") | nindent 4 }}
+spec:
+  selector:
+    {{- include "kramio.selectorLabels" (list . "keycloak") | nindent 4 }}
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+{{- end }}
