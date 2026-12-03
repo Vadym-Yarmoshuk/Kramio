@@ -16,11 +16,16 @@ if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is not 1.")
     SECRET_KEY = "unsafe-development-key-change-before-deploy"
-ALLOWED_HOSTS = [
+# The platform's own host names (panel, storefront, internal callers such as Prometheus).
+PLATFORM_HOSTS = [
     host.strip()
     for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+# Stores can have their own domains (plan U3.12), added in the panel, so Django's fixed
+# list cannot hold them. HostMiddleware (first middleware) checks every host instead:
+# PLATFORM_HOSTS, then the active store domains; any other host gets 400 as before.
+ALLOWED_HOSTS = ["*"]
 USE_X_FORWARDED_HOST = True
 # Behind a TLS-terminating proxy (Caddy, a load balancer): trust its X-Forwarded-Proto, so
 # Django sees HTTPS requests as secure (CSRF origin checks, secure cookies, redirects).
@@ -70,6 +75,7 @@ INSTALLED_APPS = [
     "backend.apps.onboarding.apps.OnboardingConfig",
     "backend.apps.reports.apps.ReportsConfig",
     "backend.apps.reviews.apps.ReviewsConfig",
+    "backend.apps.domains.apps.DomainsConfig",
 ]
 # Optional modules outside the Core (e.g. the Pro package), comma-separated app paths.
 # See backend/apps/extensions/__init__.py and docs/extensions.md.
@@ -78,6 +84,8 @@ INSTALLED_APPS += extension_apps_from_env()
 MIDDLEWARE = [
     # First, so every later log line carries the request ID.
     "backend.apps.observability.request_id.RequestIDMiddleware",
+    # Before anything reads the host: platform names and active store domains only.
+    "backend.apps.domains.middleware.HostMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -205,8 +213,11 @@ STOREFRONT_HTML_CACHE_SECONDS = int(
 # Both public hosts are always allowed, so a new storefront host needs no second setting.
 for _base_url in (APP_BASE_URL, STOREFRONT_BASE_URL):
     _host = urlsplit(_base_url).hostname
-    if _host and _host not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(_host)
+    if _host and _host not in PLATFORM_HOSTS:
+        PLATFORM_HOSTS.append(_host)
+# Store domains (plan U3.12) point here: a CNAME to this name, or A/AAAA records with its
+# addresses. Empty: the storefront host.
+CUSTOM_DOMAIN_TARGET = os.getenv("CUSTOM_DOMAIN_TARGET", "").strip()
 OBJECT_STORAGE_ENDPOINT_URL = os.getenv("OBJECT_STORAGE_ENDPOINT_URL", "http://object-storage:9000")
 OBJECT_STORAGE_ACCESS_KEY = os.getenv("OBJECT_STORAGE_ACCESS_KEY", "commerce-storage")
 OBJECT_STORAGE_SECRET_KEY = os.getenv("OBJECT_STORAGE_SECRET_KEY", "local-storage-secret-change")
@@ -300,6 +311,7 @@ SPECTACULAR_SETTINGS = {
             "backend.apps.organizations.serializers.MANAGEABLE_MEMBER_STATUSES"
         ),
         "StoreStatusEnum": "backend.apps.stores.models.Store.Status",
+        "StoreDomainProblemEnum": "backend.apps.domains.models.StoreDomain.Problem",
         "ApiKeyRoleEnum": "backend.apps.integrations.keys.KEY_ROLE_CHOICES",
         "ApiKeyStatusEnum": "backend.apps.integrations.keys.KEY_STATUS_CHOICES",
         # Refunds and webhook deliveries share pending, succeeded, failed.
@@ -375,6 +387,8 @@ CELERY_BEAT_SCHEDULE = {
     # Cancel unpaid checkout orders after their payment deadline and release their stock.
     "expire-unpaid-orders": {"task": "payments.expire_unpaid_orders", "schedule": 60 * 60},
     "expire-panel-orders": {"task": "orders.expire_panel_orders", "schedule": 60 * 60},
+    # DNS checks of store domains (plan U3.12).
+    "check-store-domains": {"task": "domains.check_due", "schedule": 10 * 60},
     # Delete expired, empty and old converted guest carts.
     "purge-carts": {"task": "carts.purge", "schedule": 24 * 60 * 60},
     # Read tracking of open shipments from their carriers (webhooks may not reach us).

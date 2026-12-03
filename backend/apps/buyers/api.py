@@ -1,6 +1,7 @@
 """Storefront endpoints for buyer accounts: state, sign-in, callback, sign-out, orders."""
 
 import json
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.db.models import Q
@@ -20,6 +21,7 @@ from backend.apps.buyers.services import (
 )
 from backend.apps.carts.api import _json_body, _store_or_404
 from backend.apps.checkout.serializers import AddressSerializer
+from backend.apps.domains.services import origin, verified_hostname
 from backend.apps.openapi import errors
 from backend.apps.orders.models import Order
 from backend.apps.security.ratelimit import rate_limit
@@ -105,13 +107,29 @@ def account_login(request, store_id):
         return _disabled()
     if _store_or_404(store_id) is None:
         return JsonResponse({"detail": "Store not found."}, status=404)
+    if request.store_domain:
+        # A store's own domain: the sign-in runs on the platform host (Keycloak's one
+        # callback is there) and comes back here with a handoff token.
+        query = {key: request.GET[key] for key in ("next", "mode") if key in request.GET}
+        url = f"{settings.STOREFRONT_BASE_URL}/api/v1/storefront/stores/{store_id}/account/login/"
+        return HttpResponseRedirect(f"{url}?{urlencode(query)}" if query else url)
     url = oidc.start(
         request.session,
         store_id=str(store_id),
         next_path=request.GET.get("next", ""),
         register=request.GET.get("mode") == "register",
+        domain=verified_hostname(store_id) or "",
     )
     return HttpResponseRedirect(url)
+
+
+def _site(flow: dict) -> str:
+    """Where the flow's storefront paths are: the store's domain while it is active, else
+    the platform's storefront host."""
+    domain = flow.get("domain", "")
+    if domain and verified_hostname(flow.get("store_id")) == domain:
+        return origin(domain)
+    return settings.STOREFRONT_BASE_URL
 
 
 # Keycloak redirects the browser here; not an API call.
@@ -124,15 +142,72 @@ def auth_callback(request):
     if flow.get("delete"):
         return _deletion_done(request)
     back = flow.get("next", "/")  # already checked by safe_next() when the flow started
+    site = _site(flow)
+    moved_back = flow.get("domain") and site == settings.STOREFRONT_BASE_URL
+    if moved_back:
+        # The domain stopped being active during the sign-in: its short paths do not
+        # exist on the platform host.
+        back = f"/store/{flow['store_id']}/account"
     try:
-        _, back = oidc.finish(
+        _, next_path = oidc.finish(
             request.session,
             code=request.GET.get("code", ""),
             state=request.GET.get("state", ""),
         )
     except oidc.SignInError:
-        return HttpResponseRedirect(f"{settings.STOREFRONT_BASE_URL}{back}?signin=failed")
-    return HttpResponseRedirect(f"{settings.STOREFRONT_BASE_URL}{back}")
+        return HttpResponseRedirect(f"{site}{back}?signin=failed")
+    if site != settings.STOREFRONT_BASE_URL:
+        token = oidc.hand_off(
+            request.session, store_id=flow["store_id"], domain=flow["domain"], next_path=next_path
+        )
+        return HttpResponseRedirect(f"{site}{oidc.HANDOFF_PATH}?{urlencode({'token': token})}")
+    return HttpResponseRedirect(
+        f"{settings.STOREFRONT_BASE_URL}{back if moved_back else next_path}"
+    )
+
+
+# The end of a sign-in for a store's own domain: a browser redirect, not an API call.
+@extend_schema(exclude=True)
+@storefront_api(["GET"])
+@rate_limit("sensitive", methods=("GET",))
+def auth_handoff(request):
+    if not settings.BUYER_ACCOUNTS_ENABLED:
+        return _disabled()
+    if not request.store_domain:
+        return JsonResponse({"detail": "Not found."}, status=404)
+    back = oidc.redeem(
+        request.session,
+        token=request.GET.get("token", ""),
+        store_id=request.domain_store_id,
+        domain=request.store_domain,
+    )
+    response = HttpResponseRedirect(back or "/account?signin=failed")
+    response["Cache-Control"] = "no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+# Keycloak's account deletion page for a store on its own domain: it must start on the
+# platform host, where Keycloak's callback is. A browser redirect, not an API call.
+@extend_schema(exclude=True)
+@storefront_api(["GET"])
+@rate_limit("sensitive", methods=("GET",))
+def auth_relay(request):
+    if not settings.BUYER_ACCOUNTS_ENABLED:
+        return _disabled()
+    data = None if request.store_domain else oidc.take_relay(request.GET.get("token", ""))
+    if data is None:
+        return HttpResponseRedirect(f"{settings.STOREFRONT_BASE_URL}/")
+    url = oidc.start(
+        request.session,
+        store_id=data["store_id"],
+        next_path="/",
+        delete=True,
+        domain=data["domain"],
+    )
+    response = HttpResponseRedirect(url)
+    response["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @extend_schema(
@@ -342,6 +417,10 @@ def account_delete(request, store_id):
         return error
     delete_account(buyer)
     oidc.forget(request.session)
+    if request.store_domain:
+        token = oidc.relay_deletion(store_id=str(store.id), domain=request.store_domain)
+        url = f"{settings.STOREFRONT_BASE_URL}{oidc.RELAY_PATH}?{urlencode({'token': token})}"
+        return JsonResponse({"delete_url": url})
     url = oidc.start(
         request.session, store_id=str(store.id), next_path=f"/store/{store.id}", delete=True
     )
@@ -350,6 +429,7 @@ def account_delete(request, store_id):
 
 def _deletion_done(request):
     """Keycloak comes back after the deletion page: tell the storefront what happened."""
+    flow = request.session.get(oidc.SESSION_FLOW) or {}
     try:
         store_id, deleted = oidc.finish_deletion(
             request.session,
@@ -359,6 +439,9 @@ def _deletion_done(request):
     except oidc.SignInError:
         return HttpResponseRedirect(f"{settings.STOREFRONT_BASE_URL}/")
     result = "deleted" if deleted else "signin_kept"
+    site = _site(flow)
+    if site != settings.STOREFRONT_BASE_URL:
+        return HttpResponseRedirect(f"{site}/account?account={result}")
     return HttpResponseRedirect(
         f"{settings.STOREFRONT_BASE_URL}/store/{store_id}/account?account={result}"
     )

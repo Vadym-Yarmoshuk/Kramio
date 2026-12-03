@@ -8,8 +8,9 @@ import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
-import { Link, Outlet, useParams } from 'react-router';
+import { Link, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath, useStoreId } from './storeAddress';
 import ColorModeMenu from '../theme/ColorModeMenu';
 import { brandColorStyles } from '../theme/branding';
 import { FloatingToolbar } from '../theme/layout';
@@ -26,7 +27,7 @@ export interface StorefrontOutletContext {
 
 export default function StorefrontLayout() {
   const { t } = useTranslation();
-  const { storeId = '' } = useParams();
+  const storeId = useStoreId();
   const storeQuery = useStorefrontStore(storeId);
   const cartQuery = useCart(storeId, !!storeQuery.data);
   const [cartOpen, setCartOpen] = React.useState(false);
@@ -44,7 +45,7 @@ export default function StorefrontLayout() {
           <FloatingToolbar variant="dense" disableGutters>
             <Typography
               component={Link}
-              to={`/store/${storeId}`}
+              to={storePath(storeId)}
               variant="h6"
               color="textPrimary"
               sx={{ textDecoration: 'none', fontWeight: 700, px: 1, display: 'flex', alignItems: 'center', gap: 1 }}

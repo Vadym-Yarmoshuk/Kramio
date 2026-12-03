@@ -4,6 +4,11 @@ The browser goes to Keycloak and back to one callback on the storefront host. Th
 exchanged server to server (the internal Keycloak URL); the buyer's identity comes from
 the userinfo endpoint of the same back channel, so no token is ever handled by the
 browser. The session keeps only the buyer account ID and, for sign-out, the ID token.
+
+A store on its own domain (plan U3.12) has its own cookies, but Keycloak knows one
+callback only. The sign-in runs on the platform's storefront host as usual; at the end the
+platform keeps nothing and sends the buyer to the store's domain with a one-time handoff
+token (60 seconds, one use). The domain exchanges it for its own session.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ from urllib.parse import urlencode
 
 import requests
 from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 
 from backend.apps.buyers.models import BuyerAccount
@@ -27,6 +33,10 @@ SESSION_BUYER = "buyer_account_id"
 SESSION_ID_TOKEN = "buyer_id_token"
 SESSION_FLOW = "buyer_oidc_flow"
 CALLBACK_PATH = "/api/v1/storefront/auth/callback/"
+HANDOFF_PATH = "/api/v1/storefront/auth/handoff/"
+RELAY_PATH = "/api/v1/storefront/auth/relay/"
+HANDOFF_SECONDS = 60
+TOKEN_MAX_LENGTH = 100
 TIMEOUT = 10
 
 
@@ -38,20 +48,29 @@ def callback_url() -> str:
     return f"{settings.STOREFRONT_BASE_URL}{CALLBACK_PATH}"
 
 
-def safe_next(value: str, store_id: str) -> str:
-    """Only paths of the storefront: never another host (no open redirect)."""
+def safe_next(value: str, store_id: str, domain: str = "") -> str:
+    """Only paths of the storefront: never another host (no open redirect). On a store's
+    own domain the paths are short (/account, /product/...)."""
+    prefix = "/" if domain else "/store/"
     if (
-        value.startswith("/store/")
+        value.startswith(prefix)
+        and not value.startswith("/api/")
         and value.isprintable()
         and "\\" not in value
         and "//" not in value
     ):
         return value
-    return f"/store/{store_id}/account"
+    return "/account" if domain else f"/store/{store_id}/account"
 
 
 def start(
-    session, *, store_id: str, next_path: str, register: bool = False, delete: bool = False
+    session,
+    *,
+    store_id: str,
+    next_path: str,
+    register: bool = False,
+    delete: bool = False,
+    domain: str = "",
 ) -> str:
     """Remember the flow in the session and return the Keycloak URL to send the buyer to.
 
@@ -63,9 +82,11 @@ def start(
     session[SESSION_FLOW] = {
         "state": state,
         "verifier": verifier,
-        "next": safe_next(next_path, store_id),
+        "next": safe_next(next_path, store_id, domain),
         "store_id": store_id,
         "delete": delete,
+        # The store's own domain: the buyer goes back there with a handoff token.
+        "domain": domain,
     }
     endpoint = "registrations" if register else "auth"
     params = {
@@ -187,3 +208,77 @@ def forget(session) -> None:
     session.pop(SESSION_ID_TOKEN, None)
     session.pop(SESSION_BUYER, None)
     session.cycle_key()
+
+
+def _handoff_key(token: str) -> str:
+    return f"buyers:handoff:{token}"
+
+
+def _take(token: str) -> dict | None:
+    """The value saved under a one-time token, or None. Only one caller gets it: the
+    cache's delete answers True for a single caller."""
+    if not token or len(token) > TOKEN_MAX_LENGTH:
+        return None
+    key = _handoff_key(token)
+    data = cache.get(key)
+    if data is None or not cache.delete(key):
+        return None
+    return data
+
+
+def hand_off(session, *, store_id: str, domain: str, next_path: str) -> str:
+    """After the sign-in on the platform host: move the signed-in buyer to the store's
+    domain. The platform host forgets the buyer. Returns the one-time token."""
+    token = secrets.token_urlsafe(32)
+    cache.set(
+        _handoff_key(token),
+        {
+            "action": "sign_in",
+            "account": session.get(SESSION_BUYER),
+            "id_token": session.get(SESSION_ID_TOKEN, ""),
+            "store_id": store_id,
+            "domain": domain,
+            "next": next_path,
+        },
+        HANDOFF_SECONDS,
+    )
+    forget(session)
+    return token
+
+
+def redeem(session, *, token: str, store_id: str, domain: str) -> str | None:
+    """On the store's domain: sign the buyer in from a handoff token. Returns the path to
+    go to, or None when the token is unknown, used, expired or for another store."""
+    data = _take(token)
+    if (
+        data is None
+        or data.get("action") != "sign_in"
+        or data["store_id"] != store_id
+        or data["domain"] != domain
+        or not data["account"]
+    ):
+        return None
+    session.cycle_key()
+    session[SESSION_BUYER] = data["account"]
+    session[SESSION_ID_TOKEN] = data["id_token"]
+    return data["next"]
+
+
+def relay_deletion(*, store_id: str, domain: str) -> str:
+    """On the store's domain, after the account data is deleted: Keycloak's deletion page
+    must start on the platform host (its callback is there). Returns the one-time token
+    for RELAY_PATH there."""
+    token = secrets.token_urlsafe(32)
+    cache.set(
+        _handoff_key(token),
+        {"action": "delete", "store_id": store_id, "domain": domain},
+        HANDOFF_SECONDS,
+    )
+    return token
+
+
+def take_relay(token: str) -> dict | None:
+    data = _take(token)
+    if data is None or data.get("action") != "delete":
+        return None
+    return data

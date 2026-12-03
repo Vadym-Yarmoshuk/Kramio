@@ -73,6 +73,15 @@ All notable changes to the Kramio Core. The format follows
   event `stock.low` fires once when available stock falls to the organization's
   threshold (default 5, Organization → Notifications). Deleted after 90 days
   (`docs/guides/notifications.md`).
+- Store domains (plan U3.12): a store can open on its own domain (one per store). The
+  panel's **Domain** tab shows a TXT record (proof of control) and a CNAME record; a
+  background task and **Check now** read DNS (`dnspython`, ISC). An active domain serves
+  the storefront with short paths, old `/store/<id>/` links move to it (301), and emails,
+  payment returns, sitemaps and canonical URLs use it. Buyer sign-in on a domain goes
+  through the platform host and comes back with a one-time token. `ALLOWED_HOSTS` is now
+  `"*"`: `HostMiddleware` checks the platform's names (`DJANGO_ALLOWED_HOSTS`) and the
+  active store domains. Caddy's on-demand TLS asks `/api/internal/domains/ask/`
+  (`docs/guides/custom-domains.md`).
 - Prometheus metrics (plan U2.4): `GET /api/metrics/` with a bearer token
   (`METRICS_TOKEN`, off when empty): outbox backlog and age, dead-letter and retrying
   deliveries, failed payments and refunds, orders by source, failed webhook deliveries and

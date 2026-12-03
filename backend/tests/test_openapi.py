@@ -10,6 +10,8 @@ NOT_IN_SCHEMA = {
     "api/v1/identity/auth/csrf/": "sets the CSRF cookie for the SPA",
     "api/v1/storefront/stores/<uuid:store_id>/account/login/": "buyer: redirect to Keycloak",
     "api/v1/storefront/auth/callback/": "buyer: redirect back from Keycloak",
+    "api/v1/storefront/auth/handoff/": "buyer: one-time sign-in on a store domain (redirect)",
+    "api/v1/storefront/auth/relay/": "buyer: account deletion page from a store domain (redirect)",
 }
 
 

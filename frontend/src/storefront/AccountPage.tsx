@@ -8,8 +8,9 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
+import { Link as RouterLink, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath, useStoreId } from './storeAddress';
 import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
@@ -22,7 +23,7 @@ import AccountPrivacy from './AccountPrivacy';
 /** The buyer's account in this store: who is signed in and the orders placed here. */
 export default function AccountPage() {
   const { t } = useTranslation();
-  const { storeId = '' } = useParams();
+  const storeId = useStoreId();
   useStoreTitle(storeId);
   const storeQuery = useStorefrontStore(storeId);
   const accountQuery = useBuyerAccount(storeId);
@@ -32,7 +33,7 @@ export default function AccountPage() {
     queryFn: () => api<AccountOrder[]>(`${storefrontBase(storeId)}/account/orders/`),
     enabled: !!account,
   });
-  const here = `/store/${storeId}/account`;
+  const here = storePath(storeId, 'account');
   const [params] = useSearchParams();
 
   if (!accountQuery.data) {
@@ -84,7 +85,7 @@ export default function AccountPage() {
               {ordersQuery.data?.map((order) => (
                 <Stack key={order.id} direction="row" spacing={2} sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
                   <Stack spacing={0.5}>
-                    <Link component={RouterLink} to={`/store/${storeId}/order/${order.id}#token=${encodeURIComponent(order.access_token)}`}>
+                    <Link component={RouterLink} to={`${storePath(storeId, `order/${order.id}`)}#token=${encodeURIComponent(order.access_token)}`}>
                       {t('account.orderLine', { number: order.number, date: formatDate(order.created_at) })}
                     </Link>
                     <Stack direction="row" spacing={1}>

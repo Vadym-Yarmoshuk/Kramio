@@ -11,6 +11,8 @@ import type {
   CheckoutSettings,
   DiscountCode,
   DiscountCodeRequest,
+  DomainRequestRequest,
+  DomainState,
   EmailPreview,
   InvoiceSettings,
   PatchedAttributeRequest,
@@ -378,6 +380,99 @@ export const storesDiscountCodesDestroy = async (storeId: string,
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getStoresDomainRetrieveUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/domain/`
+}
+
+/**
+ * @summary The store's own domain and the DNS records it needs
+ */
+export const storesDomainRetrieve = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainState> => {
+
+  return orvalFetch<DomainState>(getStoresDomainRetrieveUrl(storeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStoresDomainUpdateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/domain/`
+}
+
+/**
+ * @summary Set the store's own domain (a new name starts the DNS checks again)
+ */
+export const storesDomainUpdate = async (storeId: string,
+    domainRequestRequest: DomainRequestRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainState> => {
+
+  return orvalFetch<DomainState>(getStoresDomainUpdateUrl(storeId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(domainRequestRequest)
+  }
+);}
+
+
+export const getStoresDomainDestroyUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/domain/`
+}
+
+/**
+ * @summary Remove the store's own domain (the platform address works again)
+ */
+export const storesDomainDestroy = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainState> => {
+
+  return orvalFetch<DomainState>(getStoresDomainDestroyUrl(storeId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getStoresDomainCheckCreateUrl = (storeId: string,) => {
+
+
+
+
+  return `/api/v1/stores/${storeId}/domain/check/`
+}
+
+/**
+ * @summary Check the DNS records of the store's domain now
+ */
+export const storesDomainCheckCreate = async (storeId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainState> => {
+
+  return orvalFetch<DomainState>(getStoresDomainCheckCreateUrl(storeId),
+  {
+    ...options,
+    method: 'POST'
 
 
   }

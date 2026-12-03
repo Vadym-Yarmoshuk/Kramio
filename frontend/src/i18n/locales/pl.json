@@ -448,6 +448,7 @@
     "tabs": {
       "general": "Ogólne",
       "branding": "Wygląd",
+      "domain": "Domena",
       "checkout": "Zamówienia i płatności",
       "shipping": "Metody dostawy",
       "discounts": "Kody rabatowe",
@@ -1002,7 +1003,10 @@
       "stock.low": "Niski stan: {{product}} ({{sku}}) w magazynie {{warehouse}}, zostało {{available}}",
       "webhook.disabled": "Endpoint webhooków wyłączony: {{url}}",
       "order.expired": "Zamówienie {{number}} wygasło: minął okres rezerwacji, towar wrócił do sprzedaży",
-      "review.submitted": "Nowa opinia do akceptacji: {{product}} ({{rating}}/5)"
+      "review.submitted": "Nowa opinia do akceptacji: {{product}} ({{rating}}/5)",
+      "domain.verified": "Domena {{hostname}} jest aktywna: sklep {{store}} działa teraz pod tą domeną",
+      "domain.failed": "{{hostname}}: przez 7 dni nie znaleziono rekordów DNS. Automatyczne sprawdzanie zostało zatrzymane",
+      "domain.lost": "Domena {{hostname}} nie wskazuje już na platformę: sklep {{store}} znowu używa adresu platformy"
     }
   },
   "gettingStarted": {
@@ -1141,5 +1145,34 @@
     "reasonHint": "Kupujący go zobaczy i może zmienić opinię.",
     "replyLabel": "Odpowiedź publiczna",
     "replyHint": "Widoczna pod opinią w sklepie. Zostaw puste, aby usunąć odpowiedź."
+  },
+  "domains": {
+    "hint": "Uruchom sklep pod własną domeną, na przykład sklep.example.com. Dodaj dwa rekordy DNS u dostawcy domeny. Gdy rekordy są poprawne, domena staje się aktywna (zwykle w ciągu kilku minut), platforma wystawia certyfikat TLS, a wszystkie linki sklepu (e-maile, płatności, wyszukiwarki) używają domeny. Adres na platformie przekierowuje wtedy na domenę.",
+    "hostname": "Domena",
+    "hostnameHint": "Tylko nazwa: bez https:// i bez ścieżki.",
+    "connect": "Połącz domenę",
+    "checkNow": "Sprawdź teraz",
+    "remove": "Usuń domenę",
+    "removeConfirm": "Usunąć {{hostname}}? Sklep wróci na adres platformy.",
+    "records": "Dodaj te rekordy DNS u dostawcy domeny:",
+    "recordType": "Typ",
+    "recordName": "Nazwa",
+    "recordValue": "Wartość",
+    "apex": "Domena główna (example.com) nie może mieć rekordu CNAME: użyj rekordów A/AAAA z adresami wartości CNAME.",
+    "apexWithAddresses": "Domena główna (example.com) nie może mieć rekordu CNAME: użyj rekordów A/AAAA z tymi adresami: {{addresses}}.",
+    "waiting": "Platforma sprawdza rekordy co 10 minut przez 7 dni. Zmiany DNS mogą być widoczne dopiero po kilku godzinach.",
+    "active": "Domena jest aktywna. Sklep:",
+    "lastChecked": "Ostatnie sprawdzenie: {{time}}",
+    "status": {
+      "pending": "Czeka na DNS",
+      "verified": "Aktywna",
+      "failed": "Sprawdzanie zatrzymane"
+    },
+    "problem": {
+      "txt_missing": "Nie znaleziono rekordu TXT albo ma on inną wartość.",
+      "not_pointing": "Domena jeszcze nie wskazuje na platformę: sprawdź rekord CNAME (albo rekordy A/AAAA).",
+      "dns_error": "DNS nie odpowiedział. Platforma spróbuje ponownie.",
+      "taken": "Inny sklep już używa tej domeny."
+    }
   }
 }

@@ -22,6 +22,9 @@ class Notification(models.Model):
         ORDER_EXPIRED = "order.expired", "Panel order expired"
         REVIEW_SUBMITTED = "review.submitted", "Review to approve"
         WEBHOOK_DISABLED = "webhook.disabled", "Webhook endpoint switched off"
+        DOMAIN_VERIFIED = "domain.verified", "Store domain active"
+        DOMAIN_FAILED = "domain.failed", "Store domain checks stopped"
+        DOMAIN_LOST = "domain.lost", "Store domain stopped pointing to the platform"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE)

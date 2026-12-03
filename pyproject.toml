@@ -7,6 +7,8 @@ dependencies = [
     "boto3>=1.44,<2",
     "celery>=5.7,<6",
     "django>=6.1,<6.2",
+    # DNS checks of store domains (plan U3.12).
+    "dnspython>=2.7,<3",
     "djangorestframework>=3.18,<4",
     "drf-spectacular>=0.30,<1",
     "gunicorn>=27,<28",

@@ -44,6 +44,8 @@ export type ShippingMethod = Api.ShippingMethod;
 export type DiscountCode = Api.DiscountCode;
 export type DiscountKind = Api.DiscountKindEnum;
 export type InvoiceSettings = Api.InvoiceSettings;
+export type DomainState = Api.DomainState;
+export type StoreDomain = Api.StoreDomain;
 export type ProductAttribute = Api.Attribute;
 
 export type ProductStatus = Api.ProductStatusEnum;

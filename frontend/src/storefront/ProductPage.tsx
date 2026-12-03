@@ -15,6 +15,7 @@ import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutl
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath, useStoreId } from './storeAddress';
 import QueryError from '../components/QueryError';
 import { MediaPlaceholder, ThumbnailButton } from '../theme/layout';
 import { formatMoney } from '../utils/format';
@@ -116,13 +117,14 @@ function ProductDetails({ product, storeId }: { product: CatalogProduct; storeId
 
 export default function ProductPage() {
   const { t } = useTranslation();
-  const { storeId = '', slug = '' } = useParams();
+  const { slug = '' } = useParams();
+  const storeId = useStoreId();
   const productQuery = useCatalogProduct(storeId, slug);
 
   return (
     <Container maxWidth="lg" sx={{ pb: 8 }}>
       <Breadcrumbs sx={{ mb: 3 }}>
-        <Link component={RouterLink} to={`/store/${storeId}`} underline="hover" color="inherit">
+        <Link component={RouterLink} to={storePath(storeId)} underline="hover" color="inherit">
           {t('storefront.allProducts')}
         </Link>
         <Typography color="textPrimary">{productQuery.data?.name ?? '…'}</Typography>

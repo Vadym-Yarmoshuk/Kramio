@@ -6,7 +6,7 @@ from .test_production_settings import load_settings
 
 PRINT_HOSTS = (
     "import django; django.setup(); from django.conf import settings as s; "
-    "print(s.ALLOWED_HOSTS, s.STOREFRONT_BASE_URL)"
+    "print(s.PLATFORM_HOSTS, s.STOREFRONT_BASE_URL)"
 )
 
 

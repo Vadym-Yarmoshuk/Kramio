@@ -2,9 +2,10 @@
 
 Search engines and link previews (Facebook, Slack, messengers) read the HTML without
 running the single-page app. Django serves the built storefront.html for /store/ pages
-with a title, description, canonical URL, Open Graph tags and JSON-LD for the page; the
-app then starts as usual. Values come from the same queries as the storefront API, so
-they never show a product or price the storefront would hide.
+(and for every page of a store's own domain, plan U3.12) with a title, description,
+canonical URL, Open Graph tags and JSON-LD for the page; the app then starts as usual.
+Values come from the same queries as the storefront API, so they never show a product or
+price the storefront would hide.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from backend.apps.carts.storefront_api import (
 )
 
 # The storefront API's own queries: only active stores, products, variants and prices.
+from backend.apps.domains.services import site_origin, store_base_url
 from backend.apps.reviews.services import summaries as review_summaries
 from backend.apps.stores.serializers import store_logo_url
 
@@ -123,7 +125,8 @@ def page_meta(store_id, rest: str = "") -> PageMeta:
     store = _active_store(store_id)
     if store is None:
         return PageMeta(title="Not found", canonical=absolute("/"), noindex=True, status=404)
-    home = absolute(f"/store/{store.id}/")
+    home = store_base_url(store.id)
+    site = site_origin(store.id)
     common = {"site_name": store.name, "lang": (store.default_locale or "en")[:2]}
     parts = [part for part in rest.split("/") if part]
 
@@ -133,7 +136,7 @@ def page_meta(store_id, rest: str = "") -> PageMeta:
             title=store.name,
             description=shorten(store.tagline) or store.name,
             canonical=home,
-            image=absolute(logo) if logo else None,
+            image=f"{site}{logo}" if logo else None,
             json_ld={
                 "@context": "https://schema.org",
                 "@type": "WebSite",
@@ -154,9 +157,9 @@ def page_meta(store_id, rest: str = "") -> PageMeta:
                 **common,
             )
         data = _product_data(product, store, _stock_for(store, [product]), attributes={})
-        url = absolute(f"/store/{store.id}/product/{product.slug}")
+        url = f"{home}product/{product.slug}"
         # The 1280 px rendition suits link previews; without it the original is served.
-        images = [absolute(f"{image['url']}?w=1280") for image in data["images"]]
+        images = [f"{site}{image['url']}?w=1280" for image in data["images"]]
         description = shorten(product.description) or product.name
         json_ld: dict = {
             "@context": "https://schema.org",
@@ -206,9 +209,12 @@ def _meta(attribute: str, key: str, content: str) -> str:
     return f'<meta {attribute}="{escape(key)}" content="{escape(content)}">'
 
 
-def render(html: str, meta: PageMeta) -> str:
-    """The storefront HTML with the page's metadata in <head>."""
+def render(html: str, meta: PageMeta, *, domain_store_id: str | None = None) -> str:
+    """The storefront HTML with the page's metadata in <head>. On a store's own domain
+    the app reads the store from the `kramio-store` tag (its paths have no store ID)."""
     tags = [f"<title>{escape(meta.title)}</title>"]
+    if domain_store_id:
+        tags.append(_meta("name", "kramio-store", domain_store_id))
     if meta.description:
         tags.append(_meta("name", "description", meta.description))
     tags.append(f'<link rel="canonical" href="{escape(meta.canonical)}">')
