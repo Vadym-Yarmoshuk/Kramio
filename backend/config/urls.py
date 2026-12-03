@@ -7,6 +7,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from backend.apps.buyers import urls as buyer_urls
 from backend.apps.checkout import urls as checkout_urls
 from backend.apps.digital import urls as digital_urls
+from backend.apps.domains import api as domain_api
 from backend.apps.extensions.urls import extension_urlpatterns
 from backend.apps.invoices import urls as invoice_urls
 from backend.apps.observability import health, metrics
@@ -21,11 +22,14 @@ urlpatterns = [
     path("api/health/ready/", health.ready, name="health-ready"),
     # Prometheus (plan U2.4): needs METRICS_TOKEN; keep it off the public proxy.
     path("api/metrics/", metrics.metrics, name="metrics"),
+    # Caddy's on-demand TLS check (plan U3.12): internal, the proxies answer 404 for it.
+    path("api/internal/domains/ask/", domain_api.ask, name="domain-ask"),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/v1/identity/", include("backend.apps.identity.urls")),
     path("api/v1/organizations/", include("backend.apps.organizations.urls")),
     path("api/v1/stores/", include("backend.apps.stores.urls")),
+    path("api/v1/stores/", include("backend.apps.domains.urls")),
     path("api/v1/products/", include("backend.apps.catalog.urls")),
     path("api/v1/products/", include(digital_urls.product_urlpatterns)),
     path("api/v1/categories/", include("backend.apps.catalog.category_urls")),

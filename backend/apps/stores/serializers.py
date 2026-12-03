@@ -2,7 +2,6 @@ import re
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from django.conf import settings
 from django.utils.text import slugify
 from rest_framework import serializers
 
@@ -12,8 +11,11 @@ HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def storefront_url(store) -> str:
-    """Absolute address of the store's public storefront (on the storefront host)."""
-    return f"{settings.STOREFRONT_BASE_URL}/store/{store.id}/"
+    """Absolute address of the store's public storefront, ending with "/": its own
+    domain when active (plan U3.12), else /store/<id>/ on the storefront host."""
+    from backend.apps.domains.services import store_base_url
+
+    return store_base_url(store.id)
 
 
 def store_logo_url(store):

@@ -9,6 +9,7 @@ import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath } from './storeAddress';
 import { api } from '../api/client';
 import { accountLoginUrl, storefrontBase, useBuyerAccount } from './api';
 
@@ -47,7 +48,7 @@ export default function AccountMenu({ storeId }: { storeId: string }) {
       <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}>
         <MenuItem disabled>{state.account.email}</MenuItem>
         <Divider />
-        <MenuItem component={Link} to={`/store/${storeId}/account`} onClick={() => setAnchor(null)}>
+        <MenuItem component={Link} to={storePath(storeId, 'account')} onClick={() => setAnchor(null)}>
           {t('account.title')}
         </MenuItem>
         <MenuItem onClick={() => void signOut()}>{t('account.signOut')}</MenuItem>

@@ -70,10 +70,9 @@ def order_access_token(order):
 def order_page_url(order):
     """The buyer's order status page. The access token is in the URL fragment, which
     browsers never send to servers."""
-    return (
-        f"{settings.STOREFRONT_BASE_URL}/store/{order.store_id}/order/{order.id}"
-        f"#token={order_access_token(order)}"
-    )
+    from backend.apps.domains.services import store_base_url
+
+    return f"{store_base_url(order.store_id)}order/{order.id}#token={order_access_token(order)}"
 
 
 def check_order_access(order, token):

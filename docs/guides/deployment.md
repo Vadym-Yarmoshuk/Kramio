@@ -28,8 +28,9 @@ Keycloak in `start-dev` mode, admin ports on localhost. Do not expose it to the 
    - Keycloak in production mode with your realm (redirect URI
      `https://<panel-host>/api/v1/identity/auth/oidc/callback/`, a new client secret).
    - Settings: `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, `APP_BASE_URL` (panel) and
-     `STOREFRONT_BASE_URL` (storefront; their hosts are added to `ALLOWED_HOSTS`
-     automatically), `DJANGO_SECURE_PROXY=1` and `DJANGO_CSRF_TRUSTED_ORIGINS` with both
+     `STOREFRONT_BASE_URL` (storefront; their hosts are allowed automatically, next to
+     `DJANGO_ALLOWED_HOSTS`; store domains are checked by `HostMiddleware`, see
+     [Store domains](custom-domains.md)), `DJANGO_SECURE_PROXY=1` and `DJANGO_CSRF_TRUSTED_ORIGINS` with both
      origins behind a TLS proxy, `TRUSTED_PROXY_COUNT`, SMTP (`EMAIL_*`), and never
      `CHECKOUT_FAKE_PAYMENTS=1` or `SHIPPING_FAKE_CARRIER=1`.
    - Error reporting (optional): `SENTRY_DSN` of a Sentry project or a compatible

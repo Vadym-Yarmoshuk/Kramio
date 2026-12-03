@@ -84,6 +84,8 @@ ENDPOINTS = (
     Endpoint("store-discount-codes", ("GET", "POST"), ("store_id",)),
     Endpoint("store-discount-code-detail", ("PATCH", "DELETE"), ("store_id", "discount_id")),
     Endpoint("store-invoice-settings", ("GET", "PATCH"), ("store_id",)),
+    Endpoint("store-domain", ("GET", "PUT", "DELETE"), ("store_id",)),
+    Endpoint("store-domain-check", ("POST",), ("store_id",)),
     Endpoint("order-invoice", ("GET", "POST"), ("order_id",)),
     Endpoint("order-invoice-pdf", ("GET",), ("order_id",)),
     Endpoint("order-correction-pdf", ("GET",), ("order_id", "correction_id")),

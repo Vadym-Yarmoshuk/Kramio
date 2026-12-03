@@ -39,7 +39,12 @@ Everything runs in Docker; use `just` (see `justfile`):
 - **Lint budget.** Oxlint runs with `--max-warnings=14`; do not add warnings.
 - **Storefront without panel code.** The storefront is a separate app on its own host.
   Never import `src/admin/`, Data Grid or charts from `src/storefront/` or shared code;
-  `npm run bundle:check` fails otherwise. Link to a store with `store.storefront_url`.
+  `npm run bundle:check` fails otherwise. Link to a store with `store.storefront_url`
+  (backend: `store_base_url()`); inside the storefront app build paths with `storePath()`,
+  because a store on its own domain has no `/store/<id>` prefix.
+- **Hosts.** `ALLOWED_HOSTS` is `"*"`; `HostMiddleware` allows the platform's names
+  (`PLATFORM_HOSTS`) and active store domains only. A store domain gets
+  `config/urls_store_domain.py`: add a new storefront API route there too.
 - **Colours only in the theme.** Outside `frontend/src/theme/`, never set a colour,
   background or border: use a variant (`<Typography variant="hint">`), a role prop
   (`color="error"`, `color="textSecondary"`) or a part from `theme/layout.tsx`;

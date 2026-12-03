@@ -119,3 +119,35 @@ def review_submitted(event):
         link="/reviews",
         event_id=event.id,
     )
+
+
+def _domain_notice(event, kind):
+    """Plan U3.12: changes of a store's own domain go to the roles that manage stores."""
+    from backend.apps.stores.models import Store
+
+    store = Store.objects.filter(pk=event.store_id).first()
+    if store is None:
+        return
+    notify(
+        store.organization_id,
+        kind,
+        capabilities=(Capability.MANAGE_STORES,),
+        params={"hostname": event.payload.get("hostname", ""), "store": store.name},
+        link=f"/stores/{store.id}?tab=domain",
+        event_id=event.id,
+    )
+
+
+@subscribe("domain.verified", name="panel.notify_domain_verified", queue=NOTIFICATIONS_QUEUE)
+def domain_verified(event):
+    _domain_notice(event, Notification.Kind.DOMAIN_VERIFIED)
+
+
+@subscribe("domain.failed", name="panel.notify_domain_failed", queue=NOTIFICATIONS_QUEUE)
+def domain_failed(event):
+    _domain_notice(event, Notification.Kind.DOMAIN_FAILED)
+
+
+@subscribe("domain.lost", name="panel.notify_domain_lost", queue=NOTIFICATIONS_QUEUE)
+def domain_lost(event):
+    _domain_notice(event, Notification.Kind.DOMAIN_LOST)

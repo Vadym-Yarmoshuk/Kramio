@@ -12,8 +12,9 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import { useOutletContext, useParams, useSearchParams } from 'react-router';
+import { useOutletContext, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useStoreId } from './storeAddress';
 import QueryError from '../components/QueryError';
 import { HeroBackdrop } from '../theme/layout';
 import { type CatalogFilters, type CatalogProduct, PRODUCT_SORTS, type ProductSort, useCatalog, useCategories, useStorefrontStore } from './api';
@@ -70,7 +71,7 @@ function CatalogResults({ storeId, filters }: { storeId: string; filters: Catalo
 
 export default function StorefrontHome() {
   const { t } = useTranslation();
-  const { storeId = '' } = useParams();
+  const storeId = useStoreId();
   useStoreTitle(storeId);
   const storeQuery = useStorefrontStore(storeId);
   const categoriesQuery = useCategories(storeId);

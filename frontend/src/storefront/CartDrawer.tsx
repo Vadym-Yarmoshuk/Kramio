@@ -12,6 +12,7 @@ import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath } from './storeAddress';
 import useNotifications from '../hooks/useNotifications/useNotifications';
 import { MediaThumb } from '../theme/layout';
 import { formatMoney } from '../utils/format';
@@ -108,7 +109,7 @@ export default function CartDrawer({ storeId, open, onClose }: { storeId: string
               disabled={blocked}
               onClick={() => {
                 onClose();
-                void navigate(`/store/${storeId}/checkout`);
+                void navigate(storePath(storeId, 'checkout'));
               }}
             >
               {t('storefront.goToCheckout')}

@@ -137,7 +137,7 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.1 | **Obrazy kontenerów w CI** (GHCR), tagi wersji, skan Trivy, SBOM — **ukończony 29.11.2026** (Core i Pro) | Serwer pobiera gotowe obrazy i nie buduje ich sam. To mniej RAM na VPS i powtarzalne wdrożenia. | Core (CI), Pro (wdrożenie) | M |
 | U2.2 | **Proces wydań:** tagi semver, GitHub Releases z CHANGELOG — **ukończony 28.11.2026** | Kupujący wie, którą wersję ma i co się zmieniło | Core | S |
 | U2.3 | **Raportowanie błędów** zgodne z Sentry (włączane przez DSN, np. GlitchTip) — **ukończony 29.11.2026** (Core i Pro) | Błędy produkcji są widoczne bez czytania logów | Core (hak), Pro (konfiguracja) | S |
-| U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
+| U2.4 | **Metryki i pulpity:** Prometheus (Django, Celery, RabbitMQ, PostgreSQL), Grafana, alerty — **ukończony 03.12.2026** (U2.4a Core, U2.4b Pro) | Opóźnienie outboxa, kolejka dead letter i błędy płatności są widoczne od razu | Pro | M |
 | U2.5 | **OpenTelemetry:** śledzenie żądania od API przez outbox do workera — **ukończony 02.12.2026** | Diagnoza wolnych żądań i zadań | Core | M |
 | U2.6 | **Kopie poza serwerem:** `pg_dump` i pliki do S3, szyfrowanie, retencja, comiesięczny test odtworzenia — **ukończony 30.11.2026** | Kopia przetrwa utratę serwera | Pro | M |
 | U2.7 | **Miniatury obrazów** (WebP/AVIF, kilka rozmiarów) generowane w workerze — **ukończony 28.11.2026** (WebP) | Szybszy sklep, mniej transferu | Core | M |
@@ -149,6 +149,18 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania — **ukończony 30.11.2026** (U2.13a panel, U2.13b konto kupującego) | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+
+**Wynik U2.4b — monitoring we wdrożeniu Pro (03.12.2026):**
+
+- Profil `monitoring` w `compose.prod.yaml` (Kramio-pro PR #19): Prometheus, Grafana
+  z pulpitem **Kramio** (18 paneli), Alertmanager (alerty e-mailem przez SMTP aplikacji)
+  i eksporter PostgreSQL. Konsole tylko na `127.0.0.1` (tunel SSH).
+- Prometheus czyta `/api/metrics/` backendu (token), metryki HTTP Caddy (wewnętrzny port
+  2020) i wtyczkę RabbitMQ. Strona panelu odpowiada 404 dla `/api/metrics`.
+- Dziewięć alertów z testami jednostkowymi (`promtool test rules`) i nowy workflow CI,
+  który sprawdza plik Compose, Caddyfile, reguły, Alertmanagera i pulpit.
+- Poprawka CI obrazów: warstwa `apk upgrade` buduje się od nowa każdego dnia
+  (`PACKAGES_REFRESHED`), więc skan Trivy nie widzi starych pakietów z cache.
 
 **Wynik U2.4a — endpoint metryk w Core (03.12.2026):**
 
@@ -790,7 +802,35 @@ Po zmianie strona podaje tylko rolę elementu:
 | U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **ukończony 29.11.2026** (U3.9a: logowanie, historia, checkout; U3.9b: adresy, koszyk na koncie) | Core | L |
 | U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie — **ukończony 30.11.2026** | Core | M |
 | U3.11 | **Opinie o produktach** z moderacją — **ukończony 02.12.2026** | Core | M |
-| U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) | Pro | L |
+| U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) — **U3.12a (Core) 03.12.2026**, U3.12b (Caddy w Pro) w następnym kroku | Core + Pro | L |
+
+**Wynik U3.12a — własne domeny sklepów w Core (03.12.2026):**
+
+- Decyzje właściciela: rekord TXT (dowód kontroli nad domeną) i sprawdzanie DNS w tle;
+  krótkie ścieżki na domenie i przekierowanie 301 ze starego adresu; logowanie kupujących
+  przez host platformy z jednorazowym tokenem przekazania; jedna domena na sklep; podział
+  na U3.12a (Core) i U3.12b (Caddy w Pro).
+- Aplikacja `domains`: model `StoreDomain` (status: czeka na DNS, aktywna, sprawdzanie
+  zatrzymane), sprawdzanie DNS (`dnspython`, ISC) co 10 minut przez 7 dni i przycisk
+  „Sprawdź teraz”. Aktywna domena jest sprawdzana co 6 godzin; po 3 błędach z rzędu wraca
+  do stanu „czeka na DNS”. Ta sama nazwa może być aktywna tylko w jednym sklepie
+  (ograniczenie w bazie).
+- `ALLOWED_HOSTS = "*"` i `HostMiddleware`: nazwy platformy jak dotąd, potem aktywne
+  domeny sklepów (wynik w cache na minutę, także dla nieznanych nazw); inne hosty: 400.
+  Domena sklepu dostaje własny URLconf: tylko strony i API sklepu, `robots.txt`,
+  `sitemap.xml`.
+- Linki sklepu (`store_base_url`): e-maile, powroty z płatności, strona zamówienia, SEO,
+  mapa witryny. Mapa witryny platformy pomija sklepy z domeną.
+- Logowanie kupującego na domenie: start na hoście platformy, po callbacku host platformy
+  zapomina kupującego i przekazuje go na domenę jednorazowym tokenem (60 s, jedno użycie,
+  ten sklep i ta domena). Usunięcie konta z domeny też idzie przez token.
+- Panel: zakładka „Domena” w ustawieniach sklepu (rekordy DNS, status, problem,
+  „Sprawdź teraz”, usuwanie). Powiadomienia: domena aktywna, sprawdzanie zatrzymane,
+  domena utracona. Endpoint `GET /api/internal/domains/ask/` dla Caddy (proxy: 404).
+- Dev: dowolna nazwa `*.localhost` trafia do Nginx; przy `DJANGO_DEBUG=1` nie wymaga DNS.
+- Testy: 41 nowych w backendzie (14/14 mutacji zabezpieczeń wykrytych: host, token
+  przekazania, ścieżki powrotu, nazwy platformy, TXT, adresy, zajęta nazwa, `ask`), test
+  Vitest ścieżek sklepu, test e2e (domena w panelu → stary link → domena → logowanie).
 
 Uwaga do U3.8: sklep to aplikacja SPA. Wyszukiwarki i podglądy linków (Facebook, Slack)
 nie widzą danych produktu bez tej zmiany. Wstawienie metadanych przez Django jest tańsze

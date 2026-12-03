@@ -26,8 +26,9 @@ import Typography from '@mui/material/Typography';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Navigate, Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { Navigate, Link as RouterLink, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath, useStoreId } from './storeAddress';
 import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import { SidePanel } from '../theme/layout';
@@ -65,7 +66,7 @@ interface Contact {
 
 export default function CheckoutPage() {
   const { t } = useTranslation();
-  const { storeId = '' } = useParams();
+  const storeId = useStoreId();
   useStoreTitle(storeId);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -124,7 +125,7 @@ export default function CheckoutPage() {
     setPaymentMethod((current) => current || options.payment_methods[0]?.code || '');
   }, [options]);
 
-  if (cartQuery.data && cartQuery.data.items.length === 0 && !busy) return <Navigate to={`/store/${storeId}`} replace />;
+  if (cartQuery.data && cartQuery.data.items.length === 0 && !busy) return <Navigate to={storePath(storeId)} replace />;
   if (!options || !cart) {
     return (
       <Box sx={{ display: 'grid', placeItems: 'center', py: 10 }}>
@@ -181,7 +182,7 @@ export default function CheckoutPage() {
         return;
       }
       // The access token stays in the URL fragment, which browsers never send to the server.
-      void navigate(`/store/${storeId}/order/${result.order.id}#token=${encodeURIComponent(result.access_token)}`);
+      void navigate(`${storePath(storeId, `order/${result.order.id}`)}#token=${encodeURIComponent(result.access_token)}`);
     } catch (submitError) {
       setError((submitError as Error).message);
       setBusy(false);
@@ -255,13 +256,13 @@ export default function CheckoutPage() {
               {buyer?.enabled && !account && (
                 <Typography variant="body2">
                   {t('account.haveAccount')}{' '}
-                  <Link href={accountLoginUrl(storeId, `/store/${storeId}/checkout`)}>{t('account.signIn')}</Link>
+                  <Link href={accountLoginUrl(storeId, storePath(storeId, 'checkout'))}>{t('account.signIn')}</Link>
                 </Typography>
               )}
               {account && (
                 <Typography variant="body2">
                   {t('account.signedInAs', { email: account.email })}{' '}
-                  <Link component={RouterLink} to={`/store/${storeId}/account`}>
+                  <Link component={RouterLink} to={storePath(storeId, 'account')}>
                     {t('account.title')}
                   </Link>
                 </Typography>

@@ -12517,6 +12517,282 @@
                 }
             }
         },
+        "/api/v1/stores/{store_id}/domain/": {
+            "get": {
+                "operationId": "stores_domain_retrieve",
+                "summary": "The store's own domain and the DNS records it needs",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DomainState"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "stores_domain_update",
+                "summary": "Set the store's own domain (a new name starts the DNS checks again)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DomainRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DomainRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DomainRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DomainState"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid input, or no organization selected (`detail`), or field errors"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "stores_domain_destroy",
+                "summary": "Remove the store's own domain (the platform address works again)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DomainState"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    }
+                }
+            }
+        },
+        "/api/v1/stores/{store_id}/domain/check/": {
+            "post": {
+                "operationId": "stores_domain_check_create",
+                "summary": "Check the DNS records of the store's domain now",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "store_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "stores"
+                ],
+                "security": [
+                    {
+                        "apiKey": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DomainState"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not allowed for this organization role, or a plan limit was reached"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found in the selected organization"
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Too many requests; see Retry-After"
+                    }
+                }
+            }
+        },
         "/api/v1/stores/{store_id}/email-preview/": {
             "get": {
                 "operationId": "stores_email_preview_retrieve",
@@ -14142,6 +14418,11 @@
                 "type": "string",
                 "description": "* `bank_transfer` - bank_transfer"
             },
+            "BlankEnum": {
+                "enum": [
+                    ""
+                ]
+            },
             "BulkOrderStatusRequest": {
                 "type": "object",
                 "properties": {
@@ -15720,6 +16001,48 @@
                 "type": "string",
                 "description": "* `percent` - Percent of the items\n* `amount` - Fixed amount off the items\n* `free_shipping` - Free shipping"
             },
+            "DomainRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "hostname": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 253
+                    }
+                },
+                "required": [
+                    "hostname"
+                ]
+            },
+            "DomainState": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StoreDomain"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "target": {
+                        "type": "string",
+                        "description": "The CNAME target: the platform's storefront host."
+                    },
+                    "addresses": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Addresses of the target, for A/AAAA records of a bare domain (may be empty)."
+                    }
+                },
+                "required": [
+                    "addresses",
+                    "domain",
+                    "target"
+                ]
+            },
             "DownloadLink": {
                 "type": "object",
                 "properties": {
@@ -16325,10 +16648,13 @@
                     "stock.low",
                     "order.expired",
                     "review.submitted",
-                    "webhook.disabled"
+                    "webhook.disabled",
+                    "domain.verified",
+                    "domain.failed",
+                    "domain.lost"
                 ],
                 "type": "string",
-                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `order.expired` - Panel order expired\n* `review.submitted` - Review to approve\n* `webhook.disabled` - Webhook endpoint switched off"
+                "description": "* `order.placed` - New order\n* `payment.failed` - Payment failed\n* `payment.needs_review` - Payment needs review\n* `payment.refunded` - Refund\n* `stock.low` - Low stock\n* `order.expired` - Panel order expired\n* `review.submitted` - Review to approve\n* `webhook.disabled` - Webhook endpoint switched off\n* `domain.verified` - Store domain active\n* `domain.failed` - Store domain checks stopped\n* `domain.lost` - Store domain stopped pointing to the platform"
             },
             "NotificationPage": {
                 "type": "object",
@@ -20541,6 +20867,97 @@
                     "timezone",
                     "updated_at"
                 ]
+            },
+            "StoreDomain": {
+                "type": "object",
+                "properties": {
+                    "hostname": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StoreDomainStatusEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "default": "pending"
+                    },
+                    "problem": {
+                        "readOnly": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/StoreDomainProblemEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "txt_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "description": "Name of the TXT record to add."
+                    },
+                    "txt_value": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true,
+                        "description": "The storefront address when active."
+                    },
+                    "verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "last_checked_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "hostname",
+                    "last_checked_at",
+                    "problem",
+                    "status",
+                    "txt_name",
+                    "txt_value",
+                    "url",
+                    "verified_at"
+                ]
+            },
+            "StoreDomainProblemEnum": {
+                "enum": [
+                    "txt_missing",
+                    "not_pointing",
+                    "dns_error",
+                    "taken"
+                ],
+                "type": "string",
+                "description": "* `` - None\n* `txt_missing` - The TXT record is missing\n* `not_pointing` - The domain does not point to the platform\n* `dns_error` - DNS did not answer\n* `taken` - Another store uses the domain"
+            },
+            "StoreDomainStatusEnum": {
+                "enum": [
+                    "pending",
+                    "verified",
+                    "failed"
+                ],
+                "type": "string",
+                "description": "* `pending` - Waiting for DNS\n* `verified` - Active\n* `failed` - Checks stopped"
             },
             "StoreLogoUploadRequest": {
                 "type": "object",

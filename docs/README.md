@@ -31,6 +31,7 @@
 | [API keys](guides/api-keys.md) | Organization keys for integrations: roles, revoking, what a key cannot reach |
 | [CSV import and export](guides/csv-import-export.md) | Products, stock and orders as CSV; check before import; export history |
 | [Product attributes](guides/attributes.md) | Sizes, colours, brands; storefront filters and variant pickers |
+| [Store domains](guides/custom-domains.md) | A store on its own domain: DNS records, checks, redirects, buyer sign-in, Caddy |
 | [Buyer accounts](guides/buyer-accounts.md) | Buyer sign-up and sign-in (separate Keycloak realm), order history, setup |
 | [Shipping](guides/shipping.md) | Carriers, pickup points at checkout, shipments, labels, tracking |
 | [Deployment](guides/deployment.md) | Production options |

@@ -442,6 +442,7 @@
     "tabs": {
       "general": "General",
       "branding": "Branding",
+      "domain": "Domain",
       "checkout": "Checkout and payments",
       "shipping": "Delivery methods",
       "discounts": "Discount codes",
@@ -970,7 +971,10 @@
       "stock.low": "Low stock: {{product}} ({{sku}}) in {{warehouse}}, {{available}} left",
       "webhook.disabled": "Webhook endpoint switched off: {{url}}",
       "order.expired": "Order {{number}} expired: the reservation period passed and the stock is available again",
-      "review.submitted": "New review to approve: {{product}} ({{rating}}/5)"
+      "review.submitted": "New review to approve: {{product}} ({{rating}}/5)",
+      "domain.verified": "{{hostname}} is active: {{store}} now opens on this domain",
+      "domain.failed": "{{hostname}}: the DNS records were not found for 7 days. Automatic checks stopped",
+      "domain.lost": "{{hostname}} does not point to the platform any more: {{store}} uses the platform address again"
     }
   },
   "gettingStarted": {
@@ -1105,5 +1109,34 @@
     "reasonHint": "The buyer sees it and can change the review.",
     "replyLabel": "Public answer",
     "replyHint": "Shown under the review in the storefront. Leave empty to remove the answer."
+  },
+  "domains": {
+    "hint": "Open the storefront on your own domain, for example shop.example.com. Add two DNS records at your domain provider. When they are correct, the domain becomes active (usually within minutes), a TLS certificate is issued and every storefront link (emails, payments, search engines) uses the domain. The platform address then redirects to it.",
+    "hostname": "Domain",
+    "hostnameHint": "Only the name: no https:// and no path.",
+    "connect": "Connect domain",
+    "checkNow": "Check now",
+    "remove": "Remove domain",
+    "removeConfirm": "Remove {{hostname}}? The storefront goes back to the platform address.",
+    "records": "Add these DNS records at your domain provider:",
+    "recordType": "Type",
+    "recordName": "Name",
+    "recordValue": "Value",
+    "apex": "A bare domain (example.com) cannot have a CNAME record: use A/AAAA records with the addresses of the CNAME value.",
+    "apexWithAddresses": "A bare domain (example.com) cannot have a CNAME record: use A/AAAA records with these addresses: {{addresses}}.",
+    "waiting": "The platform checks the records every 10 minutes for 7 days. DNS changes can take up to a few hours to be visible.",
+    "active": "The domain is active. Storefront:",
+    "lastChecked": "Last check: {{time}}",
+    "status": {
+      "pending": "Waiting for DNS",
+      "verified": "Active",
+      "failed": "Checks stopped"
+    },
+    "problem": {
+      "txt_missing": "The TXT record was not found or has another value.",
+      "not_pointing": "The domain does not point to the platform yet: check the CNAME record (or the A/AAAA records).",
+      "dns_error": "DNS did not answer. The platform tries again.",
+      "taken": "Another store already uses this domain."
+    }
   }
 }

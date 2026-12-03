@@ -15,6 +15,9 @@
  * * `order.expired` - Panel order expired
  * * `review.submitted` - Review to approve
  * * `webhook.disabled` - Webhook endpoint switched off
+ * * `domain.verified` - Store domain active
+ * * `domain.failed` - Store domain checks stopped
+ * * `domain.lost` - Store domain stopped pointing to the platform
  */
 export type NotificationKindEnum = typeof NotificationKindEnum[keyof typeof NotificationKindEnum];
 
@@ -28,4 +31,7 @@ export const NotificationKindEnum = {
   orderexpired: 'order.expired',
   reviewsubmitted: 'review.submitted',
   webhookdisabled: 'webhook.disabled',
+  domainverified: 'domain.verified',
+  domainfailed: 'domain.failed',
+  domainlost: 'domain.lost',
 } as const;

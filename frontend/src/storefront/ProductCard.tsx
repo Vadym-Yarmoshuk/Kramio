@@ -14,6 +14,7 @@ import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutl
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { storePath } from './storeAddress';
 import useNotifications from '../hooks/useNotifications/useNotifications';
 import { MediaPlaceholder } from '../theme/layout';
 import { formatMoney } from '../utils/format';
@@ -67,7 +68,7 @@ export default function ProductCard({ product, storeId, onAdded }: { product: Ca
   const { t } = useTranslation();
   const { variant, variantId, setVariantId, addToCart, adding } = useVariantSelection(product, storeId, onAdded);
   const image = product.images[0];
-  const href = `/store/${storeId}/product/${product.slug}`;
+  const href = storePath(storeId, `product/${product.slug}`);
 
   return (
     <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>

@@ -43,7 +43,7 @@ class StorefrontPagesTests(TestCase):
             STOREFRONT_HTML_CACHE_SECONDS=0,
             STOREFRONT_BASE_URL=SHOP,
             APP_BASE_URL="https://app.example.com",
-            ALLOWED_HOSTS=["shop.example.com", "app.example.com"],
+            PLATFORM_HOSTS=["shop.example.com", "app.example.com"],
         )
         cls.settings.enable()
 

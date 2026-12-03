@@ -12,6 +12,7 @@ import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useStoreId } from './storeAddress';
 import { api } from '../api/client';
 import QueryError from '../components/QueryError';
 import StatusChip from '../components/StatusChip';
@@ -26,7 +27,8 @@ import { pointLabel } from './PickupPointPicker';
 /** Order status page for guests. Access needs the token from the URL fragment (`#token=`). */
 export default function GuestOrderPage() {
   const { t } = useTranslation();
-  const { storeId = '', orderId = '' } = useParams();
+  const { orderId = '' } = useParams();
+  const storeId = useStoreId();
   useStoreTitle(storeId);
   const queryClient = useQueryClient();
   const token = React.useMemo(() => new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '', []);

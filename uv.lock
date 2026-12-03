@@ -500,6 +500,15 @@ compatible-mypy = [
 ]
 
 [[package]]
+name = "dnspython"
+version = "2.9.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/49/900383b471c645a3c397f47b3211d1fcecb3a540c98f683494cdf86b33de/dnspython-2.9.2.tar.gz", hash = "sha256:8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9", size = 455484, upload-time = "2026-11-03T23:56:53.601Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl", hash = "sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8", size = 360455, upload-time = "2026-11-03T23:56:52.088Z" },
+]
+
+[[package]]
 name = "drf-spectacular"
 version = "0.30.0"
 source = { registry = "https://pypi.org/simple" }
@@ -623,6 +632,7 @@ dependencies = [
     { name = "celery" },
     { name = "django" },
     { name = "djangorestframework" },
+    { name = "dnspython" },
     { name = "drf-spectacular" },
     { name = "gunicorn" },
     { name = "mozilla-django-oidc" },
@@ -658,6 +668,7 @@ requires-dist = [
     { name = "celery", specifier = ">=5.7,<6" },
     { name = "django", specifier = ">=6.1,<6.2" },
     { name = "djangorestframework", specifier = ">=3.18,<4" },
+    { name = "dnspython", specifier = ">=2.7,<3" },
     { name = "drf-spectacular", specifier = ">=0.30,<1" },
     { name = "gunicorn", specifier = ">=27,<28" },
     { name = "mozilla-django-oidc", specifier = ">=5.0.2,<6" },
