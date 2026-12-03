@@ -1,0 +1,59 @@
+{{- if .Values.valkey.enabled }}
+{{- $name := include "kramio.component" (list . "valkey") }}
+{{- $v := .Values.valkey }}
+# A cache only (catalog, rate limits, sign-in hand-offs): no persistence, any restart is safe.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "valkey") | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "valkey") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "valkey") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # The valkey user of the official image.
+      securityContext:
+        {{- include "kramio.podSecurityContext" (list . 999 1000) | nindent 8 }}
+      containers:
+        - name: valkey
+          image: {{ $v.image }}
+          args: [valkey-server, --save, "", --appendonly, "no", --maxmemory, {{ $v.maxmemory | quote }}, --maxmemory-policy, allkeys-lru]
+          ports:
+            - { name: valkey, containerPort: 6379 }
+          livenessProbe:
+            exec: { command: [valkey-cli, ping] }
+            periodSeconds: 20
+          readinessProbe:
+            exec: { command: [valkey-cli, ping] }
+            periodSeconds: 10
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - { name: data, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "valkey") | nindent 4 }}
+spec:
+  selector:
+    {{- include "kramio.selectorLabels" (list . "valkey") | nindent 4 }}
+  ports:
+    - { name: valkey, port: 6379, targetPort: valkey }
+{{- end }}

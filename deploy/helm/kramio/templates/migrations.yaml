@@ -1,0 +1,63 @@
+{{- /*
+A new Job for every Helm revision (Jobs cannot change). Not a Helm hook: with the data
+services in the same release, a pre-install hook would wait for a database that does not
+exist yet. The backend, worker and beat start when `migrate --check` passes.
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-%d" (include "kramio.component" (list . "migrate")) .Release.Revision }}
+  labels:
+    {{- include "kramio.labels" (list . "migrate") | nindent 4 }}
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.migrations.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "migrate") | nindent 8 }}
+    spec:
+      # Never: a failed pod stays, with its log (kubectl logs job/...).
+      restartPolicy: Never
+      serviceAccountName: {{ include "kramio.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "kramio.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "kramio.backendImage" . }}
+          imagePullPolicy: {{ .Values.backendImage.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              # The database may still be starting (in-cluster PostgreSQL): wait up to
+              # 5 minutes for a connection, then migrate once (a failure fails the Job).
+              tries=0
+              until /app/.venv/bin/python manage.py check --database default >/dev/null 2>&1; do
+                tries=$((tries + 1))
+                if [ "$tries" -ge 60 ]; then
+                  /app/.venv/bin/python manage.py check --database default
+                  exit 1
+                fi
+                echo "Waiting for the database..."
+                sleep 5
+              done
+              /app/.venv/bin/python manage.py migrate --noinput
+              /app/.venv/bin/python manage.py sync_default_groups
+          {{- include "kramio.backendEnv" . | nindent 10 }}
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml .Values.migrations.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        {{- include "kramio.tmpVolume" . | nindent 8 }}

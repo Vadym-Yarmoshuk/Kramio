@@ -1,0 +1,113 @@
+{{- if .Values.postgresql.enabled }}
+{{- $name := include "kramio.component" (list . "postgresql") }}
+{{- $v := .Values.postgresql }}
+{{- $keycloakDb := and .Values.keycloak.enabled (not .Values.keycloak.database.host) }}
+{{- if $keycloakDb }}
+# Runs once, when the data volume is empty: the Keycloak role and database.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-init
+  labels:
+    {{- include "kramio.labels" (list . "postgresql") | nindent 4 }}
+data:
+  10-keycloak.sh: |
+    {{- .Files.Get "files/init-keycloak.sh" | nindent 4 }}
+---
+{{- end }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "postgresql") | nindent 4 }}
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "postgresql") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "postgresql") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # The postgres user of the official image.
+      securityContext:
+        {{- include "kramio.podSecurityContext" (list . 999 999) | nindent 8 }}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgresql
+          image: {{ $v.image }}
+          env:
+            - { name: POSTGRES_DB, value: {{ $v.database | quote }} }
+            - { name: POSTGRES_USER, value: {{ $v.username | quote }} }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: POSTGRES_PASSWORD }
+            {{- if $keycloakDb }}
+            - name: KEYCLOAK_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: KEYCLOAK_DB_PASSWORD }
+            {{- end }}
+          ports:
+            - { name: postgresql, containerPort: 5432 }
+          startupProbe:
+            exec: { command: [sh, -c, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'] }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec: { command: [sh, -c, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'] }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            exec: { command: [sh, -c, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'] }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql }
+            - { name: run, mountPath: /var/run/postgresql }
+            - { name: shm, mountPath: /dev/shm }
+            - { name: tmp, mountPath: /tmp }
+            {{- if $keycloakDb }}
+            - { name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true }
+            {{- end }}
+      volumes:
+        - { name: run, emptyDir: {} }
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 128Mi }
+        {{- include "kramio.tmpVolume" . | nindent 8 }}
+        {{- if $keycloakDb }}
+        - name: init
+          configMap: { name: {{ $name }}-init }
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with $v.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $v.persistence.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "postgresql") | nindent 4 }}
+spec:
+  selector:
+    {{- include "kramio.selectorLabels" (list . "postgresql") | nindent 4 }}
+  ports:
+    - { name: postgresql, port: 5432, targetPort: postgresql }
+{{- end }}

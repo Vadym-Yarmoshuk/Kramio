@@ -1,0 +1,76 @@
+{{- if .Values.objectStorage.enabled }}
+{{- $name := include "kramio.component" (list . "object-storage") }}
+{{- $v := .Values.objectStorage }}
+# S3-compatible storage (RustFS) for uploaded files. The backend makes the bucket.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "object-storage") | nindent 4 }}
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list . "object-storage") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list . "object-storage") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # The rustfs user of the image has uid 10001, like Kramio's images.
+      securityContext:
+        {{- include "kramio.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: object-storage
+          image: {{ $v.image }}
+          args: [/data]
+          env:
+            - { name: RUSTFS_ADDRESS, value: ":9000" }
+            - { name: RUSTFS_CONSOLE_ENABLE, value: "false" }
+            - name: RUSTFS_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: OBJECT_STORAGE_ACCESS_KEY }
+            - name: RUSTFS_SECRET_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ include "kramio.secretName" . }}, key: OBJECT_STORAGE_SECRET_KEY }
+          ports:
+            - { name: s3, containerPort: 9000 }
+          livenessProbe:
+            tcpSocket: { port: s3 }
+            periodSeconds: 20
+          readinessProbe:
+            tcpSocket: { port: s3 }
+            periodSeconds: 10
+          securityContext:
+            {{- include "kramio.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml $v.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with $v.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $v.persistence.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list . "object-storage") | nindent 4 }}
+spec:
+  selector:
+    {{- include "kramio.selectorLabels" (list . "object-storage") | nindent 4 }}
+  ports:
+    - { name: s3, port: 9000, targetPort: s3 }
+{{- end }}

@@ -149,6 +149,28 @@ Po zmianie strona podaje tylko rolę elementu:
 | U2.13 | **RODO:** eksport i usunięcie danych klienta, okresy przechowywania — **ukończony 30.11.2026** (U2.13a panel, U2.13b konto kupującego) | Obowiązki administratora danych | Core | M |
 | U2.14 | **2FA i passkeys** wymagane przez organizację (polityka w Keycloak) | Ochrona kont sprzedawców | Core | S |
 | U2.15 | **E-maile HTML** z brandingiem sklepu, w języku sklepu (PL/EN) | Profesjonalny wygląd powiadomień | Core | M |
+| U2.16 | **Kubernetes:** chart Helm (aplikacja, Caddy z TLS, opcjonalnie usługi danych w klastrze), obraz `kramio-web`, test w kind w CI — **U2.16a (Core) 03.12.2026**, U2.16b (wartości i dodatki Pro) w następnym kroku | Wdrożenie jednym poleceniem w dowolnym klastrze; usługi zarządzane zamiast własnych | Core (chart), Pro (wartości) | L |
+
+**Wynik U2.16a — chart Helm w Core (03.12.2026):**
+
+- Decyzje (03.12.2026): chart w Core i wartości w Pro; Helm; usługi danych zewnętrzne
+  albo opcjonalnie w klastrze; Caddy jako brama w klastrze (zostaje on-demand TLS dla
+  domen sklepów); test lokalny i w CI w kind.
+- Nowy obraz `kramio-web` (`deploy/web`): Caddy i zbudowany frontend, użytkownik 10001.
+  Adresy backendu i Keycloak przychodzą ze zmiennych, więc ten sam Caddyfile działa
+  w Compose i w Kubernetes. Binarka Caddy nie ma już file capability: kontener bez
+  uprawnień jej nie uruchamia. Porty 80 i 443 otwiera sysctl poda.
+- Chart `deploy/helm/kramio`: backend, worker, beat, Job migracji na każdą rewizję
+  (pody aplikacji czekają na `migrate --check`), Caddy, opcjonalnie PostgreSQL,
+  RabbitMQ, Valkey, RustFS, Keycloak (oba realmy) i Mailpit. Każdy pod spełnia poziom
+  Pod Security „restricted”. NetworkPolicy otwiera tylko Caddy. Są też PDB, opcjonalne
+  HPA, `values.schema.json` i `helm test`.
+- Sprawdzenie lokalne w kind (Kubernetes 1.37, przestrzeń z wymuszonym „restricted”):
+  wszystkie pody działają, `helm test` przechodzi, pełne logowanie do panelu (Keycloak →
+  callback → sesja) działa przez Caddy. Na WSL2 kindnet nie wymusza NetworkPolicy
+  (brak części nftables w jądrze), więc ta część testu działa tylko w CI.
+- `just helm-check`, `just kind-up`; workflow **Helm chart**; obraz web i chart OCI
+  w GHCR po tagu wydania; skrypt wydań sprawdza wersję chartu.
 
 **Wynik U2.4b — monitoring we wdrożeniu Pro (03.12.2026):**
 

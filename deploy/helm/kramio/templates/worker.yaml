@@ -1,0 +1,123 @@
+{{- $v := .Values.worker }}
+{{- range $component := list "worker" "beat" }}
+{{- $name := include "kramio.component" (list $ $component) }}
+{{- $worker := eq $component "worker" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "kramio.labels" (list $ $component) | nindent 4 }}
+spec:
+  {{- if not $worker }}
+  # One beat only, and never two at once during an update.
+  replicas: 1
+  strategy:
+    type: Recreate
+  {{- else if not $v.autoscaling.enabled }}
+  replicas: {{ $v.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- include "kramio.selectorLabels" (list $ $component) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kramio.podLabels" (list $ $component) | nindent 8 }}
+      annotations:
+        {{- include "kramio.configChecksums" $ | nindent 8 }}
+        {{- with $.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "kramio.serviceAccountName" $ }}
+      automountServiceAccountToken: false
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "kramio.podSecurityContext" $ | nindent 8 }}
+      # Tasks in progress get time to finish (Celery's warm shutdown).
+      terminationGracePeriodSeconds: {{ ternary 60 10 $worker }}
+      initContainers:
+        {{- include "kramio.waitForMigrations" $ | nindent 8 }}
+      containers:
+        - name: {{ $component }}
+          image: {{ include "kramio.backendImage" $ }}
+          imagePullPolicy: {{ $.Values.backendImage.pullPolicy }}
+          command:
+            {{- if $worker }}
+            - /app/.venv/bin/celery
+            - --app=config
+            - worker
+            - --loglevel=INFO
+            - --concurrency={{ $v.concurrency }}
+            - --queues={{ $v.queues }}
+            {{- else }}
+            - /app/.venv/bin/celery
+            - --app=config
+            - beat
+            - --loglevel=INFO
+            - --schedule=/tmp/celerybeat-schedule
+            {{- end }}
+          {{- include "kramio.backendEnv" $ | nindent 10 }}
+          {{- if $worker }}
+          livenessProbe:
+            exec:
+              command: [sh, -c, '/app/.venv/bin/celery --app=config inspect ping --destination "celery@$HOSTNAME" --timeout 10 | grep -q pong']
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 30
+            failureThreshold: 3
+          {{- end }}
+          securityContext:
+            {{- include "kramio.containerSecurityContext" $ | nindent 12 }}
+            readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml (ternary $v.resources $.Values.beat.resources $worker) | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        {{- include "kramio.tmpVolume" $ | nindent 8 }}
+      {{- if $worker }}
+      {{- with $v.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $v.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $v.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- end }}
+{{- end }}
+{{- if $v.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "kramio.component" (list . "worker") }}
+  labels:
+    {{- include "kramio.labels" (list . "worker") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "kramio.component" (list . "worker") }}
+  minReplicas: {{ $v.autoscaling.minReplicas }}
+  maxReplicas: {{ $v.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $v.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}

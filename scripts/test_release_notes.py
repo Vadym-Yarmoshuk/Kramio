@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.release_notes import ReleaseError, main, release_notes
+from scripts.release_notes import CHART, ReleaseError, main, release_notes
 
 CHANGELOG = """# Changelog
 
@@ -31,6 +31,11 @@ CHANGELOG = """# Changelog
 
 def make_project(root: Path, version: str = "1.2.0", changelog: str = CHANGELOG) -> Path:
     (root / "frontend").mkdir()
+    (root / "deploy" / "helm" / "kramio").mkdir(parents=True)
+    (root / CHART).write_text(
+        f'apiVersion: v2\nname: kramio\nversion: {version}\nappVersion: "{version}"\n',
+        encoding="utf-8",
+    )
     (root / "pyproject.toml").write_text(
         f'[project]\nname = "kramio-backend"\nversion = "{version}"\n', encoding="utf-8"
     )
@@ -94,3 +99,27 @@ def test_main_reports_errors_without_a_traceback(capsys):
     assert main(["release_notes.py", "not-a-tag"]) == 1
     assert "error: Tag 'not-a-tag'" in capsys.readouterr().err
     assert main(["release_notes.py"]) == 2
+
+
+@pytest.mark.parametrize("field", ["version", "appVersion"])
+def test_tag_must_match_the_helm_chart(tmp_path, field):
+    root = make_project(tmp_path)
+    chart = root / CHART
+    text = chart.read_text(encoding="utf-8")
+    old, new = ('appVersion: "1.2.0"', 'appVersion: "1.1.0"')
+    if field == "version":
+        old, new = ("\nversion: 1.2.0", "\nversion: 1.1.0")
+    chart.write_text(text.replace(old, new), encoding="utf-8")
+
+    with pytest.raises(ReleaseError, match=rf"Chart.yaml {field} has 1\.1\.0"):
+        release_notes("v1.2.0", root)
+
+
+def test_the_repository_versions_agree():
+    """The real files: the chart moves with the project version."""
+    from scripts.release_notes import ROOT, project_versions
+
+    if not (ROOT / CHART).exists():
+        pytest.skip("the repository is not mounted here (backend container); CI runs it")
+    versions = project_versions(ROOT)
+    assert len(set(versions.values())) == 1, versions

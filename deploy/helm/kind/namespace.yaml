@@ -1,0 +1,9 @@
+# The namespace of the test release. Pod Security "restricted" is enforced: a pod of the
+# chart that needs more (root, capabilities, privilege escalation) is refused.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kramio
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

@@ -1,0 +1,75 @@
+{{- $domain := required "domain is required (the panel host, e.g. app.example.com)" .Values.domain }}
+{{- $shop := required "shopDomain is required (the storefront host, e.g. shop.example.com)" .Values.shopDomain }}
+{{- $backend := include "kramio.component" (list . "backend") }}
+{{- $web := include "kramio.component" (list . "web") }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kramio.component" (list . "config") }}
+  labels:
+    {{- include "kramio.labels" (list . "config") | nindent 4 }}
+data:
+  DJANGO_DEBUG: "0"
+  # The root file system is read-only; tools that write to $HOME (gunicorn's control
+  # socket) get the writable /tmp.
+  HOME: /tmp
+  # Probes and Caddy's domain question come with these names; APP_BASE_URL and
+  # STOREFRONT_BASE_URL add the public ones.
+  DJANGO_ALLOWED_HOSTS: {{ printf "%s,localhost,127.0.0.1" $backend | quote }}
+  DJANGO_SECURE_PROXY: "1"
+  DJANGO_CSRF_TRUSTED_ORIGINS: {{ printf "https://%s,https://%s" $domain $shop | quote }}
+  # One proxy (Caddy) in front of Django.
+  TRUSTED_PROXY_COUNT: "1"
+  APP_BASE_URL: {{ printf "https://%s" $domain | quote }}
+  STOREFRONT_BASE_URL: {{ printf "https://%s" $shop | quote }}
+  STOREFRONT_HTML_URL: {{ printf "http://%s:8090/storefront.html" $web | quote }}
+  CUSTOM_DOMAIN_TARGET: {{ .Values.customDomainTarget | quote }}
+  POSTGRES_HOST: {{ include "kramio.postgresHost" . | quote }}
+  {{- if .Values.postgresql.enabled }}
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: {{ .Values.postgresql.database | quote }}
+  POSTGRES_USER: {{ .Values.postgresql.username | quote }}
+  {{- else }}
+  POSTGRES_PORT: {{ .Values.externalDatabase.port | quote }}
+  POSTGRES_DB: {{ .Values.externalDatabase.database | quote }}
+  POSTGRES_USER: {{ .Values.externalDatabase.username | quote }}
+  {{- end }}
+  {{- if .Values.keycloak.enabled }}
+  OIDC_ISSUER: {{ printf "https://%s/auth/realms/commerce-platform" $domain | quote }}
+  KEYCLOAK_INTERNAL_URL: {{ printf "http://%s:8080/auth" (include "kramio.component" (list . "keycloak")) | quote }}
+  {{- else }}
+  OIDC_ISSUER: {{ required "externalKeycloak.issuer is required with keycloak.enabled=false" .Values.externalKeycloak.issuer | quote }}
+  KEYCLOAK_INTERNAL_URL: {{ required "externalKeycloak.internalUrl is required with keycloak.enabled=false" .Values.externalKeycloak.internalUrl | quote }}
+  {{- end }}
+  OIDC_CLIENT_ID: commerce-platform-bff
+  BUYER_ACCOUNTS_ENABLED: {{ ternary "1" "0" .Values.config.buyerAccounts | quote }}
+  {{- if .Values.objectStorage.enabled }}
+  OBJECT_STORAGE_ENDPOINT_URL: {{ printf "http://%s:9000" (include "kramio.component" (list . "object-storage")) | quote }}
+  OBJECT_STORAGE_BUCKET: {{ .Values.objectStorage.bucket | quote }}
+  {{- else }}
+  OBJECT_STORAGE_ENDPOINT_URL: {{ .Values.externalObjectStorage.endpointUrl | quote }}
+  OBJECT_STORAGE_BUCKET: {{ required "externalObjectStorage.bucket is required with objectStorage.enabled=false" .Values.externalObjectStorage.bucket | quote }}
+  OBJECT_STORAGE_REGION: {{ .Values.externalObjectStorage.region | quote }}
+  {{- end }}
+  EMAIL_HOST: {{ include "kramio.emailHost" . | quote }}
+  {{- if and (not .Values.config.email.host) .Values.mailpit.enabled }}
+  EMAIL_PORT: "1025"
+  EMAIL_USE_TLS: "0"
+  {{- else }}
+  EMAIL_PORT: {{ .Values.config.email.port | quote }}
+  EMAIL_USE_TLS: {{ ternary "1" "0" .Values.config.email.useTls | quote }}
+  {{- end }}
+  EMAIL_HOST_USER: {{ .Values.config.email.user | quote }}
+  DEFAULT_FROM_EMAIL: {{ .Values.config.email.from | quote }}
+  APP_NAME: {{ .Values.config.appName | quote }}
+  PANEL_EMAIL_LANGUAGE: {{ .Values.config.panelEmailLanguage | quote }}
+  KRAMIO_EXTENSIONS: {{ .Values.config.extensions | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  SENTRY_ENVIRONMENT: {{ .Values.config.sentry.environment | quote }}
+  SENTRY_RELEASE: {{ printf "kramio@%s" (default .Chart.AppVersion .Values.backendImage.tag) | quote }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.config.otel.endpoint | quote }}
+  OTEL_TRACES_SAMPLER: {{ .Values.config.otel.sampler | quote }}
+  OTEL_TRACES_SAMPLER_ARG: {{ .Values.config.otel.samplerArg | quote }}
+  # Never in production: fake payments and a fake carrier.
+  CHECKOUT_FAKE_PAYMENTS: "0"
+  SHIPPING_FAKE_CARRIER: "0"

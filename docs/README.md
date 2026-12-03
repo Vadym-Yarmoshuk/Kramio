@@ -35,7 +35,8 @@
 | [Buyer accounts](guides/buyer-accounts.md) | Buyer sign-up and sign-in (separate Keycloak realm), order history, setup |
 | [Shipping](guides/shipping.md) | Carriers, pickup points at checkout, shipments, labels, tracking |
 | [Deployment](guides/deployment.md) | Production options |
-| [Releases and images](guides/releasing.md) | Version tags, GitHub Releases, the backend image in GHCR, scans and SBOM |
+| [Kubernetes](guides/kubernetes.md) | Helm chart: install, managed services, security, scaling, local kind cluster |
+| [Releases and images](guides/releasing.md) | Version tags, GitHub Releases, the images and the Helm chart in GHCR, scans and SBOMs |
 | [Security](security.md) | Security model, review results, known limits |
 | [Specification](spec.md) | Target scope and status of every area |
 | [Implementation status](implementation-status.md) | Plan, decisions and progress (Polish) |

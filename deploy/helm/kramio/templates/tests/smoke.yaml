@@ -1,0 +1,77 @@
+{{- /*
+`helm test <release>`: requests through the public Service, as a visitor would send them,
+and one that the network rules must stop. Caddy's local CA (names under .localhost) is
+not trusted here, hence `--insecure`; the names still go in SNI and the Host header.
+*/}}
+{{- $public := printf "%s-public" (include "kramio.component" (list . "web")) }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "kramio.component" (list . "smoke-test") }}
+  labels:
+    {{- include "kramio.labels" (list . "test") | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    {{- include "kramio.podSecurityContext" (list . 100 101) | nindent 4 }}
+  containers:
+    - name: smoke
+      image: curlimages/curl:8.23.0
+      command:
+        - sh
+        - -c
+        - |
+          set -u
+          failed=0
+          # expect <status> <host> <path>: through Caddy, as https://<host><path>. No
+          # connection (000) or a gateway that is not ready yet (502-504), as just after an
+          # install or a restart, is tried again; any other wrong answer fails at once.
+          expect() {
+            tries=0
+            while :; do
+              got=$(curl -s -k -o /dev/null -w '%{http_code}' --max-time 20 \
+                --connect-to "$2:443:{{ $public }}:443" "https://$2$3")
+              tries=$((tries + 1))
+              case "$got" in 000|502|503|504) ;; *) break ;; esac
+              if [ "$got" = "$1" ] || [ "$tries" -ge 10 ]; then break; fi
+              sleep 3
+            done
+            if [ "$got" = "$1" ]; then echo "ok   $1 https://$2$3"
+            else echo "FAIL https://$2$3: $got, expected $1"; failed=1; fi
+          }
+          expect 200 "$DOMAIN" /api/health/ready/
+          expect 200 "$DOMAIN" /
+          expect 200 "$DOMAIN" /sign-in
+          {{- if .Values.keycloak.enabled }}
+          expect 200 "$DOMAIN" /auth/realms/commerce-platform/.well-known/openid-configuration
+          expect 200 "$DOMAIN" /auth/realms/kramio-buyers/.well-known/openid-configuration
+          {{- end }}
+          expect 200 "$SHOP_DOMAIN" /robots.txt
+          expect 200 "$SHOP_DOMAIN" /api/health/
+          # Closed on the public sites.
+          expect 404 "$DOMAIN" "/api/internal/domains/ask/?domain=$SHOP_DOMAIN"
+          expect 404 "$DOMAIN" /api/metrics
+          expect 404 "$DOMAIN" /auth/admin/
+          expect 404 "$DOMAIN" /auth/realms/master/
+          expect 404 "$SHOP_DOMAIN" /api/v1/stores/
+          expect 404 "$SHOP_DOMAIN" /auth/realms/commerce-platform/
+          {{- if and .Values.networkPolicy.enabled .Values.tests.networkPolicy }}
+          # The backend accepts connections from Caddy only.
+          if curl -s -o /dev/null --max-time 5 "http://{{ include "kramio.component" (list . "backend") }}:8000/api/health/"; then
+            echo "FAIL the backend answered a pod that is not Caddy (network rules)"; failed=1
+          else echo "ok   the backend is closed to other pods"; fi
+          {{- end }}
+          exit $failed
+      env:
+        - { name: DOMAIN, value: {{ .Values.domain | quote }} }
+        - { name: SHOP_DOMAIN, value: {{ .Values.shopDomain | quote }} }
+      securityContext:
+        {{- include "kramio.containerSecurityContext" . | nindent 8 }}
+        readOnlyRootFilesystem: true
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits: { memory: 64Mi }

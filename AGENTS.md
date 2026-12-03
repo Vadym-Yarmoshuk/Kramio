@@ -20,8 +20,10 @@ Everything runs in Docker; use `just` (see `justfile`):
 | After any API change | `just api-types` (OpenAPI schema + generated TS client; commit both) |
 | After a model change | `just makemigrations`, then `just migrations-check` |
 | Demo data | `just seed-demo` |
+| Helm chart checks | `just helm-check` (lint, kubeconform, service versions against `compose.yaml`) |
+| Local Kubernetes | `just kind-up` / `just kind-deploy` / `just kind-down` (kind, kubectl, helm; https://kramio.localhost) |
 | Component catalogue | `just storybook` (http://localhost:6006); stories next to components as `*.stories.tsx` |
-| Release | `docs/guides/releasing.md`: same version in `pyproject.toml` and `frontend/package.json`, dated CHANGELOG section, tag `vX.Y.Z` on `main` |
+| Release | `docs/guides/releasing.md`: same version in `pyproject.toml`, `frontend/package.json` and `deploy/helm/kramio/Chart.yaml`, dated CHANGELOG section, tag `vX.Y.Z` on `main` |
 
 ## Rules that tests enforce
 
@@ -45,6 +47,11 @@ Everything runs in Docker; use `just` (see `justfile`):
 - **Hosts.** `ALLOWED_HOSTS` is `"*"`; `HostMiddleware` allows the platform's names
   (`PLATFORM_HOSTS`) and active store domains only. A store domain gets
   `config/urls_store_domain.py`: add a new storefront API route there too.
+- **Deployment settings.** A new setting the backend reads in production also goes into the
+  Helm chart (`deploy/helm/kramio/templates/configmap.yaml`, or a Secret key in
+  `_helpers.tpl` `kramio.backendEnv`), `values.yaml` and `values.schema.json`. Service
+  images in `values.yaml` follow `compose.yaml` (`scripts/chart_images.py` fails
+  otherwise). Public routes go into `deploy/web/Caddyfile`.
 - **Colours only in the theme.** Outside `frontend/src/theme/`, never set a colour,
   background or border: use a variant (`<Typography variant="hint">`), a role prop
   (`color="error"`, `color="textSecondary"`) or a part from `theme/layout.tsx`;
@@ -82,5 +89,6 @@ Everything runs in Docker; use `just` (see `justfile`):
 | `frontend/src/modules/` | frontend extension point (module folders are git-ignored) |
 | `frontend/src/theme/` | White and Black themes: colour scales, roles, component looks, themed layout parts |
 | `frontend/e2e/` | Playwright tests (each test creates its own organization) |
-| `scripts/` | repository tools (release notes check) with their tests |
+| `deploy/` | production images and the Helm chart: `web/` (Caddy + built frontend), `helm/kramio/`, `helm/kind/` (local cluster) |
+| `scripts/` | repository tools (release notes check, chart image check) with their tests |
 | `docs/` | architecture, extensions, guides, plan |

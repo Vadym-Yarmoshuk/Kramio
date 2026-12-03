@@ -4,7 +4,8 @@ Usage: python scripts/release_notes.py v1.2.3 > notes.md
 
 The release workflow runs this before it publishes anything. It fails when:
 - the tag is not `v` + a semantic version (`v1.2.3`, `v1.2.3-rc.1`);
-- `pyproject.toml` or `frontend/package.json` has a different version;
+- `pyproject.toml`, `frontend/package.json` or the Helm chart (`version` and
+  `appVersion` in `deploy/helm/kramio/Chart.yaml`) has a different version;
 - CHANGELOG.md has no dated section `## [1.2.3] — YYYY-MM-DD` with content.
 """
 
@@ -32,12 +33,24 @@ def version_from_tag(tag: str) -> str:
     return match["version"]
 
 
+CHART = "deploy/helm/kramio/Chart.yaml"
+
+
+def chart_field(chart: str, field: str) -> str:
+    """A top-level `field: value` of Chart.yaml (quotes removed); '' when missing."""
+    match = re.search(rf"^{field}:\s*[\"']?([^\"'\s#]+)", chart, re.MULTILINE)
+    return match[1] if match else ""
+
+
 def project_versions(root: Path) -> dict[str, str]:
     pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     package = json.loads((root / "frontend" / "package.json").read_text(encoding="utf-8"))
+    chart = (root / CHART).read_text(encoding="utf-8")
     return {
         "pyproject.toml": pyproject["project"]["version"],
         "frontend/package.json": package["version"],
+        f"{CHART} version": chart_field(chart, "version"),
+        f"{CHART} appVersion": chart_field(chart, "appVersion"),
     }
 
 
