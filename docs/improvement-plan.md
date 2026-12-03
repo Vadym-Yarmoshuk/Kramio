@@ -802,7 +802,22 @@ Po zmianie strona podaje tylko rolę elementu:
 | U3.9 | **Konta kupujących:** logowanie (osobny klient Keycloak), historia zamówień, zapisane adresy, koszyk na koncie (z Roadmap v2) — **ukończony 29.11.2026** (U3.9a: logowanie, historia, checkout; U3.9b: adresy, koszyk na koncie) | Core | L |
 | U3.10 | **Atrybuty i filtry produktów** (rozmiar, kolor, marka) z filtrowaniem w sklepie — **ukończony 30.11.2026** | Core | M |
 | U3.11 | **Opinie o produktach** z moderacją — **ukończony 02.12.2026** | Core | M |
-| U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) — **U3.12a (Core) 03.12.2026**, U3.12b (Caddy w Pro) w następnym kroku | Core + Pro | L |
+| U3.12 | **Własne domeny sklepów** z automatycznym TLS (Caddy on-demand TLS) (z Roadmap v2) — **ukończony 03.12.2026** (U3.12a Core, U3.12b Pro) | Core + Pro | L |
+
+**Wynik U3.12b — on-demand TLS we wdrożeniu Pro (03.12.2026):**
+
+- Caddyfile (Kramio-pro PR #20): globalne `on_demand_tls` z pytaniem do
+  `/api/internal/domains/ask/` backendu. Certyfikat Let's Encrypt dostaje tylko aktywna
+  domena sklepu.
+- Osobna strona `https://` dla domen sklepów: tylko sklep (strony, API sklepu, pliki
+  aplikacji). Ścieżki wewnętrzne, `/api/metrics` i `/auth` odpowiadają 404. HSTS bez
+  `includeSubDomains`, żeby nie wymuszać HTTPS na innych nazwach sprzedawcy.
+- `CUSTOM_DOMAIN_TARGET` w `compose.prod.yaml`, sekcja „Store domains” w README
+  wdrożenia.
+- Sprawdzenie lokalne: Caddy z lokalnym CA i sztucznym backendem. Dozwolona nazwa
+  dostaje certyfikat, odrzucona nie; ścieżki wewnętrzne odpowiadają 404; HTTP przekierowuje
+  na HTTPS. Wydanie certyfikatu przez Let's Encrypt wymaga publicznej domeny i serwera,
+  więc nie było sprawdzone.
 
 **Wynik U3.12a — własne domeny sklepów w Core (03.12.2026):**
 
