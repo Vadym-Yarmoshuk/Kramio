@@ -28,15 +28,16 @@ spec:
           set -u
           failed=0
           # expect <status> <host> <path>: through Caddy, as https://<host><path>. No
-          # connection at all (000, e.g. just after Caddy restarts) is tried again; any
-          # wrong answer fails at once.
+          # connection (000) or a gateway that is not ready yet (502-504), as just after an
+          # install or a restart, is tried again; any other wrong answer fails at once.
           expect() {
             tries=0
             while :; do
               got=$(curl -s -k -o /dev/null -w '%{http_code}' --max-time 20 \
                 --connect-to "$2:443:{{ $public }}:443" "https://$2$3")
               tries=$((tries + 1))
-              if [ "$got" != 000 ] || [ "$tries" -ge 10 ]; then break; fi
+              case "$got" in 000|502|503|504) ;; *) break ;; esac
+              if [ "$got" = "$1" ] || [ "$tries" -ge 10 ]; then break; fi
               sleep 3
             done
             if [ "$got" = "$1" ]; then echo "ok   $1 https://$2$3"
