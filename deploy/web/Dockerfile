@@ -6,7 +6,7 @@
 #
 # Runs as a non-root user. Docker lets containers bind ports 80 and 443 without root; the
 # Helm chart sets the same with the pod sysctl net.ipv4.ip_unprivileged_port_start.
-FROM node:26.13.1-alpine AS build
+FROM node:26.14.0-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
